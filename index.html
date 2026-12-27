@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14101f">
+<meta name="description" content="免費實用小工具與占卜 App：外送試算、電子雞、塔羅占卜、中式抽籤、八字紫微命盤、機車汽車保養記錄。免登入、資料只存在你的裝置。">
+<title>小工具與占卜 App</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:#f5f1e8;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;
+background:radial-gradient(900px 500px at 80% -10%,#3b2a63 0,transparent 60%),radial-gradient(700px 500px at -10% 30%,#123a3a 0,transparent 55%),#14101f;
+padding:28px 16px 48px}
+.wrap{max-width:640px;margin:0 auto}
+h1{font-size:30px;margin:0 0 6px;letter-spacing:.02em}
+.sub{color:#b9b2cc;font-size:15px;line-height:1.7;margin-bottom:24px}
+.grid{display:grid;gap:14px}
+@media(min-width:560px){.grid{grid-template-columns:1fr 1fr}}
+a.card{display:block;text-decoration:none;color:inherit;border-radius:20px;padding:20px;
+border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);backdrop-filter:blur(6px);
+transition:transform .15s ease,border-color .15s ease}
+a.card:active{transform:scale(.985)}
+a.card:hover{border-color:rgba(255,255,255,.35)}
+.icon{font-size:40px;line-height:1;margin-bottom:12px}
+.name{font-size:20px;font-weight:800;margin-bottom:6px}
+.desc{font-size:14px;color:#c9c3da;line-height:1.65}
+.tag{display:inline-block;margin-top:12px;font-size:12px;color:#14101f;background:#f0c75e;
+border-radius:999px;padding:3px 10px;font-weight:700}
+.c1{box-shadow:inset 0 0 0 1px rgba(255,176,32,.25)} .c1 .tag{background:#ffb020}
+.c2{box-shadow:inset 0 0 0 1px rgba(255,150,180,.25)} .c2 .tag{background:#ffb3c8}
+.c3{box-shadow:inset 0 0 0 1px rgba(160,130,255,.3)} .c3 .tag{background:#b9a7ff}
+.c4{box-shadow:inset 0 0 0 1px rgba(230,70,60,.3)} .c4 .tag{background:#f08a7a}
+.c5{box-shadow:inset 0 0 0 1px rgba(90,200,190,.3)} .c5 .tag{background:#7adfd2}
+.c6{box-shadow:inset 0 0 0 1px rgba(120,200,120,.3)} .c6 .tag{background:#9fe08a}
+.foot{margin-top:28px;color:#8f88a8;font-size:13px;line-height:1.8;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>小工具與占卜 App</h1>
+<div class="sub">六個免費小 App，免登入、不用安裝，點開就能用。資料只存在你自己的手機或電腦裡，不會上傳。想像 App 一樣用，把網頁「加入主畫面」即可。</div>
+<div class="grid">
+<a class="card c1" href="delivery/"><div class="icon">🛵</div><div class="name">外送接單試算</div>
+<div class="desc">輸入訂單金額與距離，馬上算每公里、每分鐘報酬與時薪換算，判斷這單值不值得接。</div><span class="tag">外送員工具</span></a>
+<a class="card c2" href="huahua/"><div class="icon">🐣</div><div class="name">電子雞花花</div>
+<div class="desc">養一隻不會死掉的小雞：餵食、洗澡、玩小遊戲、換裝打扮，看牠慢慢長大。</div><span class="tag">虛擬寵物</span></a>
+<a class="card c3" href="tarot/"><div class="icon">🌙</div><div class="name">塔羅占卜</div>
+<div class="desc">78 張完整牌組，單張、三張與凱爾特十字牌陣，附感情、事業、財務分項解讀與每日指引。</div><span class="tag">占卜</span></a>
+<a class="card c4" href="qian/"><div class="icon">🧧</div><div class="name">中式抽籤</div>
+<div class="desc">觀音、媽祖、關帝、保生大帝四套共 321 支籤，擲筊請示、搖籤筒、連三聖筊定籤。</div><span class="tag">求籤</span></a>
+<a class="card c5" href="bazi/"><div class="icon">☯️</div><div class="name">八字紫微命盤</div>
+<div class="desc">輸入出生年月日時，即時排八字四柱與紫微十二宮，附大運流年與白話解讀。</div><span class="tag">命理</span></a>
+<a class="card c6" href="vehicle/"><div class="icon">🏍️</div><div class="name">機車汽車保養記錄</div>
+<div class="desc">記錄保養、加油與證件到期日，自動提醒下次保養，統計油耗與每月花費。</div><span class="tag">車輛工具</span></a>
+</div>
+<div class="foot">占卜與命理內容僅供參考與娛樂，請勿作為重大決策的唯一依據。<br>所有 App 皆可離線開啟（外送試算的地址查詢需要網路，手動模式可離線）。</div>
+</div>
+<script>
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
+</script>
+</body>
+</html>

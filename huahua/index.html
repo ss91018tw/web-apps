@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffb703">
+<meta name="description" content="電子雞花花：照顧小雞、玩小遊戲、逛商店。花花永遠不會死。">
+<title>電子雞花花</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#43302b;--muted:#8a7468;--accent:#ff8c42;--accent2:#ff6b9d;--gold:#ffb703;--card:#fffdf7;--line:#f3e2c7;--good:#52b788;--bad:#e76f51}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;color:var(--ink);background:linear-gradient(180deg,#fff3d6,#ffe9ec 55%,#e8f7e9);min-height:100dvh}
+button{font:inherit;cursor:pointer;border:none}
+button:active{transform:scale(.96)}
+.wrap{max-width:480px;margin:0 auto;padding:14px 14px 96px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.logo{width:46px;height:46px;border-radius:14px;background:#fff;box-shadow:0 4px 14px rgba(180,120,40,.18);padding:4px}
+h1{font-size:22px;margin:0;letter-spacing:.02em}
+.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.pills{margin-left:auto;display:flex;gap:8px}
+.pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-weight:800;font-size:14px;box-shadow:0 2px 8px rgba(180,120,40,.12);white-space:nowrap}
+.scene{position:relative;border-radius:28px;overflow:hidden;background:linear-gradient(180deg,#bfe8ff 0%,#e6f7ff 52%,#cdeecb 52.2%,#a8dd9e 100%);box-shadow:0 14px 34px rgba(90,120,80,.22);min-height:320px}
+.scene.night{background:linear-gradient(180deg,#2b3a67 0%,#4a5a8a 52%,#3d5a45 52.2%,#2f4a38 100%)}
+.sun{position:absolute;top:22px;right:26px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff6c9,#ffd93d);box-shadow:0 0 34px 12px rgba(255,217,61,.45)}
+.scene.night .sun{background:radial-gradient(circle at 38% 38%,#ffffff,#dfe6f5);box-shadow:0 0 24px 6px rgba(220,230,255,.35)}
+.cloud{position:absolute;background:rgba(255,255,255,.9);border-radius:999px;height:24px;animation:drift 16s ease-in-out infinite alternate}
+.cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
+.cloud::before{width:34px;height:34px;top:-16px;left:14px}.cloud::after{width:24px;height:24px;top:-10px;right:12px}
+.c1{top:36px;left:18px;width:86px}.c2{top:78px;left:56%;width:64px;animation-delay:-6s;opacity:.8}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(26px)}}
+.flower{position:absolute;bottom:16px;width:10px;height:10px;border-radius:50%;background:#ff8fab;box-shadow:14px 6px 0 #ffd93d,30px -2px 0 #fff,46px 8px 0 #ff6b9d}
+.bubble{position:absolute;top:16px;left:16px;max-width:62%;background:#fff;border-radius:16px;padding:9px 12px;font-size:14px;font-weight:700;line-height:1.45;box-shadow:0 6px 18px rgba(0,0,0,.12);z-index:3}
+.bubble::after{content:"";position:absolute;bottom:-7px;left:34px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.stage-tag{position:absolute;top:16px;right:16px;z-index:3;background:rgba(255,255,255,.92);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800}
+.pet{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);width:210px;height:210px;z-index:2;cursor:pointer}
+.pet svg{width:100%;height:100%;overflow:visible}
+.pet-inner{animation:breathe 2.6s ease-in-out infinite;transform-origin:50% 92%}
+.pet.happy .pet-inner{animation:hop .55s ease-in-out 3}
+.pet.sleeping .pet-inner{animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.975)}}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-20px)}}
+.shadow{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:130px;height:20px;border-radius:50%;background:rgba(60,90,50,.25);z-index:1}
+.zzz{position:absolute;right:22%;bottom:210px;font-weight:900;color:#5a6fa8;font-size:22px;animation:floatz 2.2s ease-in-out infinite;z-index:3}
+@keyframes floatz{0%{opacity:0;transform:translateY(8px)}40%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:14px;box-shadow:0 8px 24px rgba(180,120,40,.10)}
+.card h2{font-size:17px;margin:0 0 12px}
+.card h3{font-size:15px;margin:16px 0 10px}
+.stat{display:grid;grid-template-columns:52px 1fr 36px;align-items:center;gap:10px;margin:9px 0;font-size:14px;font-weight:700}
+.bar{height:13px;background:#f6e8d2;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;transition:width .5s ease}
+.num{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.act{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:13px 4px 11px;font-weight:800;font-size:14px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .12s}
+.act svg{width:28px;height:28px}
+.act small{font-weight:600;color:var(--muted);font-size:11px}
+.act:disabled{opacity:.42;cursor:not-allowed}
+.act.primary{background:linear-gradient(135deg,#ffb703,#ff8c42);color:#fff;border-color:transparent}
+.act.primary small{color:rgba(255,255,255,.9)}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{background:#fff7e6;border:1.5px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:800;font-size:14px;color:var(--ink)}
+.chip:disabled{opacity:.4}
+.hint{font-size:13px;color:var(--muted);line-height:1.6}
+.alert{border-radius:16px;padding:12px 14px;font-weight:700;font-size:14px;line-height:1.55;margin-top:12px}
+.alert.warn{background:#fff1e6;color:#9a4a12;border:1px solid #ffd8b3}
+.alert.good{background:#e9f7ee;color:#1e6b45;border:1px solid #bfe6cf}
+.shop-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.shop-item:last-child{border-bottom:none}
+.shop-ic{width:48px;height:48px;border-radius:14px;background:#fff3d6;display:grid;place-items:center;flex:none}
+.shop-ic svg{width:32px;height:32px}
+.shop-info{flex:1;min-width:0}.shop-info b{display:block;font-size:15px}.shop-info span{font-size:12px;color:var(--muted);line-height:1.45;display:block;margin-top:2px}
+.buy{background:linear-gradient(135deg,#ffb703,#ff8c42);color:#fff;font-weight:900;border-radius:999px;padding:9px 15px;font-size:14px;white-space:nowrap}
+.buy:disabled{background:#e8ddd0;color:#a08b7a}
+.buy.wear{background:#ff6b9d}.buy.worn{background:#52b788}
+.quest{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.quest:last-child{border-bottom:none}
+.quest .qinfo{flex:1}.quest b{font-size:15px}.quest span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.claim{background:var(--good);color:#fff;font-weight:900;border-radius:999px;padding:8px 14px}
+.claim:disabled{background:#e8ddd0;color:#a08b7a}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(452px,calc(100% - 24px));background:rgba(255,253,247,.94);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:24px;display:grid;grid-template-columns:repeat(4,1fr);padding:8px;box-shadow:0 14px 34px rgba(120,80,30,.22);z-index:20}
+nav button{background:transparent;border-radius:17px;padding:9px 0 7px;font-weight:900;font-size:13px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button svg{width:23px;height:23px}
+nav button.on{background:linear-gradient(135deg,#ffb703,#ff8c42);color:#fff}
+.panel{display:none}.panel.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.game-box{background:#fff7e6;border:1.5px dashed #f0cf9a;border-radius:18px;padding:16px;text-align:center}
+.rps{display:flex;justify-content:center;gap:12px;margin:14px 0}
+.rps button{width:82px;height:82px;border-radius:22px;background:#fff;border:2px solid var(--line);font-weight:900;font-size:16px;color:var(--ink)}
+.rps button svg{width:40px;height:40px;display:block;margin:0 auto 4px}
+#catchArea{position:relative;height:300px;border-radius:18px;background:linear-gradient(180deg,#dff3ff,#eaf9e6);overflow:hidden;touch-action:none;border:1.5px solid var(--line)}
+#basket{position:absolute;bottom:12px;width:74px;height:40px;margin-left:-37px;transition:left .05s linear}
+.fall{position:absolute;width:34px;height:34px;margin-left:-17px;pointer-events:none}
+.fall svg{width:100%;height:100%}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:340px;margin:14px auto}
+.mem button{aspect-ratio:1;border-radius:16px;background:linear-gradient(135deg,#ffb703,#ff8c42);color:#fff;font-size:26px;font-weight:900}
+.mem button.open{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.mem button.done{background:#e9f7ee;color:#1e6b45;border:2px solid #bfe6cf}
+.big-btn{background:linear-gradient(135deg,#ff6b9d,#ff8c42);color:#fff;font-weight:900;border-radius:999px;padding:12px 26px;font-size:15px}
+.ghost-btn{background:#fff;border:1.5px solid var(--line);color:var(--ink);font-weight:800;border-radius:999px;padding:11px 20px}
+.danger{background:#fff0ec;color:#b23a1d;border:1.5px solid #ffc9b8;font-weight:900;border-radius:999px;padding:11px 20px}
+input[type=text]{font:inherit;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;width:100%;background:#fff;color:var(--ink)}
+.kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.kv:last-child{border-bottom:none}.kv b{font-variant-numeric:tabular-nums}
+#toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,16px);background:#43302b;color:#fff;font-weight:800;font-size:14px;padding:12px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.3s;z-index:40;max-width:calc(100% - 40px);text-align:center;box-shadow:0 12px 28px rgba(0,0,0,.25)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-bg{position:fixed;inset:0;background:rgba(67,48,43,.5);display:none;place-items:center;z-index:50;padding:20px}
+.modal-bg.on{display:grid}
+.modal{background:#fffdf7;border-radius:24px;padding:24px;max-width:360px;width:100%;text-align:center}
+.modal h3{margin:0 0 10px;font-size:18px}.modal p{color:var(--muted);line-height:1.65;font-size:14px}
+.modal .row{display:flex;gap:10px;justify-content:center;margin-top:18px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-height:1.7}
+@media (max-width:380px){.grid{grid-template-columns:repeat(4,1fr);gap:7px}.act{font-size:13px}.pet{width:185px;height:185px}}
+</style>
+</head>
+<body>
+<a href="../" style="position:fixed;top:10px;left:10px;z-index:9999;font-size:13px;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;text-decoration:none;backdrop-filter:blur(4px)">← 首頁</a>
+<div class="wrap">
+<header>
+<img class="logo" src="icon.svg" alt="花花">
+<div><h1>電子雞花花</h1><div class="sub">餵食・玩耍・洗澡・一起長大</div></div>
+<div class="pills"><span class="pill" id="coinPill">金幣 0</span><span class="pill" id="lvPill">Lv.1</span></div>
+</header>
+
+<section class="scene" id="scene">
+<div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div>
+<div class="bubble" id="bubble">你好，我是花花！</div>
+<div class="stage-tag" id="stageTag">蛋</div>
+<div class="shadow"></div>
+<div class="pet" id="pet" title="摸摸花花"><div class="pet-inner" id="petInner"></div></div>
+<div class="zzz" id="zzz" hidden>Z z z</div>
+<div class="flower" style="left:26px"></div><div class="flower" style="right:96px"></div>
+</section>
+
+<div id="alertBox"></div>
+
+<section class="card">
+<h2 id="statsTitle">花花的狀態</h2>
+<div id="stats"></div>
+<div class="stat"><span>經驗</span><div class="bar"><i id="expBar" style="background:linear-gradient(90deg,#b388ff,#ff6b9d)"></i></div><span class="num" id="expNum">0</span></div>
+</section>
+
+<main>
+<section class="panel on" id="panel-care">
+<div class="card"><h2>照顧花花</h2><div class="grid" id="actions"></div>
+<h3>食物背包（點一下餵食）</h3><div class="chips" id="foodBag"></div>
+<p class="hint" id="careHint"></p></div>
+<div class="card"><h2>每日任務</h2><div id="quests"></div><p class="hint">每天午夜重置，完成後記得領金幣。</p></div>
+</section>
+
+<section class="panel" id="panel-play">
+<div class="card"><h2>猜拳大對決</h2><div class="game-box">
+<p class="hint" id="rpsMsg">選一個出拳，贏花花得 15 金幣，平手 5 金幣。</p>
+<div class="rps" id="rpsBtns"></div><p id="rpsResult" style="font-weight:900;min-height:24px;margin:0"></p>
+</div></div>
+<div class="card"><h2>接食物</h2><div class="game-box">
+<p class="hint">移動手指或滑鼠接住掉下來的食物，20 秒內接越多金幣越多，接到石頭扣分。</p>
+<p style="font-weight:900" id="catchInfo">尚未開始</p>
+<div id="catchArea"><svg id="basket" viewBox="0 0 74 40"><path d="M6 8h62l-7 28H13z" fill="#c98a4b"/><path d="M6 8h62l-2 8H8z" fill="#a96f35"/><path d="M22 16l3 20M37 16v20M52 16l-3 20" stroke="#8a5a28" stroke-width="3"/></svg></div>
+<p style="margin:14px 0 0"><button class="big-btn" id="catchStart">開始接食物</button></p>
+</div></div>
+<div class="card"><h2>記憶翻牌</h2><div class="game-box">
+<p class="hint">翻出 6 對相同圖案，步數越少金幣越多。</p>
+<p style="font-weight:900" id="memInfo">點「開始翻牌」洗牌</p>
+<div class="mem" id="memGrid"></div>
+<button class="big-btn" id="memStart">開始翻牌</button>
+</div></div>
+</section>
+
+<section class="panel" id="panel-shop">
+<div class="card"><h2>商店</h2><p class="hint">食物買了會進背包；玩具買一次永久有效；裝飾買了可穿戴切換。</p>
+<h3>食物</h3><div id="shopFood"></div>
+<h3>玩具</h3><div id="shopToy"></div>
+<h3>裝飾換裝</h3><div id="shopAcc"></div></div>
+</section>
+
+<section class="panel" id="panel-status">
+<div class="card"><h2>成長檔案</h2><div id="profile"></div></div>
+<div class="card"><h2>幫花花改名</h2>
+<input type="text" id="nameInput" maxlength="8" placeholder="輸入新名字（最多 8 字）">
+<p style="margin:12px 0 0"><button class="big-btn" id="nameSave">儲存名字</button></p></div>
+<div class="card"><h2>存檔</h2>
+<p class="hint">資料只存在這台裝置的瀏覽器（localStorage），沒有帳號、沒有後端。花花永遠不會死：照顧不佳只會生病、蛀牙或鬧脾氣，看醫生、刷牙、陪玩就能恢復。</p>
+<button class="danger" id="resetBtn">重置存檔（重新孵蛋）</button></div>
+</section>
+</main>
+<footer>電子雞花花・公開版<br>離線也能玩，資料只留在你的裝置</footer>
+</div>
+
+<nav id="tabs">
+<button data-tab="care" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21z"/></svg>照顧</button>
+<button data-tab="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="18" height="11" rx="5"/><path d="M8 11v4M6 13h4"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/><circle cx="18.5" cy="14" r=".6" fill="currentColor"/></svg>玩樂</button>
+<button data-tab="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9l1.5-4h13L20 9M4 9h16v2a3 3 0 0 1-6 0 3 3 0 0 1-4 0 3 3 0 0 1-6 0zM6 14v6h12v-6"/></svg>商店</button>
+<button data-tab="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>狀態</button>
+</nav>
+<div id="toast"></div>
+<div class="modal-bg" id="modalBg"><div class="modal"><h3 id="modalTitle"></h3><p id="modalText"></p>
+<div class="row"><button class="ghost-btn" id="modalCancel">取消</button><button class="danger" id="modalOk">確定重置</button></div></div></div>
+<script>
+'use strict';
+/* ===== 資料定義 ===== */
+const KEY = 'huahua-save-v1';
+const FOODS = [
+ {id:'millet',name:'小米',price:10,hunger:22,happy:2,health:2,desc:'基本主食，飽食 +22',color:'#f2c14e'},
+ {id:'corn',name:'玉米',price:18,hunger:38,happy:4,health:2,desc:'香甜玉米，飽食 +38',color:'#ffd93d'},
+ {id:'apple',name:'蘋果',price:15,hunger:24,happy:5,health:6,desc:'健康水果，飽食 +24、健康 +6',color:'#ef476f'},
+ {id:'berry',name:'草莓',price:20,hunger:26,happy:10,health:4,desc:'花花最愛，飽食 +26、心情 +10',color:'#ff6b9d'},
+ {id:'milk',name:'牛奶',price:16,hunger:20,happy:3,health:8,desc:'營養滿分，健康 +8',color:'#a8dadc'},
+ {id:'cake',name:'蛋糕',price:25,hunger:30,happy:16,health:-2,snack:true,desc:'甜點！心情 +16，吃多會蛀牙，記得刷牙',color:'#ffb3c6'}
+];
+const TOYS = [
+ {id:'ball',name:'皮球',price:40,desc:'玩耍時心情額外 +4',color:'#ef476f'},
+ {id:'bubbles',name:'泡泡機',price:60,desc:'玩耍時心情額外 +7',color:'#74c0fc'},
+ {id:'blocks',name:'積木組',price:50,desc:'玩耍時經驗額外 +4',color:'#95d5b2'}
+];
+const ACCS = [
+ {id:'hat',name:'紅帽子',price:50,slot:'head',desc:'暖暖的紅帽子',color:'#e63946'},
+ {id:'crown',name:'花冠',price:80,slot:'head',desc:'成雞的榮耀花冠',color:'#ff8fab'},
+ {id:'catears',name:'貓耳',price:70,slot:'head',desc:'假裝自己是小貓',color:'#b388ff'},
+ {id:'bow',name:'蝴蝶結',price:45,slot:'bow',desc:'粉紅蝴蝶結',color:'#ff6b9d'},
+ {id:'scarf',name:'綠圍巾',price:55,slot:'scarf',desc:'冬天必備圍巾',color:'#2a9d8f'},
+ {id:'glasses',name:'圓眼鏡',price:65,slot:'glasses',desc:'看起來很聰明',color:'#457b9d'}
+];
+const QUESTS = [
+ {id:'feed',name:'餵食 2 次',target:2,reward:30},
+ {id:'game',name:'玩小遊戲 1 次',target:1,reward:40},
+ {id:'clean',name:'洗澡或刷牙 1 次',target:1,reward:30}
+];
+const STAT_DEFS = [
+ {id:'hunger',name:'飽食',color:'linear-gradient(90deg,#ffb703,#ff8c42)'},
+ {id:'happiness',name:'心情',color:'linear-gradient(90deg,#ff8fab,#ff6b9d)'},
+ {id:'clean',name:'清潔',color:'linear-gradient(90deg,#74c0fc,#4dabf7)'},
+ {id:'energy',name:'精力',color:'linear-gradient(90deg,#95d5b2,#52b788)'},
+ {id:'health',name:'健康',color:'linear-gradient(90deg,#b388ff,#9775fa)'}
+];
+const STAGES = [
+ {id:'egg',name:'蛋',minExp:0},
+ {id:'baby',name:'雛雞',minExp:20},
+ {id:'young',name:'小雞',minExp:90},
+ {id:'adult',name:'花冠雞',minExp:220}
+];
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function defaultState(){
+ return {name:'花花',bornAt:Date.now(),lastSeen:Date.now(),coins:120,exp:0,
+  stats:{hunger:80,happiness:80,clean:85,energy:85,health:90},
+  sleeping:false,sick:false,toothache:false,snackCount:0,
+  inventory:{millet:3,apple:1},toys:[],accs:[],equipped:{head:null,bow:null,scarf:null,glasses:null},
+  quests:{date:todayStr(),progress:{feed:0,game:0,clean:0},claimed:[]},
+  lastLoginDay:todayStr(),totalFeeds:0,totalGames:0};
+}
+let S;
+try{const raw=localStorage.getItem(KEY);S=raw?Object.assign(defaultState(),JSON.parse(raw)):defaultState();
+ S.stats=Object.assign(defaultState().stats,S.stats||{});
+ S.equipped=Object.assign(defaultState().equipped,S.equipped||{});
+ S.inventory=S.inventory||{};S.toys=S.toys||[];S.accs=S.accs||[];
+}catch(e){S=defaultState();}
+function save(){S.lastSeen=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+function stage(){let cur=STAGES[0];for(const st of STAGES){if(S.exp>=st.minExp)cur=st;}return cur;}
+function level(){return Math.floor(S.exp/100)+1;}
+function ageDays(){return Math.max(0,Math.floor((Date.now()-S.bornAt)/86400000));}
+function mood(){
+ if(S.sleeping)return'sleep';
+ if(S.sick||S.toothache)return'sick';
+ if(S.stats.happiness<22)return'tantrum';
+ if(S.stats.hunger<25)return'hungry';
+ if(S.stats.clean<25)return'dirty';
+ if(S.stats.energy<22)return'sleepy';
+ return'happy';
+}
+/* ===== 衰減（離線也算，有下限、永不致死） ===== */
+function applyDecay(ms){
+ if(ms<=0)return;
+ const h=ms/3600000,st=S.stats;
+ st.hunger=clamp(st.hunger-6*h,5,100);
+ st.happiness=clamp(st.happiness-4*h,5,100);
+ st.clean=clamp(st.clean-3*h,5,100);
+ st.energy=S.sleeping?clamp(st.energy+14*h,5,100):clamp(st.energy-5*h,5,100);
+ if(st.hunger<20||st.clean<20)st.health=clamp(st.health-4*h,20,100);
+ else st.health=clamp(st.health+2*h,20,100);
+ if(S.sleeping&&st.energy>=100)S.sleeping=false;
+ updateConditions();
+}
+function updateConditions(){
+ if(S.stats.health<42)S.sick=true;
+ if(S.snackCount>=3)S.toothache=true;
+}
+function ensureDaily(){
+ const t=todayStr();
+ if(!S.quests||S.quests.date!==t)S.quests={date:t,progress:{feed:0,game:0,clean:0},claimed:[]};
+ if(S.lastLoginDay!==t){S.lastLoginDay=t;S.coins+=20;setTimeout(()=>toast('每日登入獎勵 +20 金幣'),600);}
+}
+function questProgress(id){ensureDaily();S.quests.progress[id]=(S.quests.progress[id]||0)+1;}
+function addExp(n){
+ const before=stage().id;S.exp+=n;const after=stage();
+ if(before!==after.id){say(after.id==='baby'?'我孵出來了！你好！':'我長大了！現在是'+after.name+'！');toast('花花進化成「'+after.name+'」了！');hop();}
+}
+/* ===== SVG 小雞 ===== */
+function accSVG(slot,id,scale){
+ if(!id)return'';
+ if(id==='hat')return '<path d="M62 58 Q100 8 140 52 L146 66 Q100 48 56 66Z" fill="#e63946"/><rect x="52" y="60" width="96" height="14" rx="7" fill="#fff"/><circle cx="140" cy="48" r="13" fill="#fff"/>';
+ if(id==='crown')return [66,86,106,126].map((x,i)=>'<circle cx="'+x+'" cy="'+(52-Math.sin(i/3*Math.PI)*12)+'" r="13" fill="'+['#ff8fab','#ff6b9d','#ffb3c6','#ff8fab'][i]+'"/><circle cx="'+x+'" cy="'+(52-Math.sin(i/3*Math.PI)*12)+'" r="5" fill="#fff3c4"/>').join('');
+ if(id==='catears')return '<path d="M58 62 L52 26 L86 44Z" fill="#b388ff"/><path d="M142 62 L148 26 L114 44Z" fill="#b388ff"/><path d="M62 54 L59 36 L76 46Z" fill="#ffd6e8"/><path d="M138 54 L141 36 L124 46Z" fill="#ffd6e8"/>';
+ if(id==='bow')return '<g transform="translate(142,74)"><path d="M0 0 L-24 -13 L-24 13Z" fill="#ff6b9d"/><path d="M0 0 L24 -13 L24 13Z" fill="#ff8fab"/><circle r="8" fill="#e64980"/></g>';
+ if(id==='scarf')return '<path d="M58 138 Q100 156 142 138 L144 156 Q100 174 56 156Z" fill="#2a9d8f"/><path d="M126 152 h20 l-3 34 h-16Z" fill="#21867a"/>';
+ if(id==='glasses')return '<g fill="none" stroke="#457b9d" stroke-width="4"><circle cx="78" cy="98" r="19"/><circle cx="122" cy="98" r="19"/><path d="M97 98h6M59 94l-14-6M141 94l14-6"/></g>';
+ return'';
+}
+function chickenSVG(){
+ const st=stage().id,m=mood(),eq=S.equipped;
+ if(st==='egg'){
+  return '<svg viewBox="0 0 200 200"><ellipse cx="100" cy="112" rx="62" ry="76" fill="#fff6e3" stroke="#f0d9ae" stroke-width="3"/>'
+  +'<path d="M52 96 l16 10 l14-12 l16 12 l14-12 l16 10 l14-8" fill="none" stroke="#e8c98f" stroke-width="4" stroke-linecap="round"/>'
+  +'<circle cx="78" cy="78" r="7" fill="#ffd6a5"/><circle cx="122" cy="66" r="5" fill="#ffd6a5"/><circle cx="108" cy="140" r="6" fill="#ffd6a5"/>'
+  +(S.exp>=12?'<path d="M70 52 l12 10 l12-12 l12 12 l12-10" fill="none" stroke="#c9a86a" stroke-width="4" stroke-linecap="round"/>':'')
+  +'</svg>';
+ }
+ const scale=st==='baby'?0.78:st==='young'?0.92:1;
+ const body=m==='sick'?'#cfe0a8':'#ffd93d',belly='#fff7d6';
+ let eyes,mouth,brows='';
+ if(m==='sleep'||m==='sleepy'){eyes='<path d="M64 100 q14 9 28 0M108 100 q14 9 28 0" fill="none" stroke="#3a2e2a" stroke-width="5" stroke-linecap="round"/>';}
+ else if(m==='happy'){eyes='<path d="M64 102 q14-14 28 0M108 102 q14-14 28 0" fill="none" stroke="#3a2e2a" stroke-width="5" stroke-linecap="round"/>';}
+ else{eyes='<circle cx="78" cy="98" r="8" fill="#3a2e2a"/><circle cx="122" cy="98" r="8" fill="#3a2e2a"/><circle cx="81" cy="95" r="3" fill="#fff"/><circle cx="125" cy="95" r="3" fill="#fff"/>';}
+ if(m==='tantrum'){brows='<path d="M62 82 l30 10M138 82 l-30 10" stroke="#3a2e2a" stroke-width="5" stroke-linecap="round"/>';mouth='<path d="M86 134 q14-10 28 0" fill="none" stroke="#c1440e" stroke-width="5" stroke-linecap="round"/>';}
+ else if(m==='sick'){mouth='<path d="M88 132 q12 8 24 0" fill="none" stroke="#c1440e" stroke-width="5" stroke-linecap="round"/>';}
+ else if(m==='hungry'){mouth='<ellipse cx="100" cy="126" rx="13" ry="16" fill="#ff8c42"/><ellipse cx="100" cy="130" rx="8" ry="9" fill="#c1440e"/>';}
+ else{mouth='<path d="M84 118 Q100 108 116 118 Q100 140 84 118Z" fill="#ff8c42"/>';}
+ const comb=st==='adult'
+  ?'<circle cx="74" cy="44" r="15" fill="#ff6b9d"/><circle cx="100" cy="34" r="17" fill="#ff8fab"/><circle cx="126" cy="44" r="15" fill="#ffb3c6"/><circle cx="100" cy="34" r="6" fill="#fff3c4"/>'
+  :'<path d="M92 46 q4-18 14-20M104 46 q10-14 20-12" fill="none" stroke="#ffb703" stroke-width="6" stroke-linecap="round"/>';
+ const dirt=m==='dirty'||S.stats.clean<35?'<circle cx="56" cy="140" r="9" fill="#b08968" opacity=".65"/><circle cx="146" cy="126" r="7" fill="#b08968" opacity=".6"/><circle cx="128" cy="162" r="6" fill="#b08968" opacity=".55"/>':'';
+ const sickMark=m==='sick'?'<g transform="translate(152,96) rotate(24)"><rect x="-5" y="-30" width="10" height="44" rx="5" fill="#e9f5ff" stroke="#74c0fc" stroke-width="2"/><circle cy="20" r="10" fill="#e63946"/><rect x="-3" y="-26" width="6" height="42" fill="#e63946"/></g>':'';
+ return '<svg viewBox="0 0 200 200"><g transform="translate(100,196) scale('+scale+') translate(-100,-196)">'
+  +'<path d="M84 182 v10M74 192h20M116 182v10M106 192h20" stroke="#ff8c42" stroke-width="6" stroke-linecap="round"/>'
+  +'<ellipse cx="40" cy="128" rx="17" ry="30" fill="'+body+'" transform="rotate(18 40 128)"/>'
+  +'<ellipse cx="160" cy="128" rx="17" ry="30" fill="'+body+'" transform="rotate(-18 160 128)"/>'
+  +'<circle cx="100" cy="116" r="72" fill="'+body+'"/>'
+  +'<ellipse cx="100" cy="140" rx="42" ry="38" fill="'+belly+'"/>'
+  +comb+dirt
+  +'<circle cx="56" cy="120" r="13" fill="#ffb3c6" opacity=".85"/><circle cx="144" cy="120" r="13" fill="#ffb3c6" opacity=".85"/>'
+  +brows+eyes+mouth+sickMark
+  +accSVG('scarf',eq.scarf)+accSVG('head',eq.head)+accSVG('bow',eq.bow)+accSVG('glasses',eq.glasses)
+  +'</g></svg>';
+}
+function itemIcon(color,kind){
+ if(kind==='food')return '<svg viewBox="0 0 48 48"><circle cx="24" cy="28" r="15" fill="'+color+'"/><path d="M24 14 q2-8 10-9" fill="none" stroke="#52b788" stroke-width="4" stroke-linecap="round"/><ellipse cx="18" cy="23" rx="5" ry="3" fill="#fff" opacity=".55"/></svg>';
+ if(kind==='toy')return '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="'+color+'"/><path d="M8 18 Q24 28 40 18M10 34 Q24 24 38 34" fill="none" stroke="#fff" stroke-width="4"/></svg>';
+ return '<svg viewBox="0 0 48 48"><circle cx="16" cy="18" r="9" fill="'+color+'"/><circle cx="32" cy="18" r="9" fill="'+color+'" opacity=".75"/><circle cx="24" cy="30" r="10" fill="'+color+'" opacity=".9"/><circle cx="24" cy="30" r="4" fill="#fff3c4"/></svg>';
+}
+/* ===== 畫面 ===== */
+const $=id=>document.getElementById(id);
+let toastTimer=null;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600);}
+function say(msg){$('bubble').textContent=msg;}
+function hop(){const p=$('pet');p.classList.remove('happy');void p.offsetWidth;p.classList.add('happy');setTimeout(()=>p.classList.remove('happy'),1800);}
+const MOOD_TEXT={happy:'今天也元氣滿滿！',hungry:'肚子咕咕叫，想吃東西…',dirty:'身上黏黏的，想洗澡。',sleepy:'眼皮好重，想睡覺…',sleep:'呼…呼…睡得好香。',sick:'不太舒服，想看醫生…',tantrum:'哼！陪我玩啦！'};
+function render(){
+ ensureDaily();updateConditions();
+ $('coinPill').textContent='金幣 '+S.coins;
+ $('lvPill').textContent='Lv.'+level();
+ $('stageTag').textContent=stage().name+'・'+ageDays()+' 天';
+ $('statsTitle').textContent=S.name+'的狀態';
+ $('petInner').innerHTML=chickenSVG();
+ $('pet').classList.toggle('sleeping',S.sleeping);
+ $('scene').classList.toggle('night',S.sleeping);
+ $('zzz').hidden=!S.sleeping;
+ $('stats').innerHTML=STAT_DEFS.map(d=>{
+  const v=Math.round(S.stats[d.id]);
+  return '<div class="stat"><span>'+d.name+'</span><div class="bar"><i style="width:'+v+'%;background:'+d.color+'"></i></div><span class="num">'+v+'</span></div>';
+ }).join('');
+ $('expBar').style.width=(S.exp%100)+'%';
+ $('expNum').textContent=(S.exp%100)+'/100';
+ const alerts=[];
+ if(stage().id==='egg')alerts.push(['good','還是一顆蛋：多摸摸保暖，經驗到 20 就會孵化成雛雞。']);
+ if(S.sick)alerts.push(['warn',S.name+'生病了。別擔心，'+S.name+'永遠不會死，按「看醫生」治療就能恢復。']);
+ if(S.toothache)alerts.push(['warn',S.name+'蛀牙了！刷牙或看醫生可以治療，少吃一點甜點。']);
+ if(mood()==='tantrum'&&stage().id!=='egg')alerts.push(['warn',S.name+'在鬧脾氣，陪玩、摸摸或餵點好吃的就會好。']);
+ $('alertBox').innerHTML=alerts.map(a=>'<div class="alert '+a[0]+'">'+a[1]+'</div>').join('');
+ renderActions();renderFoodBag();renderQuests();renderShop();renderProfile();
+ save();
+}
+const ICONS={
+ feed:'<svg viewBox="0 0 24 24" fill="none" stroke="#ff8c42" stroke-width="2" stroke-linecap="round"><path d="M4 12h16a8 8 0 0 1-16 0z" fill="#ffe3c2"/><path d="M8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4"/></svg>',
+ play:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ef476f"/><path d="M4 9q8 5 16 0M5 17q7-5 14 0" fill="none" stroke="#fff" stroke-width="2"/></svg>',
+ bath:'<svg viewBox="0 0 24 24" fill="none" stroke="#4dabf7" stroke-width="2" stroke-linecap="round"><path d="M4 13h16l-1.5 6h-13z" fill="#d8f0ff"/><circle cx="8" cy="9" r="2.4"/><circle cx="13" cy="7" r="3"/><circle cx="17" cy="10" r="2"/></svg>',
+ sleep:'<svg viewBox="0 0 24 24"><path d="M20 15A8.5 8.5 0 1 1 9 4a7 7 0 0 0 11 11z" fill="#9775fa"/></svg>',
+ brush:'<svg viewBox="0 0 24 24" fill="none" stroke="#52b788" stroke-width="2" stroke-linecap="round"><path d="M5 20L15 10M14 4l6 6-3 3-6-6z" fill="#d3f9d8"/><path d="M17 5l2 2M15 7l2 2"/></svg>',
+ doctor:'<svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="3" fill="#ffe3e3"/><path d="M12 10v6M9 13h6" stroke="#e63946" stroke-width="2.6" stroke-linecap="round"/><path d="M9 6a3 3 0 0 1 6 0" fill="none" stroke="#e63946" stroke-width="2"/></svg>',
+ pet:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21z" fill="#ff6b9d"/></svg>',
+ wake:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#ffd93d"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.5 5.5l2 2M16.5 16.5l2 2M18.5 5.5l-2 2M7.5 16.5l-2 2" stroke="#ffb703" stroke-width="2.2" stroke-linecap="round"/></svg>'
+};
+function renderActions(){
+ const egg=stage().id==='egg',sleep=S.sleeping;
+ const acts=[
+  {id:'pet',icon:ICONS.pet,label:egg?'保暖摸摸':'摸摸',sub:'心情 +6',dis:sleep,primary:egg},
+  {id:'play',icon:ICONS.play,label:'玩耍',sub:'心情大增',dis:egg||sleep},
+  {id:'bath',icon:ICONS.bath,label:'洗澡',sub:'清潔全滿',dis:egg||sleep},
+  {id:'sleep',icon:sleep?ICONS.wake:ICONS.sleep,label:sleep?'起床':'睡覺',sub:sleep?'精力回復中':'回復精力',dis:egg,primary:sleep},
+  {id:'brush',icon:ICONS.brush,label:'刷牙',sub:S.toothache?'治蛀牙！':'預防蛀牙',dis:egg||sleep,primary:S.toothache},
+  {id:'doctor',icon:ICONS.doctor,label:'看醫生',sub:S.sick||S.toothache?'30 金幣治療':'健康檢查',dis:egg||sleep,primary:S.sick}
+ ];
+ $('actions').innerHTML=acts.map(a=>'<button class="act'+(a.primary?' primary':'')+'" data-act="'+a.id+'" '+(a.dis?'disabled':'')+'>'+a.icon+a.label+'<small>'+a.sub+'</small></button>').join('');
+ document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>doAction(b.dataset.act));
+ $('careHint').textContent=egg?'蛋還不能吃東西，先摸摸保暖孵化吧。':sleep?S.name+'睡著了，精力會慢慢回復；按「起床」叫醒。':'餵食請點上方食物背包；沒有食物就去商店買，玩小遊戲可以賺金幣。';
+}
+function renderFoodBag(){
+ const egg=stage().id==='egg';
+ const items=FOODS.filter(f=>(S.inventory[f.id]||0)>0);
+ $('foodBag').innerHTML=items.length?items.map(f=>'<button class="chip" data-feed="'+f.id+'" '+(egg||S.sleeping?'disabled':'')+'>'+f.name+' × '+S.inventory[f.id]+'</button>').join('')
+  :'<span class="hint">背包是空的，去商店買食物吧。</span>';
+ document.querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>feed(b.dataset.feed));
+}
+function renderQuests(){
+ ensureDaily();
+ $('quests').innerHTML=QUESTS.map(q=>{
+  const p=Math.min(S.quests.progress[q.id]||0,q.target),claimed=S.quests.claimed.includes(q.id),done=p>=q.target;
+  return '<div class="quest"><div class="qinfo"><b>'+q.name+'</b><span>進度 '+p+' / '+q.target+'・獎勵 '+q.reward+' 金幣</span></div>'
+  +'<button class="claim" data-quest="'+q.id+'" '+((!done||claimed)?'disabled':'')+'>'+(claimed?'已領取':done?'領取':'未完成')+'</button></div>';
+ }).join('');
+ document.querySelectorAll('[data-quest]').forEach(b=>b.onclick=()=>{
+  const q=QUESTS.find(x=>x.id===b.dataset.quest);
+  if(!q||S.quests.claimed.includes(q.id))return;
+  S.quests.claimed.push(q.id);S.coins+=q.reward;say('任務完成，謝謝你！');toast('領取 '+q.reward+' 金幣');hop();render();
+ });
+}
+function shopRow(item,kind,btnHtml){
+ return '<div class="shop-item"><div class="shop-ic">'+itemIcon(item.color,kind)+'</div><div class="shop-info"><b>'+item.name+'</b><span>'+item.desc+'</span></div>'+btnHtml+'</div>';
+}
+function renderShop(){
+ $('shopFood').innerHTML=FOODS.map(f=>shopRow(f,'food','<button class="buy" data-buy-food="'+f.id+'" '+(S.coins<f.price?'disabled':'')+'>'+f.price+' 金幣</button>')).join('');
+ $('shopToy').innerHTML=TOYS.map(t=>{
+  const owned=S.toys.includes(t.id);
+  return shopRow(t,'toy','<button class="buy" data-buy-toy="'+t.id+'" '+((owned||S.coins<t.price)?'disabled':'')+'>'+(owned?'已擁有':t.price+' 金幣')+'</button>');
+ }).join('');
+ $('shopAcc').innerHTML=ACCS.map(a=>{
+  const owned=S.accs.includes(a.id),worn=S.equipped[a.slot]===a.id;
+  const btn=owned?'<button class="buy '+(worn?'worn':'wear')+'" data-wear="'+a.id+'">'+(worn?'穿戴中・脫下':'穿上')+'</button>'
+   :'<button class="buy" data-buy-acc="'+a.id+'" '+(S.coins<a.price?'disabled':'')+'>'+a.price+' 金幣</button>';
+  return shopRow(a,'acc',btn);
+ }).join('');
+ document.querySelectorAll('[data-buy-food]').forEach(b=>b.onclick=()=>{
+  const f=FOODS.find(x=>x.id===b.dataset.buyFood);
+  if(S.coins<f.price)return;S.coins-=f.price;S.inventory[f.id]=(S.inventory[f.id]||0)+1;
+  toast('買了'+f.name+'，已放進食物背包');render();
+ });
+ document.querySelectorAll('[data-buy-toy]').forEach(b=>b.onclick=()=>{
+  const t=TOYS.find(x=>x.id===b.dataset.buyToy);
+  if(S.coins<t.price||S.toys.includes(t.id))return;S.coins-=t.price;S.toys.push(t.id);
+  say('新玩具！一起玩！');toast('買了玩具「'+t.name+'」');hop();render();
+ });
+ document.querySelectorAll('[data-buy-acc]').forEach(b=>b.onclick=()=>{
+  const a=ACCS.find(x=>x.id===b.dataset.buyAcc);
+  if(S.coins<a.price||S.accs.includes(a.id))return;S.coins-=a.price;S.accs.push(a.id);S.equipped[a.slot]=a.id;
+  say('好看嗎？');toast('買了「'+a.name+'」並穿上了');hop();render();
+ });
+ document.querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>{
+  const a=ACCS.find(x=>x.id===b.dataset.wear);
+  S.equipped[a.slot]=S.equipped[a.slot]===a.id?null:a.id;
+  say(S.equipped[a.slot]?'好看嗎？':'脫下來了。');render();
+ });
+}
+function renderProfile(){
+ const next=STAGES.find(s=>S.exp<s.minExp);
+ const cond=S.sleeping?'睡覺中':S.sick?'生病（可治療）':S.toothache?'蛀牙（可治療）':mood()==='tantrum'?'鬧脾氣':'健康開心';
+ const rows=[['名字',S.name],['成長階段',stage().name],['等級','Lv.'+level()],['總經驗',S.exp],
+  ['年齡',ageDays()+' 天'],['狀態',cond],['金幣',S.coins],
+  ['下一階段',next?next.name+'（還差 '+(next.minExp-S.exp)+' 經驗）':'已是最高階段'],
+  ['累計餵食',S.totalFeeds+' 次'],['累計小遊戲',S.totalGames+' 次'],
+  ['擁有玩具',S.toys.length+' 件'],['擁有裝飾',S.accs.length+' 件']];
+ $('profile').innerHTML=rows.map(r=>'<div class="kv"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('');
+}
+/* ===== 照顧動作 ===== */
+function feed(id){
+ const f=FOODS.find(x=>x.id===id);
+ if(!f||!(S.inventory[id]>0)||S.sleeping||stage().id==='egg')return;
+ S.inventory[id]--;const st=S.stats;
+ st.hunger=clamp(st.hunger+f.hunger,5,100);
+ st.happiness=clamp(st.happiness+f.happy,5,100);
+ st.health=clamp(st.health+f.health,20,100);
+ st.clean=clamp(st.clean-2,5,100);
+ if(f.snack){S.snackCount++;if(S.snackCount>=3)S.toothache=true;}
+ S.totalFeeds++;questProgress('feed');
+ say(S.toothache?'牙齒好痛…想刷牙。':'好吃！謝謝你餵我'+f.name+'！');
+ toast(f.name+'：飽食 +'+f.hunger);hop();addExp(5);render();
+}
+function doAction(act){
+ const st=S.stats,egg=stage().id==='egg';
+ if(act==='pet'){
+  if(S.sleeping)return;
+  st.happiness=clamp(st.happiness+6,5,100);
+  say(egg?'蛋殼裡傳來輕輕的敲擊聲…':'嘿嘿，好舒服！');
+  hop();addExp(egg?5:3);render();return;
+ }
+ if(egg)return;
+ if(act==='sleep'){
+  S.sleeping=!S.sleeping;
+  say(S.sleeping?'晚安，我要睡覺了…':'早安！睡得好飽！');
+  if(!S.sleeping)addExp(2);
+  render();return;
+ }
+ if(S.sleeping)return;
+ if(act==='play'){
+  if(st.energy<12){say('好累，想先睡一下…');toast('精力不足，先讓'+S.name+'睡覺');render();return;}
+  let happy=12,exp=6;
+  if(S.toys.includes('ball'))happy+=4;
+  if(S.toys.includes('bubbles'))happy+=7;
+  if(S.toys.includes('blocks'))exp+=4;
+  st.happiness=clamp(st.happiness+happy,5,100);
+  st.energy=clamp(st.energy-9,5,100);
+  st.hunger=clamp(st.hunger-5,5,100);
+  st.clean=clamp(st.clean-4,5,100);
+  say('好好玩！再來一次！');toast('玩耍：心情 +'+happy);hop();addExp(exp);render();return;
+ }
+ if(act==='bath'){
+  st.clean=100;st.happiness=clamp(st.happiness+5,5,100);
+  questProgress('clean');say('洗得香香的！');toast('洗澡完成，清潔全滿');hop();addExp(4);render();return;
+ }
+ if(act==='brush'){
+  const cured=S.toothache;S.toothache=false;S.snackCount=0;
+  st.clean=clamp(st.clean+5,5,100);st.health=clamp(st.health+4,20,100);
+  questProgress('clean');say(cured?'牙齒不痛了，謝謝！':'刷得亮晶晶！');
+  toast(cured?'蛀牙治好了':'刷牙完成');hop();addExp(4);render();return;
+ }
+ if(act==='doctor'){
+  const ill=S.sick||S.toothache,cost=ill?30:10;
+  if(S.coins<cost){say('金幣不夠看醫生，先玩小遊戲賺金幣吧。');toast('金幣不足（需要 '+cost+'），玩小遊戲可賺金幣');render();return;}
+  S.coins-=cost;S.sick=false;S.toothache=false;S.snackCount=0;
+  st.health=clamp(st.health+(ill?38:8),20,100);
+  st.happiness=clamp(st.happiness+4,5,100);
+  say(ill?'醫生好厲害，我好多了！':'健康檢查通過，很健康！');
+  toast(ill?'治療完成，健康大幅恢復':'健康檢查完成');hop();addExp(4);render();return;
+ }
+}
+$('pet').addEventListener('click',()=>doAction('pet'));
+/* ===== 分頁 ===== */
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='panel-'+b.dataset.tab));
+ window.scrollTo({top:0,behavior:'smooth'});
+});
+function gameDone(coins,happy,msg){
+ S.coins+=coins;S.totalGames++;questProgress('game');
+ if(happy)S.stats.happiness=clamp(S.stats.happiness+happy,5,100);
+ if(coins>0)toast(msg+' +'+coins+' 金幣');
+ say(coins>=15?'你好厲害！':'一起玩真開心！');hop();addExp(6);render();
+}
+/* ===== 小遊戲 1：猜拳 ===== */
+const RPS=[{id:'rock',name:'石頭',svg:'<svg viewBox="0 0 48 48"><path d="M10 30 L14 14 Q24 7 34 14 L39 30 Q36 41 24 41 Q12 41 10 30Z" fill="#adb5bd"/><path d="M16 18 q8-5 16 0" fill="none" stroke="#868e96" stroke-width="3" stroke-linecap="round"/></svg>'},
+{id:'scissors',name:'剪刀',svg:'<svg viewBox="0 0 48 48"><circle cx="14" cy="36" r="6" fill="none" stroke="#e64980" stroke-width="4"/><circle cx="34" cy="36" r="6" fill="none" stroke="#e64980" stroke-width="4"/><path d="M18 31 L36 8M30 31 L12 8" stroke="#868e96" stroke-width="4" stroke-linecap="round"/></svg>'},
+{id:'paper',name:'布',svg:'<svg viewBox="0 0 48 48"><path d="M12 10 q12-5 24 0 v26 q-12 5-24 0Z" fill="#74c0fc"/><path d="M12 18 q12 5 24 0M12 27 q12 5 24 0" fill="none" stroke="#fff" stroke-width="3"/></svg>'}];
+const BEATS={rock:'scissors',scissors:'paper',paper:'rock'};
+$('rpsBtns').innerHTML=RPS.map(r=>'<button data-rps="'+r.id+'">'+r.svg+r.name+'</button>').join('');
+document.querySelectorAll('[data-rps]').forEach(b=>b.onclick=()=>{
+ if(stage().id==='egg'){$('rpsResult').textContent='先把花花孵出來再玩吧！';return;}
+ const mine=b.dataset.rps,theirs=RPS[Math.floor(Math.random()*3)];
+ const myName=RPS.find(r=>r.id===mine).name;
+ if(mine===theirs.id){$('rpsResult').textContent='你出'+myName+'，'+S.name+'也出'+theirs.name+'，平手！';gameDone(5,4,'平手獎勵');}
+ else if(BEATS[mine]===theirs.id){$('rpsResult').textContent='你出'+myName+'，'+S.name+'出'+theirs.name+'，你贏了！';gameDone(15,8,'猜拳勝利');}
+ else{$('rpsResult').textContent='你出'+myName+'，'+S.name+'出'+theirs.name+'，'+S.name+'贏了！';gameDone(2,6,'參加獎');}
+});
+/* ===== 小遊戲 2：接食物 ===== */
+let catchTimer=null,spawnTimer=null,falling=[],catchScore=0,catchLeft=0,basketX=50;
+function setBasket(clientX){
+ const area=$('catchArea'),r=area.getBoundingClientRect();
+ basketX=clamp((clientX-r.left)/r.width*100,8,92);
+ $('basket').style.left=basketX+'%';
+}
+$('catchArea').addEventListener('pointermove',e=>setBasket(e.clientX));
+$('catchArea').addEventListener('pointerdown',e=>setBasket(e.clientX));
+$('basket').style.left='50%';
+function stopCatch(reward){
+ clearInterval(catchTimer);clearInterval(spawnTimer);catchTimer=spawnTimer=null;
+ falling.forEach(f=>f.el.remove());falling=[];
+ $('catchStart').disabled=false;$('catchStart').textContent='再玩一次';
+ if(reward){
+  const coins=Math.max(0,catchScore)*3;
+  $('catchInfo').textContent='結束！接到 '+Math.max(0,catchScore)+' 分，獲得 '+coins+' 金幣';
+  gameDone(coins,8,'接食物');
+ }
+}
+$('catchStart').onclick=()=>{
+ if(catchTimer)return;
+ if(stage().id==='egg'){$('catchInfo').textContent='先把花花孵出來再玩吧！';return;}
+ catchScore=0;catchLeft=20;falling.forEach(f=>f.el.remove());falling=[];
+ $('catchStart').disabled=true;$('catchStart').textContent='接食物進行中…';
+ $('catchInfo').textContent='剩 20 秒・分數 0';
+ spawnTimer=setInterval(()=>{
+  const area=$('catchArea'),rock=Math.random()<0.18;
+  const el=document.createElement('div');el.className='fall';
+  el.innerHTML=rock?'<svg viewBox="0 0 48 48"><path d="M8 32 L14 14 Q26 7 38 16 L42 32 Q36 42 24 42 Q11 42 8 32Z" fill="#868e96"/></svg>'
+   :itemIcon(FOODS[Math.floor(Math.random()*FOODS.length)].color,'food');
+  const x=8+Math.random()*84;el.style.left=x+'%';el.style.top='-40px';
+  area.appendChild(el);
+  falling.push({el,x,y:-40,speed:2.4+Math.random()*2.2,rock});
+ },650);
+ catchTimer=setInterval(()=>{
+  const area=$('catchArea'),H=area.clientHeight;
+  falling=falling.filter(f=>{
+   f.y+=f.speed;f.el.style.top=f.y+'px';
+   if(f.y>H-72&&f.y<H-24&&Math.abs(f.x-basketX)<11){
+    catchScore+=f.rock?-2:1;f.el.remove();return false;
+   }
+   if(f.y>H){f.el.remove();return false;}
+   return true;
+  });
+  catchLeft-=0.05;
+  $('catchInfo').textContent='剩 '+Math.max(0,Math.ceil(catchLeft))+' 秒・分數 '+catchScore;
+  if(catchLeft<=0)stopCatch(true);
+ },50);
+};
+/* ===== 小遊戲 3：記憶翻牌 ===== */
+let memOpen=[],memMatched=0,memMoves=0,memLock=false,memStarted=false;
+$('memStart').onclick=()=>{
+ if(stage().id==='egg'){$('memInfo').textContent='先把花花孵出來再玩吧！';return;}
+ const symbols=['花','星','月','葉','果','羽'];
+ const deck=symbols.concat(symbols).sort(()=>Math.random()-0.5);
+ memOpen=[];memMatched=0;memMoves=0;memLock=false;memStarted=true;
+ $('memInfo').textContent='步數 0・配對 0 / 6';
+ $('memGrid').innerHTML=deck.map((s,i)=>'<button data-mem="'+i+'" data-sym="'+s+'" aria-label="翻牌">?</button>').join('');
+ document.querySelectorAll('[data-mem]').forEach(b=>b.onclick=()=>{
+  if(!memStarted||memLock||b.classList.contains('open')||b.classList.contains('done'))return;
+  b.classList.add('open');b.textContent=b.dataset.sym;memOpen.push(b);
+  if(memOpen.length<2)return;
+  memMoves++;memLock=true;
+  const[a,c]=memOpen;memOpen=[];
+  if(a.dataset.sym===c.dataset.sym){
+   setTimeout(()=>{a.classList.add('done');c.classList.add('done');memMatched++;memLock=false;
+    $('memInfo').textContent='步數 '+memMoves+'・配對 '+memMatched+' / 6';
+    if(memMatched===6){memStarted=false;const coins=memMoves<=9?45:memMoves<=13?35:25;
+     $('memInfo').textContent='全部配對成功！用了 '+memMoves+' 步，獲得 '+coins+' 金幣';
+     gameDone(coins,10,'記憶翻牌');}
+   },320);
+  }else{
+   setTimeout(()=>{a.classList.remove('open');c.classList.remove('open');a.textContent='?';c.textContent='?';memLock=false;
+    $('memInfo').textContent='步數 '+memMoves+'・配對 '+memMatched+' / 6';},720);
+  }
+ });
+};
+/* ===== 改名與重置 ===== */
+$('nameSave').onclick=()=>{
+ const v=$('nameInput').value.trim().slice(0,8);
+ if(!v){toast('先輸入名字');return;}
+ S.name=v;$('nameInput').value='';say('我叫'+v+'，請多指教！');toast('已改名為「'+v+'」');render();
+};
+$('resetBtn').onclick=()=>{
+ $('modalTitle').textContent='確定要重置存檔？';
+ $('modalText').textContent='目前的'+S.name+'（'+stage().name+'、Lv.'+level()+'、'+S.coins+' 金幣）與所有道具都會消失，重新從一顆蛋開始。這個動作無法復原。';
+ $('modalBg').classList.add('on');
+};
+$('modalCancel').onclick=()=>$('modalBg').classList.remove('on');
+$('modalBg').addEventListener('click',e=>{if(e.target===$('modalBg'))$('modalBg').classList.remove('on');});
+$('modalOk').onclick=()=>{
+ $('modalBg').classList.remove('on');stopCatch(false);
+ S=defaultState();try{localStorage.removeItem(KEY);}catch(e){}
+ say('你好，我是花花！摸摸我保暖吧。');toast('已重置，重新孵蛋');render();
+};
+/* ===== 啟動：離線衰減 + 定時衰減 ===== */
+(function init(){
+ const awayMs=Date.now()-(S.lastSeen||Date.now());
+ ensureDaily();
+ if(awayMs>60000)applyDecay(awayMs);
+ if(stage().id==='egg')say('你好，我是花花！摸摸我保暖，幫我孵出來吧。');
+ else if(awayMs>3600000)say('你回來了！我等你好久，'+MOOD_TEXT[mood()]);
+ else say(MOOD_TEXT[mood()]);
+ render();
+ let lastTick=Date.now();
+ setInterval(()=>{const now=Date.now();applyDecay(now-lastTick);lastTick=now;render();},60000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+ window.addEventListener('beforeunload',save);
+})();
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+}
+</script>
+</body>
+</html>

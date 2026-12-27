@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="paper">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>八字紫微命盤</title>
+<meta name="description" content="八字四柱與紫微斗數十二宮排盤，白話解讀。資料只存在你的裝置上，不上傳。">
+<meta name="theme-color" content="#8c2f22">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{
+  --serif:"Noto Serif TC","Songti TC","PMingLiU","MingLiU",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+  --wood:#2f8f5f;--fire:#c94f3d;--earth:#b07d1e;--metal:#7d8590;--water:#3565a8;
+  --lu:#2f8f5f;--quan:#7b4fa6;--ke:#3565a8;--ji:#c0392b;
+  --radius:16px;
+}
+html[data-theme="paper"]{
+  --bg:#f3ecdb;--bg2:#ece1c9;--card:#fdfaf2;--card2:#f8f2e2;--ink:#2e2620;--muted:#7a6c58;
+  --line:#ddd0b2;--accent:#8c2f22;--accent-ink:#fff7ea;--gold:#a67c2e;--gold-soft:#f0e3c2;
+  --shadow:0 6px 24px rgba(96,72,30,.14);--input:#fffdf6;--hl:#f7e8c8;--hl-line:#c9a45c;
+}
+html[data-theme="dark"]{
+  --bg:#12101c;--bg2:#1a1729;--card:#1e1b30;--card2:#262238;--ink:#efe8d6;--muted:#a99f8a;
+  --line:#38324f;--accent:#c9a45c;--accent-ink:#221a08;--gold:#c9a45c;--gold-soft:#332c1c;
+  --shadow:0 8px 28px rgba(0,0,0,.45);--input:#17142a;--hl:#332a18;--hl-line:#c9a45c;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:var(--sans);color:var(--ink);line-height:1.6;
+  background:
+    radial-gradient(900px 500px at 85% -10%,var(--gold-soft),transparent 60%),
+    radial-gradient(700px 500px at -10% 10%,var(--bg2),transparent 55%),
+    var(--bg);
+  min-height:100vh}
+html[data-theme="dark"] body{background:
+    radial-gradient(1.5px 1.5px at 12% 8%,#e8dcc0 50%,transparent 51%),
+    radial-gradient(1px 1px at 78% 4%,#e8dcc0 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 42% 14%,#cbbd97 50%,transparent 51%),
+    radial-gradient(1px 1px at 92% 22%,#e8dcc0 50%,transparent 51%),
+    radial-gradient(1.4px 1.4px at 24% 30%,#cbbd97 50%,transparent 51%),
+    radial-gradient(900px 520px at 85% -10%,#2a2140,transparent 60%),
+    var(--bg)}
+.wrap{max-width:880px;margin:0 auto;padding:20px 14px 56px}
+header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:10px 2px 18px}
+h1{font-family:var(--serif);font-size:clamp(28px,7vw,40px);letter-spacing:.14em;margin:0;font-weight:700}
+h1 .dot{color:var(--accent)}
+.sub{color:var(--muted);margin:4px 0 0;font-size:14px}
+.theme-btn{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;box-shadow:var(--shadow)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 16px;margin:0 0 16px;box-shadow:var(--shadow)}
+.card h2{font-family:var(--serif);font-size:20px;letter-spacing:.08em;margin:0 0 4px}
+.card h2 .en{font-family:var(--sans);font-size:11px;letter-spacing:.22em;color:var(--gold);display:block;margin-bottom:2px}
+.hint{color:var(--muted);font-size:13px;margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr 1fr}}
+.field label{display:block;font-size:13px;color:var(--muted);margin:0 0 5px;font-weight:600}
+.field{margin-bottom:12px}
+input[type=text],input[type=date],input[type=time],input[type=number],select{
+  width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;
+  background:var(--input);color:var(--ink);font-size:16px;font-family:var(--sans);appearance:none}
+input:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--input)}
+.seg button{flex:1;padding:11px 0;border:0;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;font-family:var(--sans)}
+.seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
+details.adv{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 14px;background:var(--card2)}
+details.adv summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--gold)}
+details.adv .inner{margin-top:12px}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:14px;margin:0 0 12px;cursor:pointer}
+.check input{width:19px;height:19px;margin-top:2px;accent-color:var(--accent);flex:none}
+.check small{display:block;color:var(--muted)}
+.btn{display:inline-block;border:0;border-radius:12px;padding:13px 20px;font-size:16px;font-weight:700;
+  background:var(--accent);color:var(--accent-ink);cursor:pointer;font-family:var(--sans)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
+.btn.small{padding:8px 13px;font-size:14px;border-radius:10px}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn-row .grow{flex:1}
+.err{display:none;background:color-mix(in srgb,var(--ji) 12%,var(--card));border:1px solid var(--ji);
+  color:var(--ji);border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 12px}
+.err.show{display:block}
+.saved-list{list-style:none;margin:0;padding:0}
+.saved-list li{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.saved-list li:last-child{border-bottom:0}
+.saved-list .who{flex:1;min-width:0}
+.saved-list .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saved-list .who span{font-size:12.5px;color:var(--muted)}
+.empty{color:var(--muted);font-size:14px;margin:2px 0}
+#result{display:none}
+#result.show{display:block;animation:rise .45s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.summary-line{font-size:15px;margin:0}
+.summary-line b{font-family:var(--serif);font-size:19px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chip{font-size:12.5px;border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:3px 10px;color:var(--muted)}
+.chip b{color:var(--ink)}
+table.pillars{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid var(--line);border-radius:14px}
+table.pillars th,table.pillars td{padding:9px 6px;text-align:center;border-bottom:1px solid var(--line);font-size:14px}
+table.pillars tr:last-child td{border-bottom:0}
+table.pillars thead th{background:var(--card2);color:var(--muted);font-size:12.5px;letter-spacing:.15em}
+table.pillars .gz{font-family:var(--serif);font-size:clamp(24px,6.5vw,34px);font-weight:700;letter-spacing:.08em;line-height:1.25}
+table.pillars .rowlab{color:var(--muted);font-size:12.5px;white-space:nowrap;background:var(--card2)}
+.e-木{color:var(--wood)}.e-火{color:var(--fire)}.e-土{color:var(--earth)}.e-金{color:var(--metal)}.e-水{color:var(--water)}
+.hidden-stems{font-size:13px}
+.hidden-stems span{display:inline-block;margin:0 2px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.kv .box{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.kv .box .k{font-size:12px;color:var(--muted);letter-spacing:.12em}
+.kv .box .v{font-family:var(--serif);font-size:18px;font-weight:700;margin-top:2px}
+.kv .box .d{font-size:12.5px;color:var(--muted)}
+.elem-bars{margin-top:6px}
+.elem-row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:14px}
+.elem-row .lab{width:22px;font-family:var(--serif);font-weight:700;font-size:17px;text-align:center}
+.elem-row .track{flex:1;height:15px;border-radius:99px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
+.elem-row .fill{height:100%;border-radius:99px;transition:width .6s ease;min-width:0}
+.elem-row .num{width:34px;color:var(--muted);font-size:13px}
+.fill.木{background:var(--wood)}.fill.火{background:var(--fire)}.fill.土{background:var(--earth)}
+.fill.金{background:var(--metal)}.fill.水{background:var(--water)}
+.strength-track{height:12px;border-radius:99px;background:linear-gradient(90deg,var(--water),var(--gold-soft) 50%,var(--fire));position:relative;margin:10px 0 4px;border:1px solid var(--line)}
+.strength-pin{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--card);
+  border:3px solid var(--accent);transform:translate(-50%,-50%)}
+.strength-scale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.dayun-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:2px 16px 8px}
+.dayun{display:flex;gap:8px;min-width:min-content}
+.dayun .dy{flex:0 0 76px;text-align:center;border:1px solid var(--line);border-radius:12px;padding:10px 4px;background:var(--card2)}
+.dayun .dy .gz{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.06em}
+.dayun .dy .god{font-size:12.5px;color:var(--gold);font-weight:600}
+.dayun .dy .age{font-size:11.5px;color:var(--muted);line-height:1.45}
+.dayun .dy.now{background:var(--hl);border-color:var(--hl-line);box-shadow:0 0 0 1px var(--hl-line) inset}
+.dayun .dy .now-tag{font-size:11px;background:var(--accent);color:var(--accent-ink);border-radius:99px;padding:1px 8px;display:inline-block;margin-top:4px;font-weight:700}
+.ziwei-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.palace{border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:8px 8px 7px;
+  min-height:118px;display:flex;flex-direction:column;position:relative}
+.palace.is-ming{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent) inset;background:var(--hl)}
+.palace.is-daxian{border-color:var(--hl-line);box-shadow:0 0 0 1.5px var(--hl-line) inset}
+.palace.is-liunian{outline:2px dashed var(--ke);outline-offset:-5px}
+.palace .p-head{display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+.palace .p-name{font-family:var(--serif);font-weight:700;font-size:14.5px;letter-spacing:.04em}
+.palace .p-gz{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.palace .stars{margin-top:4px;line-height:1.5}
+.palace .main-star{font-family:var(--serif);font-weight:700;font-size:15.5px;margin-right:5px;white-space:nowrap}
+.palace .aux{font-size:12px;color:var(--muted);margin-right:4px;white-space:nowrap}
+.palace .empty-star{font-size:12px;color:var(--muted)}
+.sihua{display:inline-block;font-size:10.5px;font-weight:700;color:#fff;border-radius:5px;padding:0 4px;margin-left:2px;vertical-align:2px;line-height:1.5}
+.sihua.化祿{background:var(--lu)}.sihua.化權{background:var(--quan)}.sihua.化科{background:var(--ke)}.sihua.化忌{background:var(--ji)}
+.palace .p-foot{margin-top:auto;padding-top:5px;display:flex;justify-content:space-between;align-items:center;gap:4px}
+.palace .ages{font-size:11px;color:var(--muted);white-space:nowrap}
+.badges{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}
+.badge{font-size:10px;font-weight:700;border-radius:99px;padding:0 6px;line-height:1.7;white-space:nowrap}
+.badge.ming{background:var(--accent);color:var(--accent-ink)}
+.badge.shen{background:var(--gold);color:#fff}
+.badge.daxian{background:var(--hl);color:var(--gold);border:1px solid var(--hl-line)}
+.badge.liunian{background:transparent;color:var(--ke);border:1px dashed var(--ke)}
+.center-cell{grid-column:2/4;grid-row:2/4;border:1px solid var(--hl-line);border-radius:12px;
+  background:radial-gradient(circle at 50% 38%,var(--gold-soft),var(--card2) 72%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 8px;gap:2px}
+.center-cell .c-name{font-family:var(--serif);font-size:clamp(17px,4.6vw,22px);font-weight:700;letter-spacing:.1em}
+.center-cell .c-line{font-size:13px;color:var(--muted)}
+.center-cell .c-line b{color:var(--ink)}
+.center-cell .c-big{font-family:var(--serif);font-size:clamp(15px,4vw,18px);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);margin-top:10px}
+.reading p{margin:0 0 13px;font-size:15.5px}
+.reading p:last-child{margin-bottom:0}
+.reading .r-title{font-family:var(--serif);font-weight:700;color:var(--accent);letter-spacing:.06em}
+.disclaimer{font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px;margin-top:14px}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px;line-height:1.8}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:var(--ink);color:var(--bg);
+  padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:50;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:430px){
+  .palace{min-height:106px;padding:6px 6px 6px;border-radius:10px}
+  .palace .p-name{font-size:12.5px}.palace .main-star{font-size:13.5px}
+  .palace .aux{font-size:11px}.palace .ages{font-size:10px}
+  .ziwei-grid{gap:4px}
+  .card{padding:15px 12px}.dayun-scroll{margin:0 -12px;padding:2px 12px 8px}
+}
+</style>
+</head>
+<body>
+<a href="../" style="position:fixed;top:10px;left:10px;z-index:9999;font-size:13px;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;text-decoration:none;backdrop-filter:blur(4px)">← 首頁</a>
+<div class="wrap">
+<header class="top">
+  <div>
+    <h1>八字紫微命盤<span class="dot">。</span></h1>
+    <p class="sub">四柱八字 × 紫微斗數十二宮，白話看懂你的盤。<br>資料只存在這台裝置，不上傳、不需註冊。</p>
+  </div>
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="切換深色或宣紙模式">🌙 深色</button>
+</header>
+
+<section class="card" id="formCard">
+  <h2><span class="en">BIRTH CHART</span>輸入出生資料</h2>
+  <p class="hint">表單預設空白，不會自動帶入任何人的資料。姓名與出生地選填，只顯示在你的裝置上。</p>
+  <div class="err" id="formErr" role="alert"></div>
+  <form id="chartForm" novalidate>
+    <div class="field">
+      <label for="fName">姓名（選填，僅本機顯示）</label>
+      <input type="text" id="fName" autocomplete="off" placeholder="例如：小明">
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="fDate">出生日期（國曆）＊</label>
+        <input type="date" id="fDate" required>
+      </div>
+      <div class="field">
+        <label for="fTime">出生時間＊</label>
+        <input type="time" id="fTime" required>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label>性別＊（影響大運順逆）</label>
+        <div class="seg" id="genderSeg" role="group" aria-label="性別">
+          <button type="button" data-g="male" class="on">男</button>
+          <button type="button" data-g="female">女</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fPlace">出生地（選填）</label>
+        <input type="text" id="fPlace" autocomplete="off" placeholder="例如：臺北">
+      </div>
+    </div>
+    <details class="adv">
+      <summary>進階選項（真太陽時、四化流派、子時換日…）</summary>
+      <div class="inner">
+        <label class="check">
+          <input type="checkbox" id="fTrueSolar">
+          <span>真太陽時校正<small>依出生地經度修正出生時間，接近時辰交界時影響較大。</small></span>
+        </label>
+        <div class="grid2">
+          <div class="field">
+            <label for="fCity">常用城市（選經度）</label>
+            <select id="fCity">
+              <option value="">— 自行輸入經度 —</option>
+              <option value="121.56">臺北 121.56°E</option>
+              <option value="121.46">新北 121.46°E</option>
+              <option value="121.74">基隆 121.74°E</option>
+              <option value="121.30">桃園 121.30°E</option>
+              <option value="120.97">新竹 120.97°E</option>
+              <option value="121.75">宜蘭 121.75°E</option>
+              <option value="120.68">臺中 120.68°E</option>
+              <option value="120.54">彰化 120.54°E</option>
+              <option value="120.68">南投 120.68°E</option>
+              <option value="121.60">花蓮 121.60°E</option>
+              <option value="120.45">嘉義 120.45°E</option>
+              <option value="120.20">臺南 120.20°E</option>
+              <option value="121.15">臺東 121.15°E</option>
+              <option value="120.31">高雄 120.31°E</option>
+              <option value="120.49">屏東 120.49°E</option>
+              <option value="114.17">香港 114.17°E</option>
+              <option value="116.40">北京 116.40°E</option>
+              <option value="121.47">上海 121.47°E</option>
+              <option value="113.26">廣州 113.26°E</option>
+              <option value="114.06">深圳 114.06°E</option>
+              <option value="104.07">成都 104.07°E</option>
+              <option value="108.94">西安 108.94°E</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fLongitude">出生地經度（東經）</label>
+            <input type="number" id="fLongitude" step="0.01" min="-180" max="180" placeholder="例如 121.56">
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="fSihua">四化流派</label>
+            <select id="fSihua">
+              <option value="tongxing">通行版（台灣排盤主流）</option>
+              <option value="zhongzhou">中州派（王亭之）</option>
+              <option value="quanshu">全書異說</option>
+              <option value="beipai">北派／占驗</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fZi">子時換日（23:00–00:00）</label>
+            <select id="fZi">
+              <option value="next">換日：23 時後算次日（主流）</option>
+              <option value="same">不換日：仍算當日</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="fYearBoundary">紫微年界</label>
+            <select id="fYearBoundary">
+              <option value="lunar">農曆正月初一（主流）</option>
+              <option value="lichun">立春</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fLeap">閏月歸屬</label>
+            <select id="fLeap">
+              <option value="split15">15 日前屬本月、後屬下月</option>
+              <option value="wholeNext">整個閏月屬下月</option>
+              <option value="splitPrev">15 日前屬上月、後屬本月</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </details>
+    <div class="btn-row">
+      <button class="btn grow" type="submit">排盤</button>
+      <button class="btn ghost" type="button" id="clearBtn">清空</button>
+    </div>
+  </form>
+</section>
+
+<section class="card" id="savedCard">
+  <h2><span class="en">SAVED CHARTS</span>我的命盤</h2>
+  <p class="hint">排盤後可儲存到這台裝置（localStorage），之後一鍵載入。清除瀏覽器資料會一併刪除。</p>
+  <ul class="saved-list" id="savedList"></ul>
+  <p class="empty" id="savedEmpty">尚未儲存任何命盤。</p>
+</section>
+
+<main id="result" aria-live="polite">
+  <section class="card">
+    <p class="summary-line" id="summaryLine"></p>
+    <div class="chips" id="summaryChips"></div>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn small" type="button" id="saveBtn">儲存這張命盤</button>
+      <button class="btn small ghost" type="button" id="copyBtn">複製文字版</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="en">FOUR PILLARS</span>八字四柱</h2>
+    <p class="hint">出生年、月、日、時四組干支，像出生那一刻的天氣快照。日柱天干（日主）代表你本人。</p>
+    <div id="pillarsBox"></div>
+    <div class="kv" id="baziKv"></div>
+    <div style="margin-top:16px">
+      <div class="hint" style="margin-bottom:2px"><b style="color:var(--ink)">日主強弱</b>　<span id="strengthText"></span></div>
+      <div class="strength-track"><div class="strength-pin" id="strengthPin"></div></div>
+      <div class="strength-scale"><span>身弱</span><span>偏弱</span><span>中和</span><span>偏強</span><span>身強</span></div>
+    </div>
+    <div style="margin-top:16px">
+      <div class="hint" style="margin-bottom:2px"><b style="color:var(--ink)">五行分佈</b>　數字是四柱八個字的五行數量，缺某個不代表不好。</div>
+      <div class="elem-bars" id="elemBars"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="en">GREAT CYCLES</span>大運與流年</h2>
+    <p class="hint" id="dayunHint"></p>
+    <div class="dayun-scroll"><div class="dayun" id="dayunBox"></div></div>
+    <div class="kv" id="liunianKv"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="en">ZI WEI DOU SHU</span>紫微十二宮</h2>
+    <p class="hint">每格一宮：宮名、干支、主星（彩色小標是四化）、輔星與大限年齡。空宮表示該宮無主星，較受環境影響。</p>
+    <div class="ziwei-grid" id="ziweiGrid"></div>
+    <div class="legend">
+      <span><span class="badge ming">命宮</span> 本人與性格主軸</span>
+      <span><span class="badge shen">身宮</span> 後半生重心</span>
+      <span><span class="badge daxian">大限</span> 目前十年</span>
+      <span><span class="badge liunian">流年</span> 今年所在宮</span>
+      <span><span class="sihua 化祿">祿</span> 加分得緣</span>
+      <span><span class="sihua 化權">權</span> 掌控作主</span>
+      <span><span class="sihua 化科">科</span> 名聲貴人</span>
+      <span><span class="sihua 化忌">忌</span> 卡住的課題</span>
+    </div>
+    <div class="kv" id="ziweiKv"></div>
+  </section>
+
+  <section class="card reading">
+    <h2><span class="en">PLAIN READING</span>白話解讀：一眼看懂你的盤</h2>
+    <p class="hint">依日主、強弱、格局與各宮主星組合生成的傾向描述，術語放在括號裡。</p>
+    <div id="readingBox"></div>
+    <p class="disclaimer">僅供參考：以上為傳統民俗傾向描述，不是命運定論，也不能取代醫療、財務或人生重大決策的專業建議。命盤由你的選擇與努力共同寫成。</p>
+  </section>
+</main>
+
+<footer>
+  八字紫微命盤 · 靜態網頁，可加入主畫面離線使用<br>
+  所有計算都在你的裝置上完成，出生資料不會離開這台裝置。
+</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="core.js"></script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ELEMS = ["木", "火", "土", "金", "水"];
+const GEN = {木:"火", 火:"土", 土:"金", 金:"水", 水:"木"};        // 我生
+const CTRL = {木:"土", 土:"水", 水:"火", 火:"金", 金:"木"};      // 我克
+const genBy = (e) => ELEMS.find((x) => GEN[x] === e);              // 生我
+const ctrlBy = (e) => ELEMS.find((x) => CTRL[x] === e);            // 克我
+const ELEM_LIFE = {木:"流動與生長、綠色、植物與教育相關", 火:"光與熱、紅色、表現與傳播相關",
+  土:"安定與承載、黃色、大地與不動產相關", 金:"秩序與收斂、白色、金屬與金融相關",
+  水:"智慧與流動、黑色／藍色、靠水與溝通相關"};
+
+const DAYMASTER_PLAIN = {
+  甲:"像一棵大樹，正直向上、重原則也要面子", 乙:"像花草藤蔓，柔韌靈活、很會適應環境",
+  丙:"像太陽，熱情光明、心事藏不住", 丁:"像燭光，溫暖細膩、想得比較多",
+  戊:"像一座高山，穩重包容、慢熱也固執", 己:"像田園土壤，溫和務實、會照顧人",
+  庚:"像刀劍，果決剛硬、講義氣", 辛:"像珠寶，精緻敏感、重品味與感受",
+  壬:"像大海，奔放聰明、愛自由不受拘束", 癸:"像雨露，細膩直覺、想得很深"};
+const STAR_PLAIN = {
+  紫微:"想作主、有領導架勢", 天機:"腦袋動得快、靠腦力與變化吃飯", 太陽:"熱心付出、重名聲",
+  武曲:"拚命賺錢派、執行力強", 天同:"溫和享福、不愛跟人爭", 廉貞:"多才多變、感情豐富",
+  天府:"穩重守成、會存錢", 太陰:"細膩敏感、財運細水長流", 貪狼:"多才多欲、路子很廣",
+  巨門:"口才好、靠嘴與研究", 天相:"顧家公正、是好幫手", 天梁:"有長者緣、常逢凶化吉",
+  七殺:"衝勁十足、開創不服輸", 破軍:"破舊立新、敢打掉重練"};
+const PALACE_PLAIN = {
+  命宮:"你本人", 兄弟宮:"手足與朋友合夥", 夫妻宮:"另一半與婚姻", 子女宮:"小孩、部屬與創作",
+  財帛宮:"你的錢包與賺錢方式", 疾厄宮:"身體狀況", 遷移宮:"在外發展與外在環境",
+  交友宮:"朋友與人際", 官祿宮:"工作與事業", 田宅宮:"房子與家庭", 福德宮:"內心世界與享受",
+  父母宮:"父母長輩與上司"};
+const GOD_PLAIN = {
+  比肩:"跟你同類型的人，朋友也是競爭者", 劫財:"搶資源的人，合夥要小心",
+  食神:"才華和口福，溫和地表現自己", 傷官:"才華外露、講話直接、不服管",
+  正財:"正當收入，靠勤勞賺的錢", 偏財:"機會財，投資與意外之財",
+  正官:"名譽和地位，自律守規矩", 七殺:"壓力與挑戰，逼你成長的力量",
+  正印:"貴人與學問，像媽媽型的幫助", 偏印:"偏門學問、直覺、想很多", 日主:"你本人"};
+const PATTERN_PLAIN = {
+  正印格:"靠學問與貴人吃飯的類型", 偏印格:"靠偏門專長立足的類型", 七殺格:"靠拚勁與壓力成長的類型",
+  正官格:"靠名譽與自律立足的類型", 食神格:"靠才華與口福的類型", 傷官格:"靠表現與創意的類型",
+  正財格:"靠踏實賺錢能力的類型", 偏財格:"靠機會與人脈生財的類型",
+  建祿格:"靠自己打拚的類型", 羊刃格:"拚勁強但要防衝動的類型", 比肩格:"靠自己與同儕打拚的類型",
+  劫財格:"靠拚勁搶機會、合夥要小心的類型"};
+const STRENGTH_PLAIN = {
+  身強:"底氣很足、主見強，適合主動出擊，但要學會聽人說話與適時放手",
+  偏強:"底氣不錯、能扛事，適合帶頭做事，留意別把自己繃太緊",
+  中和:"剛柔拿捏得不錯，適應力好，重點在順著時機走、保持流通",
+  偏弱:"比較需要支援與環境配合，選對團隊與貴人，比硬拚更重要",
+  身弱:"能量偏內斂，適合借力使力、先養好根基再擴張，別獨自硬扛"};
+
+/* ---------- 主題 ---------- */
+const THEME_KEY = "bazi-ziwei-theme";
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $("themeBtn").textContent = t === "dark" ? "☀️ 宣紙" : "🌙 深色";
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+}
+(function initTheme() {
+  let t = null;
+  try { t = localStorage.getItem(THEME_KEY); } catch (e) {}
+  if (t !== "dark" && t !== "paper")
+    t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "paper";
+  applyTheme(t);
+})();
+$("themeBtn").addEventListener("click", () =>
+  applyTheme(document.documentElement.dataset.theme === "dark" ? "paper" : "dark"));
+
+/* ---------- 表單 ---------- */
+let gender = "male";
+$("genderSeg").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-g]");
+  if (!b) return;
+  gender = b.dataset.g;
+  document.querySelectorAll("#genderSeg button").forEach((x) => x.classList.toggle("on", x === b));
+});
+$("fCity").addEventListener("change", () => {
+  if ($("fCity").value) { $("fLongitude").value = $("fCity").value; $("fTrueSolar").checked = true; }
+});
+$("clearBtn").addEventListener("click", () => {
+  $("chartForm").reset();
+  gender = "male";
+  document.querySelectorAll("#genderSeg button").forEach((x) => x.classList.toggle("on", x.dataset.g === "male"));
+  showErr("");
+  $("result").classList.remove("show");
+  lastResult = null; lastForm = null;
+  window.scrollTo({top: 0, behavior: "smooth"});
+});
+function showErr(msg) {
+  const el = $("formErr");
+  el.textContent = msg;
+  el.classList.toggle("show", !!msg);
+}
+function readForm() {
+  const lonRaw = $("fLongitude").value.trim();
+  return {
+    name: $("fName").value.trim(),
+    date: $("fDate").value,
+    time: $("fTime").value,
+    gender,
+    place: $("fPlace").value.trim(),
+    useTrueSolar: $("fTrueSolar").checked,
+    longitude: lonRaw === "" ? null : Number(lonRaw),
+    sihuaVariant: $("fSihua").value,
+    ziNextDay: $("fZi").value === "next",
+    ziweiYearBoundary: $("fYearBoundary").value,
+    leapRule: $("fLeap").value
+  };
+}
+function fillForm(f) {
+  $("fName").value = f.name || "";
+  $("fDate").value = f.date || "";
+  $("fTime").value = f.time || "";
+  $("fPlace").value = f.place || "";
+  gender = f.gender === "female" ? "female" : "male";
+  document.querySelectorAll("#genderSeg button").forEach((x) => x.classList.toggle("on", x.dataset.g === gender));
+  $("fTrueSolar").checked = !!f.useTrueSolar;
+  $("fLongitude").value = f.longitude == null ? "" : f.longitude;
+  $("fCity").value = "";
+  $("fSihua").value = f.sihuaVariant || "tongxing";
+  $("fZi").value = f.ziNextDay === false ? "same" : "next";
+  $("fYearBoundary").value = f.ziweiYearBoundary || "lunar";
+  $("fLeap").value = f.leapRule || "split15";
+}
+function validate(f) {
+  if (!f.date) return "請輸入出生日期。";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date)) return "出生日期格式不正確。";
+  const y = Number(f.date.slice(0, 4));
+  if (y < 1900 || y > 2100) return "出生年份請介於 1900–2100 之間。";
+  if (!f.time) return "請輸入出生時間（不確定可先填大約時辰的中間時間）。";
+  if (f.useTrueSolar && (f.longitude == null || isNaN(f.longitude)))
+    return "已開啟真太陽時校正，請選城市或輸入出生地經度。";
+  return "";
+}
+
+/* ---------- 渲染 ---------- */
+let lastResult = null, lastForm = null;
+const sihuaBadge = (t) => t ? `<span class="sihua ${t}">${t.replace("化", "")}</span>` : "";
+const palaceByName = (r, name) => r.ziwei.palaces.find((p) => p.name === name);
+function starsOf(palace, r) {
+  // 空宮借對宮主星
+  if (palace.mainStars.length) return {stars: palace.mainStars, borrowed: false};
+  const opp = r.ziwei.palaces[(palace.branchIdx + 6) % 12];
+  return {stars: opp.mainStars, borrowed: true};
+}
+const starPlainList = (stars) => stars.map((s) => `${s.name}（${STAR_PLAIN[s.name] || s.keyword || ""}）`).join("、");
+
+function favorableElems(b) {
+  const e = b.dayElem, out = [];
+  for (const f of b.favorable) {
+    if (f.startsWith("生")) out.push(genBy(e));
+    else if (f.startsWith("扶")) out.push(e);
+    else if (f.startsWith("洩")) out.push(GEN[e]);
+    else if (f.startsWith("耗")) out.push(CTRL[e]);
+    else if (f.startsWith("克")) out.push(ctrlBy(e));
+  }
+  return [...new Set(out)];
+}
+
+function render(r, f) {
+  const b = r.bazi, z = r.ziwei, today = new Date();
+  const who = f.name ? esc(f.name) : "這張命盤";
+  const genderText = f.gender === "female" ? "女" : "男";
+  $("summaryLine").innerHTML =
+    `<b>${who}</b>　${esc(f.date)} ${esc(f.time)} 出生（${genderText}）` +
+    (f.place ? `，出生地 ${esc(f.place)}` : "");
+  const chips = [
+    `農曆 <b>${r.lunar.year} 年${r.lunar.leap ? "閏" : ""}${r.lunar.month} 月 ${r.lunar.day} 日</b>`,
+    `年干支 <b>${esc(z.yearGZ)}</b>`,
+    `日主 <b>${esc(b.dayMaster)}${esc(b.dayElem)}</b>`,
+    `命宮 <b>${esc(z.mingGZ)}</b>`,
+    `<b>${esc(z.juName)}</b>`,
+    `約 <b>${z.ageNow}</b> 歲（以年份計）`
+  ];
+  if (r.input.correctedMinutes)
+    chips.push(`真太陽時校正 <b>${r.input.correctedMinutes > 0 ? "+" : ""}${r.input.correctedMinutes} 分</b> → ${esc(r.input.effTime)}`);
+  chips.push(`四化 <b>${esc(r.schools.sihuaLabel)}</b>`);
+  $("summaryChips").innerHTML = chips.map((c) => `<span class="chip">${c}</span>`).join("");
+
+  /* 四柱表 */
+  const head = b.pillars.map((p) => `<th>${esc(p.label)}</th>`).join("");
+  const gzRow = b.pillars.map((p) =>
+    `<td class="gz"><span class="e-${p.stemElem}">${esc(p.gz[0])}</span><span class="e-${p.branchElem}">${esc(p.gz[1])}</span></td>`).join("");
+  const elemRow = b.pillars.map((p) => `<td><span class="e-${p.stemElem}">${p.stemElem}</span>／<span class="e-${p.branchElem}">${p.branchElem}</span></td>`).join("");
+  const godRow = b.pillars.map((p) => `<td>${esc(p.tenGod)}<div style="font-size:11px;color:var(--muted)">${esc(GOD_PLAIN[p.tenGod] || "")}</div></td>`).join("");
+  const hiddenRow = b.pillars.map((p) =>
+    `<td class="hidden-stems">${p.hidden.map((h) => `<span>${esc(h.stem)}<small style="color:var(--muted)"> ${esc(h.tenGod)}</small></span>`).join("")}</td>`).join("");
+  $("pillarsBox").innerHTML =
+    `<table class="pillars"><thead><tr><th></th>${head}</tr></thead><tbody>` +
+    `<tr><td class="rowlab">干支</td>${gzRow}</tr>` +
+    `<tr><td class="rowlab">五行</td>${elemRow}</tr>` +
+    `<tr><td class="rowlab">十神</td>${godRow}</tr>` +
+    `<tr><td class="rowlab">藏干</td>${hiddenRow}</tr></tbody></table>`;
+
+  const favElems = favorableElems(b);
+  const favText = favElems.length ? favElems.join("、") : "流通調候";
+  $("baziKv").innerHTML = [
+    ["日主（你本人）", `${b.dayMaster}${b.dayElem}`, b.dayKeyword],
+    ["格局（人生骨架）", b.pattern.name, (PATTERN_PLAIN[b.pattern.name] || "") + `・${b.pattern.basis}`],
+    ["調候（季節平衡）", b.tiaohou.elems.length ? "喜" + b.tiaohou.elems.join("、") : "平和", b.tiaohou.note],
+    ["用神方向（趨吉）", favText, b.favorable.join("、") +
+      (favElems.length ? `；傳統說法適合${favElems.map((e) => ELEM_LIFE[e]).join("；")}` : "；以五行流通與季節調候為主")],
+    ...(b.tongguan ? [["通關（化解對立）", b.tongguan.elem, `${b.tongguan.pair}相戰，靠${b.tongguan.elem}居中流通`]] : [])
+  ].map(([k, v, d]) => `<div class="box"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="d">${esc(d)}</div></div>`).join("");
+
+  $("strengthText").textContent = `${b.strength}（扶助比例約 ${b.strengthRatio}%）— ${STRENGTH_PLAIN[b.strength] || ""}`;
+  $("strengthPin").style.left = Math.max(2, Math.min(98, b.strengthRatio)) + "%";
+  const maxCount = Math.max(1, ...ELEMS.map((e) => b.elemCount[e] || 0));
+  $("elemBars").innerHTML = ELEMS.map((e) => {
+    const n = b.elemCount[e] || 0;
+    return `<div class="elem-row"><span class="lab e-${e}">${e}</span>` +
+      `<span class="track"><span class="fill ${e}" style="display:block;width:${Math.round(n / maxCount * 100)}%"></span></span>` +
+      `<span class="num">${n} 個</span></div>`;
+  }).join("");
+
+  /* 大運 */
+  $("dayunHint").textContent =
+    `大運${b.dayunForward ? "順行" : "逆行"}，約 ${b.dayunStart.years} 歲 ${b.dayunStart.months} 個月起運；十年一個主題，亮著的是你現在走的。`;
+  $("dayunBox").innerHTML = b.dayun.map((d) => {
+    const now = b.currentDayun && d.gz === b.currentDayun.gz && d.ageStart === b.currentDayun.ageStart;
+    return `<div class="dy${now ? " now" : ""}"><div class="gz">${esc(d.gz)}</div>` +
+      `<div class="god">${esc(d.tenGod)}</div>` +
+      `<div class="age">${d.ageStart}–${d.ageEnd} 歲<br>${d.yearStart}–${d.yearEnd}</div>` +
+      (now ? `<span class="now-tag">目前大運</span>` : "") + `</div>`;
+  }).join("");
+
+  const lnPalace = z.palaces.find((p) => p.branch === z.liunian.palaceBranch);
+  $("liunianKv").innerHTML = [
+    [`流年 ${z.liunian.year}（今年主題）`, z.liunian.gz,
+      `流年命宮落在${lnPalace ? lnPalace.name : ""}（${lnPalace ? PALACE_PLAIN[lnPalace.name] : ""}），今年重心偏向這一塊`],
+    ["流年四化", z.liunian.sihua.map((s) => `${s.star}${s.type}`).join("、"),
+      "化祿加分、化權掌控、化科名聲、化忌是今年要留意的卡點"],
+    ["流月（本月主題）", z.liuyue.palaceName,
+      `農曆 ${z.liuyue.lunarMonth} 月，斗君推得本月重心在${z.liuyue.palaceName}（${PALACE_PLAIN[z.liuyue.palaceName] || ""}）`],
+    ["目前大運（八字）", b.currentDayun ? `${b.currentDayun.gz}・${b.currentDayun.tenGod}` : "尚未起運",
+      b.currentDayun ? `${b.currentDayun.ageStart}–${b.currentDayun.ageEnd} 歲（${GOD_PLAIN[b.currentDayun.tenGod] || ""}）` : "童限期間，先看命局本身"]
+  ].map(([k, v, d]) => `<div class="box"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="d">${esc(d)}</div></div>`).join("");
+
+  /* 紫微十二宮 4x4：巳午未申／辰[中]酉／卯[中]戌／寅丑子亥 */
+  const order = [5, 6, 7, 8, 4, null, 9, 3, null, 10, 2, 1, 0, 11];
+  const shenPalace = z.palaces.find((p) => p.isShen);
+  const center =
+    `<div class="center-cell">` +
+    `<div class="c-name">${who}</div>` +
+    `<div class="c-big">命宮 ${esc(z.mingGZ)}・${esc(z.juName)}</div>` +
+    `<div class="c-line">身宮在 <b>${esc(z.shenBranch)}</b>${shenPalace ? `（${esc(shenPalace.name)}）` : ""}・納音 <b>${esc(z.nayin)}</b></div>` +
+    `<div class="c-line">年干支 <b>${esc(z.yearGZ)}</b>・農曆 ${r.lunar.year}/${r.lunar.leap ? "閏" : ""}${r.lunar.month}/${r.lunar.day}</div>` +
+    `<div class="c-line">${z.currentDaxian ? `目前大限 <b>${esc(z.currentDaxian.name)}</b>（${z.currentDaxian.daxianAgeStart}–${z.currentDaxian.daxianAgeEnd} 歲）` : ""}</div>` +
+    `</div>`;
+  let centerDone = false;
+  $("ziweiGrid").innerHTML = order.map((idx) => {
+    if (idx === null) { if (centerDone) return ""; centerDone = true; return center; }
+    const p = z.palaces[idx];
+    const isDaxian = z.currentDaxian && p.branchIdx === z.currentDaxian.branchIdx;
+    const isLiunian = p.branch === z.liunian.palaceBranch;
+    const cls = ["palace", p.isMing ? "is-ming" : "", isDaxian ? "is-daxian" : "", isLiunian ? "is-liunian" : ""].join(" ");
+    const main = p.mainStars.length
+      ? p.mainStars.map((s) => `<span class="main-star">${esc(s.name)}${sihuaBadge(s.sihua)}</span>`).join("")
+      : `<span class="empty-star">空宮</span>`;
+    const aux = p.auxStars.map((s) => `<span class="aux">${esc(s.name)}${sihuaBadge(s.sihua)}</span>`).join("");
+    const badges = [
+      p.isMing ? `<span class="badge ming">命宮</span>` : "",
+      p.isShen ? `<span class="badge shen">身宮</span>` : "",
+      isDaxian ? `<span class="badge daxian">大限</span>` : "",
+      isLiunian ? `<span class="badge liunian">流年</span>` : ""
+    ].join("");
+    return `<div class="${cls}"><div class="p-head"><span class="p-name">${esc(p.name)}</span>` +
+      `<span class="p-gz">${esc(p.gz)}</span></div>` +
+      `<div class="stars">${main}${aux ? `<div>${aux}</div>` : ""}</div>` +
+      `<div class="p-foot"><span class="ages">大限 ${p.daxianAgeStart}–${p.daxianAgeEnd}</span>` +
+      `<span class="badges">${badges}</span></div></div>`;
+  }).join("");
+
+  const sihuaWhere = z.sihua.map((s) => {
+    const p = z.palaces.find((pl) =>
+      pl.mainStars.some((x) => x.name === s.star) || pl.auxStars.some((x) => x.name === s.star));
+    return `${s.star}${s.type}${p ? "入" + p.name : ""}`;
+  }).join("、");
+  $("ziweiKv").innerHTML = [
+    ["生年四化（一生牽動）", z.sihua.map((s) => `${s.star}${s.type}`).join("、"), sihuaWhere],
+    ["三方四正（命宮牽動）", z.sanfang.map((s) => s.name).join("・"),
+      z.sanfang.map((s) => `${s.name}${s.mainStars.length ? "：" + s.mainStars.join("、") : "：空宮"}`).join("；")],
+    ["目前大限（紫微）", z.currentDaxian ? z.currentDaxian.name : "—",
+      z.currentDaxian ? `${z.currentDaxian.daxianAgeStart}–${z.currentDaxian.daxianAgeEnd} 歲，這十年重心在${PALACE_PLAIN[z.currentDaxian.name] || ""}` : ""]
+  ].map(([k, v, d]) => `<div class="box"><div class="k">${esc(k)}</div><div class="v" style="font-size:16px">${esc(v)}</div><div class="d">${esc(d)}</div></div>`).join("");
+
+  $("readingBox").innerHTML = buildReading(r, f).map(([t, text]) =>
+    `<p><span class="r-title">${esc(t)}｜</span>${esc(text)}</p>`).join("");
+  $("result").classList.add("show");
+}
+
+/* ---------- 白話解讀（原創組合生成） ---------- */
+function buildReading(r, f) {
+  const b = r.bazi, z = r.ziwei;
+  const ming = palaceByName(r, "命宮"), shen = z.palaces.find((p) => p.isShen);
+  const guan = palaceByName(r, "官祿宮"), cai = palaceByName(r, "財帛宮"),
+        fuqi = palaceByName(r, "夫妻宮"), jie = palaceByName(r, "疾厄宮");
+  const seg = (p) => {
+    const s = starsOf(p, r);
+    return starPlainList(s.stars) + (s.borrowed ? "（這宮是空宮，借對宮的星來看，較受環境影響）" : "");
+  };
+  const sihuaPalace = (type) => {
+    const s = z.sihua.find((x) => x.type === type);
+    if (!s) return null;
+    const p = z.palaces.find((pl) =>
+      pl.mainStars.some((x) => x.name === s.star) || pl.auxStars.some((x) => x.name === s.star));
+    return p ? {star: s.star, palace: p} : null;
+  };
+  const lu = sihuaPalace("化祿"), ji = sihuaPalace("化忌");
+  const caiHasLu = cai.mainStars.some((s) => s.sihua === "化祿") || cai.auxStars.some((s) => s.name === "祿存");
+  const caiHasJi = cai.mainStars.some((s) => s.sihua === "化忌") || cai.auxStars.some((s) => s.sihua === "化忌");
+  const monthGod = b.pillars[1].tenGod;
+  const favElems = favorableElems(b);
+
+  const out = [];
+  out.push(["你是怎樣的人",
+    `你${DAYMASTER_PLAIN[b.dayMaster] || ""}（日主${b.dayMaster}${b.dayElem}，${b.dayKeyword}）。` +
+    `命宮坐${seg(ming)}，這是你給人的第一印象與做事底色。` +
+    (shen ? `後半生重心偏向${PALACE_PLAIN[shen.name] || shen.name}（身宮在${shen.name}）。` : "") +
+    `整體${b.strength}：${STRENGTH_PLAIN[b.strength] || ""}。`]);
+  out.push(["你的事業",
+    `工作舞台由${seg(guan)}定調（官祿宮），適合發揮這類特質的行業與角色。` +
+    `月柱透${monthGod}（${GOD_PLAIN[monthGod] || ""}），是你在職場最常被看見的一面。` +
+    `你的骨架是${b.pattern.name}，${PATTERN_PLAIN[b.pattern.name] || "有自己的主軸"}，順著這個主軸累積，比跟風更划算。`]);
+  out.push(["你的財運",
+    `賺錢方式看${seg(cai)}（財帛宮）。` +
+    (caiHasLu ? "財帛宮有化祿或祿存加持，錢比較留得住，也容易因財得緣。" : "") +
+    (caiHasJi ? "但財帛宮帶化忌，錢的事最放不下，要學守財：先存後花、合夥借貸白紙黑字。" : "") +
+    (!caiHasLu && !caiHasJi ? "財運偏向靠自己的專業與節奏累積，穩定投入比追逐暴利更合適。" : "") +
+    (favElems.length ? `趨吉方向是${favElems.join("與")}（用神），傳統說法適合${favElems.map((e) => ELEM_LIFE[e]).join("；")}。` : "")]);
+  out.push(["你的感情",
+    `另一半的樣子看${seg(fuqi)}（夫妻宮）：對方多半帶著這類特質，也映照出你在關係裡在意什麼。` +
+    `你本人${b.dayMaster}${b.dayElem}的性子，配上命宮的底色，關係裡最需要的是被理解與留有空間；把需求說清楚，比猜心更有效。`]);
+  out.push(["你的身體",
+    `身體傾向看${seg(jie)}（疾厄宮），傳統上提醒留意作息、壓力與情緒的累積。` +
+    `這是傳統傾向描述，身體不舒服請看醫生，不要用命盤代替檢查。`]);
+  out.push(["現在這十年",
+    (b.currentDayun
+      ? `八字正走${b.currentDayun.gz}大運（${b.currentDayun.ageStart}–${b.currentDayun.ageEnd} 歲，${b.currentDayun.tenGod}：${GOD_PLAIN[b.currentDayun.tenGod] || ""}），這是這十年的主旋律。`
+      : "八字尚未起運，先以命局本身的特質為主。") +
+    (z.currentDaxian
+      ? `紫微大限在${z.currentDaxian.name}（${z.currentDaxian.daxianAgeStart}–${z.currentDaxian.daxianAgeEnd} 歲），重心放在${PALACE_PLAIN[z.currentDaxian.name] || ""}。`
+      : "")]);
+  const lnPalace = z.palaces.find((p) => p.branch === z.liunian.palaceBranch);
+  out.push(["今年與本月",
+    `${z.liunian.year} 年流年${z.liunian.gz}，流年命宮落在${lnPalace ? lnPalace.name : ""}` +
+    `（${lnPalace ? PALACE_PLAIN[lnPalace.name] : ""}），今年的注意力容易被這一塊牽動；` +
+    `流年四化${z.liunian.sihua.map((s) => s.star + s.type).join("、")}，化忌落處是今年要多留心的卡點。` +
+    `本月（農曆 ${z.liuyue.lunarMonth} 月）重心在${z.liuyue.palaceName}（${PALACE_PLAIN[z.liuyue.palaceName] || ""}）。`]);
+  out.push(["你的課題與福氣",
+    (ji ? `一生最放不下的是${PALACE_PLAIN[ji.palace.name] || ji.palace.name}（${ji.star}化忌入${ji.palace.name}），那裡是你反覆練習、也最能成長的地方。` : "") +
+    (lu ? `福氣在${PALACE_PLAIN[lu.palace.name] || lu.palace.name}（${lu.star}化祿入${lu.palace.name}），多往那個方向投入，比較容易得緣得利。` : "") +
+    `記得：盤是地圖不是判決，方向對了，路還是你自己走。`]);
+  return out;
+}
+
+/* ---------- 匯出文字 ---------- */
+function buildExportText(r, f) {
+  const b = r.bazi, z = r.ziwei;
+  const lines = [];
+  lines.push(`【八字紫微命盤】${f.name || ""}`.trim());
+  lines.push(`出生：${f.date} ${f.time}（${f.gender === "female" ? "女" : "男"}）${f.place ? "，出生地 " + f.place : ""}`);
+  lines.push(`農曆：${r.lunar.year} 年${r.lunar.leap ? "閏" : ""}${r.lunar.month} 月 ${r.lunar.day} 日；年干支 ${z.yearGZ}`);
+  if (r.input.correctedMinutes) lines.push(`真太陽時校正 ${r.input.correctedMinutes} 分，校正後 ${r.input.effTime}`);
+  lines.push("");
+  lines.push("◆ 八字四柱");
+  lines.push(b.pillars.map((p) => `${p.label} ${p.gz}（${p.stemElem}/${p.branchElem}・${p.tenGod}・藏 ${p.hidden.map((h) => h.stem + h.tenGod).join("、")}）`).join("\n"));
+  lines.push(`日主 ${b.dayMaster}${b.dayElem}（${b.dayKeyword}），${b.strength}（扶助約 ${b.strengthRatio}%）`);
+  lines.push(`五行：${ELEMS.map((e) => e + (b.elemCount[e] || 0)).join(" ")}`);
+  lines.push(`格局 ${b.pattern.name}（${b.pattern.basis}）；${b.tiaohou.note}；用神方向 ${b.favorable.join("、")}`);
+  lines.push(`大運${b.dayunForward ? "順行" : "逆行"}，約 ${b.dayunStart.years} 歲 ${b.dayunStart.months} 月起運`);
+  lines.push(b.dayun.map((d) => `${d.gz}${d.tenGod} ${d.ageStart}-${d.ageEnd}歲(${d.yearStart}-${d.yearEnd})` +
+    (b.currentDayun && d.ageStart === b.currentDayun.ageStart ? " ←目前" : "")).join("；"));
+  lines.push(`流年 ${z.liunian.year} ${z.liunian.gz}，四化 ${z.liunian.sihua.map((s) => s.star + s.type).join("、")}`);
+  lines.push("");
+  lines.push(`◆ 紫微十二宮（命宮 ${z.mingGZ}・${z.juName}・身宮 ${z.shenBranch}・納音 ${z.nayin}）`);
+  lines.push(`生年四化：${z.sihua.map((s) => s.star + s.type).join("、")}`);
+  for (const p of z.palaces) {
+    const main = p.mainStars.map((s) => s.name + (s.sihua || "")).join("、") || "空宮";
+    const aux = p.auxStars.map((s) => s.name + (s.sihua || "")).join("、");
+    lines.push(`${p.name} ${p.gz}${p.isMing ? "【命宮】" : ""}${p.isShen ? "【身宮】" : ""}：${main}${aux ? "；輔 " + aux : ""}；大限 ${p.daxianAgeStart}-${p.daxianAgeEnd}`);
+  }
+  lines.push("");
+  lines.push("◆ 白話解讀（僅供參考，非命運定論）");
+  for (const [t, text] of buildReading(r, f)) lines.push(`${t}｜${text}`);
+  return lines.join("\n");
+}
+
+/* ---------- 儲存命盤 ---------- */
+const SAVE_KEY = "bazi-ziwei-charts-v1";
+function loadSaved() {
+  try { const v = JSON.parse(localStorage.getItem(SAVE_KEY) || "[]"); return Array.isArray(v) ? v : []; }
+  catch (e) { return []; }
+}
+function storeSaved(list) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(list)); return true; }
+  catch (e) { toast("儲存失敗：瀏覽器空間不足或不允許本機儲存"); return false; }
+}
+function renderSaved() {
+  const list = loadSaved();
+  $("savedEmpty").style.display = list.length ? "none" : "";
+  $("savedList").innerHTML = list.map((c) =>
+    `<li><div class="who"><b>${esc(c.name || "未命名命盤")}</b>` +
+    `<span>${esc(c.form.date)} ${esc(c.form.time)}・${c.form.gender === "female" ? "女" : "男"}${c.form.place ? "・" + esc(c.form.place) : ""}</span></div>` +
+    `<button class="btn small ghost" type="button" data-load="${esc(c.id)}">載入</button>` +
+    `<button class="btn small ghost" type="button" data-del="${esc(c.id)}">刪除</button></li>`).join("");
+}
+$("savedList").addEventListener("click", (e) => {
+  const loadId = e.target.dataset && e.target.dataset.load;
+  const delId = e.target.dataset && e.target.dataset.del;
+  const list = loadSaved();
+  if (loadId) {
+    const c = list.find((x) => String(x.id) === loadId);
+    if (c) { fillForm(c.form); computeAndRender(); }
+  } else if (delId) {
+    if (storeSaved(list.filter((x) => String(x.id) !== delId))) { renderSaved(); toast("已刪除"); }
+  }
+});
+$("saveBtn").addEventListener("click", () => {
+  if (!lastForm) return;
+  const list = loadSaved();
+  const name = lastForm.name || `${lastForm.date} ${lastForm.time}`;
+  const dup = list.findIndex((c) => JSON.stringify(c.form) === JSON.stringify(lastForm));
+  if (dup >= 0) { toast("這張命盤已經儲存過了"); return; }
+  list.unshift({id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    name, form: lastForm, savedAt: new Date().toISOString()});
+  if (storeSaved(list)) { renderSaved(); toast("已儲存到這台裝置"); }
+});
+
+/* ---------- 複製 ---------- */
+let toastTimer = null;
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+$("copyBtn").addEventListener("click", async () => {
+  if (!lastResult || !lastForm) return;
+  const text = buildExportText(lastResult, lastForm);
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("已複製文字版命盤");
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e2) {}
+    ta.remove();
+    toast(ok ? "已複製文字版命盤" : "複製失敗，請長按選取畫面文字");
+  }
+});
+
+/* ---------- 排盤 ---------- */
+function computeAndRender() {
+  const f = readForm();
+  const err = validate(f);
+  if (err) { showErr(err); $("formCard").scrollIntoView({behavior: "smooth"}); return false; }
+  showErr("");
+  let r;
+  try {
+    r = computeAll({
+      date: f.date, time: f.time, gender: f.gender,
+      useTrueSolar: f.useTrueSolar,
+      longitude: f.useTrueSolar ? f.longitude : undefined,
+      sihuaVariant: f.sihuaVariant,
+      ziNextDay: f.ziNextDay,
+      ziweiYearBoundary: f.ziweiYearBoundary,
+      leapRule: f.leapRule,
+      liunianYear: new Date().getFullYear()
+    });
+  } catch (e) {
+    showErr("排盤失敗，請確認出生日期與時間是否正確。");
+    return false;
+  }
+  lastResult = r; lastForm = f;
+  render(r, f);
+  $("result").scrollIntoView({behavior: "smooth"});
+  return true;
+}
+$("chartForm").addEventListener("submit", (e) => { e.preventDefault(); computeAndRender(); });
+renderSaved();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>

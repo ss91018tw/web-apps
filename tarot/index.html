@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17102b">
+<meta name="description" content="塔羅占卜 — 78 張完整牌組、單張／三張／凱爾特十字牌陣、每日指引與牌庫瀏覽。紀錄只存在你的裝置。">
+<title>塔羅占卜</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<a href="../" style="position:fixed;top:10px;left:10px;z-index:9999;font-size:13px;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;text-decoration:none;backdrop-filter:blur(4px)">← 首頁</a>
+<div class="stars" aria-hidden="true"></div>
+<header class="topbar">
+  <div class="brand"><span class="brand-moon" aria-hidden="true">☾</span><div><h1>塔羅占卜</h1><p>靜下心，讓牌說話</p></div></div>
+  <nav class="tabs" role="tablist" aria-label="主要功能">
+    <button class="tab active" data-view="home" role="tab">占卜</button>
+    <button class="tab" data-view="library" role="tab">牌庫</button>
+    <button class="tab" data-view="records" role="tab">紀錄</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 占卜 -->
+  <section id="view-home" class="view active">
+    <article class="panel daily" id="dailyPanel" aria-live="polite"></article>
+
+    <article class="panel" id="setupPanel">
+      <h2>開始占卜</h2>
+      <p class="hint">選主題、寫下問題（可空白），再選牌陣。紀錄只存在這台裝置的瀏覽器裡。</p>
+      <h3>主題</h3>
+      <div class="chips" id="topicChips" role="group" aria-label="主題"></div>
+      <h3>你的問題</h3>
+      <textarea id="question" rows="2" maxlength="120" placeholder="例如：這段關係接下來會怎麼發展？（可空白）"></textarea>
+      <h3>牌陣</h3>
+      <div class="spread-grid" id="spreadGrid" role="group" aria-label="牌陣"></div>
+      <button class="btn primary big" id="shuffleBtn">🃏 洗牌</button>
+    </article>
+
+    <article class="panel hidden" id="drawPanel">
+      <h2 id="drawTitle">抽牌</h2>
+      <p class="hint" id="drawHint"></p>
+      <div class="shuffle-stage hidden" id="shuffleStage" aria-hidden="true">
+        <div class="shuffle-card s1"></div><div class="shuffle-card s2"></div><div class="shuffle-card s3"></div>
+        <p>洗牌中… 心裡默念你的問題</p>
+      </div>
+      <div class="deck-row hidden" id="deckRow"></div>
+      <div class="draw-actions hidden" id="drawActions">
+        <button class="btn primary" id="autoDrawBtn">一次抽齊</button>
+        <button class="btn ghost" id="cancelDrawBtn">重新設定</button>
+      </div>
+      <div class="board-wrap"><div class="board" id="board"></div></div>
+      <button class="btn primary big hidden" id="revealBtn">逐張翻牌揭曉</button>
+    </article>
+
+    <article class="panel hidden" id="resultPanel">
+      <h2>解讀</h2>
+      <p class="result-meta" id="resultMeta"></p>
+      <div class="summary" id="summary"></div>
+      <div id="readingList"></div>
+      <div class="result-actions">
+        <button class="btn primary" id="againBtn">再占卜一次</button>
+        <button class="btn ghost" id="toRecordsBtn">查看紀錄</button>
+      </div>
+    </article>
+  </section>
+
+  <!-- 牌庫 -->
+  <section id="view-library" class="view">
+    <article class="panel">
+      <h2>牌庫（78 張）</h2>
+      <input type="search" id="libSearch" placeholder="搜尋牌名、關鍵字…例如：星星、權杖、平衡">
+      <div class="chips" id="libFilters"></div>
+      <p class="hint" id="libCount"></p>
+      <div class="lib-grid" id="libGrid"></div>
+    </article>
+  </section>
+
+  <!-- 紀錄 -->
+  <section id="view-records" class="view">
+    <article class="panel">
+      <h2>占卜紀錄</h2>
+      <p class="hint">存在這台裝置的瀏覽器（localStorage），清除瀏覽資料會一併刪除。</p>
+      <div id="recordList"></div>
+      <button class="btn danger hidden" id="clearRecordsBtn">刪除全部紀錄</button>
+    </article>
+  </section>
+</main>
+
+<div class="modal hidden" id="cardModal" role="dialog" aria-modal="true" aria-label="牌義詳情">
+  <div class="modal-card">
+    <button class="modal-close" id="modalClose" aria-label="關閉">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<footer>塔羅是自我反思的鏡子，不是命運的判決。重要決定請回到現實資訊與專業意見。</footer>
+
+<script src="./cards.js"></script>
+<script src="./app.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

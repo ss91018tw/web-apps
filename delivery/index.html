@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>外送接單試算</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+  :root{
+    --bg:#0b1220; --card:#151f33; --card2:#1b2947; --text:#f2f5fb; --muted:#9fb0cc;
+    --accent:#ffb020; --good:#22c55e; --bad:#ef4444; --edge:#f59e0b; --border:#2a3a5c;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif; padding:16px 14px 40px;}
+  h1{font-size:24px; margin:4px 0 2px;}
+  .sub{color:var(--muted); font-size:14px; margin-bottom:16px;}
+  .card{background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px;}
+  label{display:block; font-size:15px; color:var(--muted); margin:12px 0 6px;}
+  label:first-child{margin-top:0;}
+  input{width:100%; font-size:22px; padding:14px; border-radius:12px; border:2px solid var(--border);
+    background:var(--card2); color:var(--text); outline:none;}
+  input:focus{border-color:var(--accent);}
+  input[type="text"]{font-size:18px;}
+  .row{display:flex; gap:10px;}
+  .row>div{flex:1;}
+  .tabs{display:flex; gap:10px; margin-bottom:6px;}
+  .tab{flex:1; padding:16px 8px; font-size:18px; font-weight:700; border-radius:12px;
+    border:2px solid var(--border); background:var(--card2); color:var(--muted); cursor:pointer;}
+  .tab.active{border-color:var(--accent); color:var(--text); background:#2a2410;}
+  .big-btn{width:100%; padding:20px; font-size:22px; font-weight:800; border:none; border-radius:14px;
+    background:var(--accent); color:#1a1200; cursor:pointer; margin-top:16px;}
+  .big-btn:active{transform:scale(.99);}
+  .big-btn:disabled{opacity:.5;}
+  .ghost-btn{width:100%; padding:14px; font-size:16px; border-radius:12px; margin-top:10px;
+    border:2px solid var(--border); background:transparent; color:var(--muted); cursor:pointer;}
+  #result{display:none;}
+  .verdict{text-align:center; font-size:40px; font-weight:900; padding:18px 8px; border-radius:14px; margin-bottom:12px;}
+  .verdict.good{background:rgba(34,197,94,.16); color:var(--good); border:2px solid var(--good);}
+  .verdict.bad{background:rgba(239,68,68,.14); color:var(--bad); border:2px solid var(--bad);}
+  .verdict.edge{background:rgba(245,158,11,.14); color:var(--edge); border:2px solid var(--edge);}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .metric{background:var(--card2); border-radius:12px; padding:12px; text-align:center;}
+  .metric .v{font-size:26px; font-weight:800;}
+  .metric .k{font-size:13px; color:var(--muted); margin-top:2px;}
+  .note{font-size:13px; color:var(--muted); line-height:1.6; margin-top:10px;}
+  .error{display:none; background:rgba(239,68,68,.14); border:2px solid var(--bad); color:#fecaca;
+    border-radius:12px; padding:14px; font-size:16px; margin-top:12px; line-height:1.5;}
+  .hist-item{display:flex; justify-content:space-between; align-items:center; gap:8px;
+    padding:12px 4px; border-bottom:1px solid var(--border); font-size:15px;}
+  .hist-item:last-child{border-bottom:none;}
+  .hist-del{background:transparent; border:1px solid var(--border); color:var(--muted);
+    border-radius:8px; padding:8px 12px; font-size:14px; cursor:pointer; flex:none;}
+  .tag{font-weight:800; padding:2px 8px; border-radius:6px; font-size:13px;}
+  .tag.good{color:var(--good);} .tag.bad{color:var(--bad);} .tag.edge{color:var(--edge);}
+  h2{font-size:18px; margin:0 0 8px;}
+  .stats{display:flex; gap:10px;}
+  .stats .metric{flex:1;}
+</style>
+</head>
+<body>
+<div class="note" style="margin:0 0 8px"><a href="../" style="color:var(--muted);text-decoration:none">← 回首頁</a></div>
+<h1>🛵 外送接單試算</h1>
+<div class="sub">輸入訂單，馬上看每公里 / 每分鐘報酬值不值得接</div>
+
+<div class="card">
+  <label for="amount">訂單金額（元）</label>
+  <input id="amount" type="text" inputmode="decimal" placeholder="例如 120" autocomplete="off">
+
+  <label>距離計算方式</label>
+  <div class="tabs">
+    <button type="button" class="tab active" id="tabAddress">📍 地址自動算</button>
+    <button type="button" class="tab" id="tabManual">✏️ 手動輸入</button>
+  </div>
+
+  <div id="addressBox">
+    <label for="fromAddr">取餐點（店家地址或地標）</label>
+    <input id="fromAddr" type="text" placeholder="例如 台北市信義路五段" autocomplete="off">
+    <label for="toAddr">送達點（客人地址或地標）</label>
+    <input id="toAddr" type="text" placeholder="例如 台北市忠孝東路四段" autocomplete="off">
+    <div class="note">地址用 OpenStreetMap（Nominatim）查座標、OSRM 算路線。台灣門牌覆蓋不完整，查不到請改手動模式或只輸入路名/地標。注意：OSRM 公共服務不支援避開收費路段，路線可能包含高架/快速道路，請自行判斷。</div>
+  </div>
+
+  <div id="manualBox" style="display:none">
+    <div class="row">
+      <div>
+        <label for="manualKm">總距離（公里）</label>
+        <input id="manualKm" type="text" inputmode="decimal" placeholder="例如 3.5" autocomplete="off">
+      </div>
+      <div>
+        <label for="manualMin">預估時間（分鐘）</label>
+        <input id="manualMin" type="text" inputmode="decimal" placeholder="例如 15" autocomplete="off">
+      </div>
+    </div>
+    <div class="note">距離含去取餐＋送達的總里程，時間含等餐時間，試算才準。</div>
+  </div>
+
+  <div class="row">
+    <div>
+      <label for="threshold">每公里門檻（元）</label>
+      <input id="threshold" type="text" inputmode="decimal" value="40" autocomplete="off">
+    </div>
+    <div>
+      <label for="costPerKm">每公里油耗成本（元）</label>
+      <input id="costPerKm" type="text" inputmode="decimal" value="1.5" autocomplete="off">
+    </div>
+  </div>
+
+  <button type="button" class="big-btn" id="calcBtn">試算</button>
+  <div class="error" id="errorBox"></div>
+</div>
+
+<div class="card" id="result">
+  <div class="verdict" id="verdict"></div>
+  <div class="grid">
+    <div class="metric"><div class="v" id="mKm">-</div><div class="k">總距離（公里）</div></div>
+    <div class="metric"><div class="v" id="mMin">-</div><div class="k">預估時間（分鐘）</div></div>
+    <div class="metric"><div class="v" id="mPerKm">-</div><div class="k">每公里報酬（元）</div></div>
+    <div class="metric"><div class="v" id="mPerMin">-</div><div class="k">每分鐘報酬（元）</div></div>
+    <div class="metric"><div class="v" id="mHourly">-</div><div class="k">時薪換算（元/小時）</div></div>
+    <div class="metric"><div class="v" id="mNet">-</div><div class="k">扣油耗淨報酬（元）</div></div>
+  </div>
+  <div class="note" id="resultNote"></div>
+</div>
+
+<div class="card">
+  <h2>本週統計</h2>
+  <div class="stats">
+    <div class="metric"><div class="v" id="statCount">0</div><div class="k">試算單數</div></div>
+    <div class="metric"><div class="v" id="statAvg">-</div><div class="k">平均每公里報酬</div></div>
+    <div class="metric"><div class="v" id="statGood">0</div><div class="k">建議接單數</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>最近試算</h2>
+  <div id="history"><div class="note">還沒有紀錄，試算第一單吧。</div></div>
+  <button type="button" class="ghost-btn" id="clearHistory">清除全部紀錄</button>
+</div>
+
+<div class="note">資料只存在這支手機（localStorage），不會上傳。地址查詢使用 Nominatim / OSRM 公共服務，請勿連續快速查詢。</div>
+
+<script src="app.js"></script>
+</body>
+</html>

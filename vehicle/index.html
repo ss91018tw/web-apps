@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>機車、汽車保養記錄</title>
+<meta name="description" content="記錄車輛保養、加油、費用與證件到期，資料只存在你的裝置。">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="回首頁">← 首頁</a>
+  <div><h1>🚗 車輛保養記錄</h1><p>機車・汽車｜資料只存本機</p></div>
+  <button id="btnData" class="ghost" type="button">資料</button>
+</header>
+
+<main id="app">
+  <section id="empty" class="empty card" hidden>
+    <div class="emptyIcon">🛵</div>
+    <h2>新增你的第一台車</h2>
+    <p>先建立車輛檔案，之後就能記錄保養、加油與到期提醒。<br>不用註冊，資料只存在這台裝置。</p>
+    <button class="primary big" id="btnFirstVehicle" type="button">＋ 新增車輛</button>
+  </section>
+
+  <div id="mainUI" hidden>
+    <section class="vehicleBar card">
+      <div id="vehicleChips" class="chips" role="tablist" aria-label="選擇車輛"></div>
+      <button id="btnAddVehicle" class="ghost" type="button">＋ 車輛</button>
+    </section>
+
+    <section id="vehicleCard" class="card"></section>
+
+    <section data-view="overview" class="view">
+      <div class="row between"><h2>到期提醒</h2><button id="btnIntervals" class="ghost" type="button">設定間隔</button></div>
+      <p class="hint">依最近一筆紀錄＋間隔計算。黃色＝快到期，紅色＝已逾期。</p>
+      <div id="dueList"></div>
+      <div class="grid2">
+        <div class="card stat"><span>平均油耗</span><strong id="ovFuel">—</strong></div>
+        <div class="card stat"><span>本月花費</span><strong id="ovMonth">—</strong></div>
+      </div>
+      <h2>最近紀錄</h2><div id="recentList"></div>
+    </section>
+
+    <section data-view="records" class="view" hidden>
+      <div class="row between"><h2>保養紀錄</h2><button class="primary" data-add="record" type="button">＋ 新增</button></div>
+      <div id="recordList" class="timeline"></div>
+    </section>
+
+    <section data-view="fuel" class="view" hidden>
+      <div class="row between"><h2>加油紀錄</h2><button class="primary" data-add="fuel" type="button">＋ 新增</button></div>
+      <div class="card stat"><span>平均油耗（相鄰兩筆計算）</span><strong id="fuelAvg">—</strong><small id="fuelAvgSub"></small></div>
+      <div id="fuelList"></div>
+    </section>
+
+    <section data-view="stats" class="view" hidden>
+      <h2>費用統計</h2>
+      <div class="row wrap">
+        <div class="seg" role="group" aria-label="統計方式">
+          <button type="button" data-stat-mode="month" class="on">每月</button>
+          <button type="button" data-stat-mode="year">每年</button>
+        </div>
+        <label id="yearWrap">年份 <select id="statYear"></select></label>
+        <label>車輛 <select id="statVehicle"><option value="all">全部車輛</option></select></label>
+      </div>
+      <div class="card"><div id="chart"></div><p id="chartTotal" class="hint"></p>
+      <p class="legend"><i class="dot teal"></i>保養 <i class="dot amber"></i>加油</p></div>
+    </section>
+
+    <section data-view="docs" class="view" hidden>
+      <div class="row between"><h2>證件提醒</h2><button class="primary" data-add="doc" type="button">＋ 新增</button></div>
+      <p class="hint">驗車、保險、牌照稅、燃料稅到期倒數。30 天內黃色，逾期紅色。</p>
+      <div id="docList"></div>
+    </section>
+  </div>
+</main>
+
+<nav id="bottomNav" hidden aria-label="主要功能">
+  <button type="button" data-nav="overview" class="on"><span>🏠</span>總覽</button>
+  <button type="button" data-nav="records"><span>🔧</span>保養</button>
+  <button type="button" data-nav="fuel"><span>⛽</span>加油</button>
+  <button type="button" data-nav="stats"><span>📊</span>統計</button>
+  <button type="button" data-nav="docs"><span>🪪</span>證件</button>
+</nav>
+
+<div id="modalWrap" hidden><div class="backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="row between"><h2 id="modalTitle"></h2><button class="ghost" data-close type="button" aria-label="關閉">✕</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<input id="importFile" type="file" accept="application/json,.json" hidden>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+</script>
+</body>
+</html>

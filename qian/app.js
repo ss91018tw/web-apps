@@ -1,0 +1,694 @@
+'use strict';
+/* 中式抽籤（公開版）— 無後端、無外部資源，紀錄只存 localStorage。
+   純邏輯函式（擲筊／抽籤／總評／搜尋）可在 Node 直接 require 測試。 */
+
+/* ================= 純邏輯 ================= */
+
+var TOPICS = [
+  { id: '財運', keys: ['求財', '經商', '交易'] },
+  { id: '事業', keys: ['作事', '自身', '凡事'] },
+  { id: '感情', keys: ['婚姻'] },
+  { id: '健康', keys: ['疾病', '治病', '自身'] },
+  { id: '學業', keys: ['功名'] },
+  { id: '出行', keys: ['行人', '出外', '移徙', '移居', '行舟'] },
+  { id: '家宅', keys: ['家宅', '家事', '家運'] },
+  { id: '綜合', keys: ['凡事', '自身'] }
+];
+
+var GRADE_ORDER = ['上上', '大吉', '上吉', '上籤', '中吉', '中籤', '中平', '中下', '下籤', '下下'];
+
+/* 擲筊：聖筊 50%／笑筊 25%／陰筊 25%。rand 可注入以便測試。 */
+function throwCup(rand) {
+  var r = (typeof rand === 'function' ? rand : Math.random)();
+  if (r < 0.5) return 'sheng';
+  if (r < 0.75) return 'xiao';
+  return 'yin';
+}
+
+/* 筊象對應兩片筊的朝向：flat=平面（陽）、convex=凸面（陰） */
+function cupFaces(result, rand) {
+  if (result === 'xiao') return ['flat', 'flat'];
+  if (result === 'yin') return ['convex', 'convex'];
+  var flip = (typeof rand === 'function' ? rand : Math.random)() < 0.5;
+  return flip ? ['flat', 'convex'] : ['convex', 'flat'];
+}
+
+/* 從 1..total 抽一支，排除 excluded（陣列或 Set）。全被排除時回傳 null。 */
+function drawStickNumber(total, excluded, rand) {
+  var ex = excluded instanceof Set ? excluded : new Set(excluded || []);
+  var pool = [];
+  for (var i = 1; i <= total; i++) if (!ex.has(i)) pool.push(i);
+  if (!pool.length) return null;
+  var r = (typeof rand === 'function' ? rand : Math.random)();
+  return pool[Math.min(pool.length - 1, Math.floor(r * pool.length))];
+}
+
+/* 依事項找出 categories 對應分項（依 keys 順序） */
+function topicHits(stick, topicId) {
+  if (!stick || !stick.categories) return [];
+  var topic = null;
+  for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i].id === topicId) topic = TOPICS[i];
+  if (!topic) return [];
+  var hits = [];
+  topic.keys.forEach(function (k) {
+    if (Object.prototype.hasOwnProperty.call(stick.categories, k)) {
+      hits.push({ key: k, value: stick.categories[k] });
+    }
+  });
+  return hits;
+}
+
+var GOOD_WORDS = ['大吉', '清吉', '吉利', '平安', '遂意', '如意', '得利', '大利', '光明', '通達', '有成', '允成', '大進', '萬事全', '保平安', '得意', '歡喜'];
+var BAD_WORDS = ['不利', '不可', '難成', '拖尾', '凶', '災', '勞心', '守舊', '待時', '忍耐', '不安', '欠利', '無利', '不遂', '莫', '勿', '空', '破', '險'];
+
+/* 吉凶傾向：優先看等第，無等第（媽祖／保生）用關鍵字粗估。回傳 good|midgood|neutral|weak|bad */
+function tendencyOf(stick) {
+  if (!stick) return 'neutral';
+  if (stick.label === '籤王') return 'good';
+  var gradeMap = {
+    '上上': 'good', '大吉': 'good', '上吉': 'good', '上籤': 'good',
+    '中吉': 'midgood', '中籤': 'neutral', '中平': 'neutral',
+    '中下': 'weak', '下籤': 'bad', '下下': 'bad'
+  };
+  if (stick.grade && gradeMap[stick.grade]) return gradeMap[stick.grade];
+  var text = (stick.poem || []).join('') +
+    (stick.categories ? Object.values(stick.categories).join('') : '') +
+    (stick.shengyi || '') + (stick.jieyue || '');
+  var score = 0;
+  GOOD_WORDS.forEach(function (w) { if (text.indexOf(w) !== -1) score++; });
+  BAD_WORDS.forEach(function (w) { if (text.indexOf(w) !== -1) score--; });
+  if (score >= 3) return 'good';
+  if (score >= 1) return 'midgood';
+  if (score <= -3) return 'bad';
+  if (score <= -1) return 'weak';
+  return 'neutral';
+}
+
+/* 白話總評（本站模板整理，非籤紙原文） */
+function verdictFor(stick, topicId) {
+  var t = tendencyOf(stick);
+  var base = {
+    good: '此籤傾向吉利，所問之事多有轉機與助力，宜把握時機、順勢而為；得意時也別忘了謹慎與感恩。',
+    midgood: '此籤中吉偏順，事情有機會成，但需要時間與耐心配合，穩紮穩打比急進更有利。',
+    neutral: '此籤平穩中帶提醒，眼前未必立刻明朗，宜守住本分、看清局勢再行動，不必急於一時。',
+    weak: '此籤偏弱，進展可能較慢或有阻礙，宜放慢腳步、多做準備，避免勉強推進。',
+    bad: '此籤不宜強求，眼下多有不利或勞而少功之象，宜守舊待時、先避風險，等局勢轉明再說。'
+  }[t];
+  var hits = topicHits(stick, topicId);
+  if (hits.length && topicId) {
+    base += '就「' + topicId + '」而言，籤紙分項寫「' + hits[0].key + '：' + hits[0].value + '」，可優先對照這一項。';
+  }
+  return base;
+}
+
+/* 籤詩庫搜尋：籤號／干支／籤詩／典故／等第／標題／籤名 */
+function stickMatches(stick, query, grade) {
+  if (grade && grade !== '全部' && stick.grade !== grade) return false;
+  var q = String(query || '').trim();
+  if (!q) return true;
+  if (/^\d+$/.test(q)) return stick.number === parseInt(q, 10);
+  var hay = [stick.number, stick.ganzhi, stick.grade, stick.title, stick.label, stick.story, stick.palace]
+    .filter(Boolean).join(' ') + ' ' + (stick.poem || []).join('');
+  return hay.indexOf(q) !== -1;
+}
+
+function gradeList(sticks) {
+  var present = {};
+  sticks.forEach(function (s) { if (s.grade) present[s.grade] = true; });
+  return GRADE_ORDER.filter(function (g) { return present[g]; });
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    TOPICS: TOPICS, throwCup: throwCup, cupFaces: cupFaces,
+    drawStickNumber: drawStickNumber, topicHits: topicHits,
+    tendencyOf: tendencyOf, verdictFor: verdictFor,
+    stickMatches: stickMatches, gradeList: gradeList
+  };
+}
+
+/* ================= 以下為瀏覽器 UI ================= */
+if (typeof document !== 'undefined' && typeof window !== 'undefined' && window.QIAN_DATA) {
+  initApp();
+}
+
+function initApp() {
+  var DATA = window.QIAN_DATA;
+  var SYSTEM_KEYS = ['guanyin', 'mazu', 'guandi', 'baosheng'].filter(function (k) { return DATA[k]; });
+  var RECORDS_KEY = 'qian_records_v1';
+  var CUP_MS = 1500, SHAKE_MS = 1500;
+
+  var sel = { system: 'guanyin', topic: '綜合', question: '' };
+  var flow = null; /* {excluded:Set, holy:number, current:number|null, saved:boolean, busy:boolean} */
+  var lib = { system: null, query: '', grade: '全部', scroll: 0 };
+  var detailBack = 'library';
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function stickOf(systemKey, number) {
+    var sticks = DATA[systemKey].sticks;
+    for (var i = 0; i < sticks.length; i++) if (sticks[i].number === number) return sticks[i];
+    return null;
+  }
+
+  /* ---------- 畫面切換 ---------- */
+  var VIEWS = ['home', 'flow', 'library', 'detail', 'records', 'etiquette'];
+  function show(name) {
+    VIEWS.forEach(function (v) { $('view-' + v).hidden = v !== name; });
+    var navName = name === 'flow' ? 'home' : name === 'detail' ? detailBack : name;
+    document.querySelectorAll('.nav-btn').forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-nav') === navName);
+    });
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.nav-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var target = b.getAttribute('data-nav');
+      if (target === 'records') renderRecords();
+      if (target === 'library') renderLibrary();
+      show(target);
+    });
+  });
+
+  /* ---------- 首頁 ---------- */
+  function systemCardsHTML(selectedKey, attr) {
+    return SYSTEM_KEYS.map(function (k) {
+      var s = DATA[k];
+      return '<button type="button" class="system-card' + (k === selectedKey ? ' is-selected' : '') +
+        '" ' + attr + '="' + k + '" role="radio" aria-checked="' + (k === selectedKey) + '">' +
+        '<span class="sys-deity">' + esc(s.deity || s.name) + '</span>' +
+        '<span class="sys-name">' + esc(s.name) + '</span>' +
+        '<span class="sys-count">共 ' + s.sticks.length + ' 支</span></button>';
+    }).join('');
+  }
+  function renderHome() {
+    $('system-grid').innerHTML = systemCardsHTML(sel.system, 'data-system');
+    $('system-grid').querySelectorAll('[data-system]').forEach(function (b) {
+      b.addEventListener('click', function () { sel.system = b.getAttribute('data-system'); renderHome(); });
+    });
+    $('topic-chips').innerHTML = TOPICS.map(function (t) {
+      return '<button type="button" class="chip' + (t.id === sel.topic ? ' is-selected' : '') +
+        '" data-topic="' + t.id + '" role="radio" aria-checked="' + (t.id === sel.topic) + '">' + t.id + '</button>';
+    }).join('');
+    $('topic-chips').querySelectorAll('[data-topic]').forEach(function (b) {
+      b.addEventListener('click', function () { sel.topic = b.getAttribute('data-topic'); renderHome(); });
+    });
+  }
+  $('btn-to-report').addEventListener('click', function () {
+    sel.question = $('question-input').value.trim();
+    flow = { excluded: new Set(), holy: 0, current: null, saved: false, busy: false };
+    renderReport();
+    show('flow');
+  });
+
+  /* ---------- 筊杯圖 ---------- */
+  function cupSVG(face) {
+    var outline = 'M14 22 Q52 -4 90 22 Q84 84 52 106 Q20 84 14 22 Z';
+    if (face === 'flat') {
+      return '<svg viewBox="0 0 104 118" aria-hidden="true">' +
+        '<path d="' + outline + '" fill="#e9c98a" stroke="#8a5f14" stroke-width="3"/>' +
+        '<ellipse cx="52" cy="27" rx="33" ry="13" fill="#fff3d6" stroke="#b98a2e" stroke-width="2.5"/>' +
+        '<path d="M24 58 Q52 76 80 58" fill="none" stroke="#b98a2e" stroke-width="2.5"/></svg>';
+    }
+    if (face === 'convex') {
+      return '<svg viewBox="0 0 104 118" aria-hidden="true">' +
+        '<path d="' + outline + '" fill="#a31d14" stroke="#5c0d0a" stroke-width="3"/>' +
+        '<path d="M52 8 Q66 52 52 104" fill="none" stroke="#7a120e" stroke-width="4"/>' +
+        '<ellipse cx="38" cy="42" rx="11" ry="24" fill="rgba(255,190,120,.5)" transform="rotate(-14 38 42)"/></svg>';
+    }
+    return '<svg viewBox="0 0 104 118" aria-hidden="true">' +
+      '<path d="' + outline + '" fill="#7a120e" stroke="#d9a441" stroke-width="3"/>' +
+      '<text x="52" y="72" text-anchor="middle" font-size="34" font-weight="bold" fill="#f6dd9a" font-family="serif">福</text></svg>';
+  }
+  function cupsHTML(faces) {
+    return '<div class="cups" id="cups">' +
+      '<div class="cup cup-left">' + cupSVG(faces[0]) + '</div>' +
+      '<div class="cup cup-right">' + cupSVG(faces[1]) + '</div></div>';
+  }
+  var CUP_INFO = {
+    sheng: { name: '聖筊', good: true },
+    xiao: { name: '笑筊', good: false },
+    yin: { name: '陰筊', good: false }
+  };
+
+  /* 擲筊：動畫落定後才顯示結果（onSettle），畫面停住等使用者按按鈕。 */
+  function doThrow(onSettle) {
+    if (flow && flow.busy) return;
+    if (flow) flow.busy = true;
+    var cups = $('cups');
+    cups.innerHTML = '<div class="cup cup-left">' + cupSVG('idle') + '</div>' +
+      '<div class="cup cup-right">' + cupSVG('idle') + '</div>';
+    /* 強制重排，讓動畫每次都重新播放 */
+    void cups.offsetWidth;
+    cups.classList.add('is-throwing');
+    var result = throwCup();
+    var faces = cupFaces(result);
+    setTimeout(function () {
+      cups.classList.remove('is-throwing');
+      cups.innerHTML = '<div class="cup cup-left">' + cupSVG(faces[0]) + '</div>' +
+        '<div class="cup cup-right">' + cupSVG(faces[1]) + '</div>';
+      if (flow) flow.busy = false;
+      onSettle(result);
+    }, CUP_MS);
+  }
+  function resultHTML(result, desc) {
+    var info = CUP_INFO[result];
+    return '<div class="result-box" aria-live="polite">' +
+      '<div class="result-name' + (info.good ? ' is-good' : '') + '">' + info.name + '</div>' +
+      '<p class="result-desc">' + desc + '</p></div>';
+  }
+
+  /* ---------- 流程一：稟告 ---------- */
+  function renderReport() {
+    var s = DATA[sel.system];
+    var q = sel.question
+      ? '弟子想問「<span class="q">' + esc(sel.question) + '</span>」一事'
+      : '弟子就「<span class="q">' + esc(sel.topic) + '</span>」一事（未述明細節）';
+    $('flow-content').innerHTML =
+      '<div class="flow-head"><h1>稟告</h1><p>' + esc(s.name) + '・' + esc(sel.topic) + '</p></div>' +
+      '<div class="card"><p class="report-text">恭請' + esc(s.deity || s.name) + '作主：' + q +
+      '，心中有所疑惑，懇請神明賜籤指點迷津。弟子一事一籤、心誠請示，若蒙應允，請賜聖筊。</p>' +
+      '<div class="notice">提醒：一事一籤。一次只問一件事；若想問別的事，請先完成這一籤，再重新求籤。' +
+      '靜心默念問題後，再擲筊請示。</div></div>' +
+      '<div class="btn-row">' +
+      '<button type="button" class="btn btn-gold btn-big" id="btn-permission">擲筊請示</button>' +
+      '<button type="button" class="btn btn-ghost" id="btn-report-back">回首頁修改</button></div>';
+    $('btn-permission').addEventListener('click', renderPermission);
+    $('btn-report-back').addEventListener('click', function () { show('home'); });
+  }
+
+  /* ---------- 流程二：擲筊請示 ---------- */
+  function renderPermission() {
+    var s = DATA[sel.system];
+    $('flow-content').innerHTML =
+      '<div class="flow-head"><h1>擲筊請示</h1><p>請示' + esc(s.deity || s.name) + '是否同意賜籤<br>得聖筊，才可搖籤</p></div>' +
+      '<div class="stage">' + cupsHTML(['idle', 'idle']) +
+      '<p class="stage-hint" id="stage-hint">心中默念所問之事</p><div id="result-slot"></div></div>' +
+      '<div class="btn-row" id="action-slot">' +
+      '<button type="button" class="btn btn-gold btn-big" id="btn-throw">擲筊</button></div>';
+    $('btn-throw').addEventListener('click', function () {
+      $('action-slot').innerHTML = '';
+      $('stage-hint').textContent = '擲筊中……';
+      doThrow(function (result) {
+        $('stage-hint').textContent = '';
+        var desc, actions;
+        if (result === 'sheng') {
+          desc = '一平一凸，神明應允賜籤。可以搖籤了。';
+          actions = '<button type="button" class="btn btn-gold btn-big" id="act-next">開始搖籤</button>';
+        } else if (result === 'xiao') {
+          desc = '兩面皆平，神明笑而不答。可能是問題問得不夠清楚，換個問法、想清楚再請示一次。';
+          actions = '<button type="button" class="btn btn-gold btn-big" id="act-retry">再擲一次</button>' +
+            '<button type="button" class="btn btn-ghost" id="act-home">回首頁修改問題</button>';
+        } else {
+          desc = '兩面皆凸，神明不同意。此事不宜問、或時機未到，宜改日再來，或改問其他事。';
+          actions = '<button type="button" class="btn btn-gold btn-big" id="act-retry">再擲一次</button>' +
+            '<button type="button" class="btn btn-ghost" id="act-home">回首頁</button>';
+        }
+        $('result-slot').innerHTML = resultHTML(result, desc);
+        $('action-slot').innerHTML = actions;
+        var next = $('act-next'), retry = $('act-retry'), home = $('act-home');
+        if (next) next.addEventListener('click', renderShake);
+        if (retry) retry.addEventListener('click', renderPermission);
+        if (home) home.addEventListener('click', function () { show('home'); });
+      });
+    });
+  }
+
+  /* ---------- 流程三：搖籤筒 ---------- */
+  function tubeHTML() {
+    var sticks = '';
+    var pos = [[8, 86, -9], [26, 104, -5], [44, 116, -2], [62, 120, 0], [80, 114, 2], [98, 102, 5], [116, 86, 9]];
+    pos.forEach(function (p) {
+      sticks += '<i style="left:' + p[0] + 'px;height:' + p[1] + 'px;transform:rotate(' + p[2] + 'deg)"></i>';
+    });
+    return '<div class="tube-wrap" id="tube-wrap"><button type="button" class="tube" id="tube" aria-label="搖籤筒">' +
+      '<span class="tube-sticks">' + sticks + '</span>' +
+      '<span class="flying-stick" id="flying-stick"></span>' +
+      '<span class="tube-rim"></span><span class="tube-body"><b>籤</b></span></button></div>';
+  }
+  function renderShake() {
+    var s = DATA[sel.system];
+    $('flow-content').innerHTML =
+      '<div class="flow-head"><h1>搖籤</h1><p>' + esc(s.name) + '（共 ' + s.sticks.length + ' 支）<br>心中默念所問之事，搖出屬於你的那一支</p></div>' +
+      '<div class="stage">' + tubeHTML() +
+      '<p class="stage-hint" id="stage-hint">點籤筒，或按下方按鈕搖籤</p><div id="result-slot"></div></div>' +
+      '<div class="btn-row" id="action-slot">' +
+      '<button type="button" class="btn btn-gold btn-big" id="btn-shake">搖籤</button></div>';
+
+    function shake() {
+      if (flow.busy) return;
+      flow.busy = true;
+      $('action-slot').innerHTML = '';
+      $('stage-hint').textContent = '搖籤中……';
+      var wrap = $('tube-wrap');
+      void wrap.offsetWidth;
+      wrap.classList.add('is-shaking');
+      var number = drawStickNumber(s.sticks.length, flow.excluded);
+      if (number === null) { flow.excluded.clear(); number = drawStickNumber(s.sticks.length, flow.excluded); }
+      flow.current = number;
+      setTimeout(function () {
+        wrap.classList.remove('is-shaking');
+        var stickEl = $('flying-stick');
+        stickEl.textContent = '第' + number + '籤';
+        void stickEl.offsetWidth;
+        stickEl.classList.add('is-out');
+        setTimeout(function () {
+          flow.busy = false;
+          $('stage-hint').textContent = '';
+          $('result-slot').innerHTML = '<div class="result-box" aria-live="polite">' +
+            '<div class="stick-number">第 ' + number + ' 籤</div>' +
+            '<p class="result-desc">籤已搖出。還要擲筊確認：連三聖筊，這支籤才算數。</p></div>';
+          $('action-slot').innerHTML =
+            '<button type="button" class="btn btn-gold btn-big" id="act-confirm">擲筊確認此籤</button>';
+          $('act-confirm').addEventListener('click', function () { flow.holy = 0; renderConfirm(); });
+        }, 750);
+      }, SHAKE_MS);
+    }
+    $('btn-shake').addEventListener('click', shake);
+    $('tube').addEventListener('click', shake);
+  }
+
+  /* ---------- 流程四：連三聖筊定籤 ---------- */
+  function dotsHTML(holy) {
+    var dots = '';
+    for (var i = 0; i < 3; i++) dots += '<i class="' + (i < holy ? 'is-on' : '') + '"></i>';
+    return '<div class="progress-dots" aria-label="已得聖筊 ' + holy + ' 個，需連三聖筊">' + dots + '</div>' +
+      '<div class="progress-label">連三聖筊定籤（' + holy + '／3）</div>';
+  }
+  function renderConfirm() {
+    var s = DATA[sel.system];
+    $('flow-content').innerHTML =
+      '<div class="flow-head"><h1>擲筊確認</h1><p>請示' + esc(s.deity || s.name) +
+      '：第 ' + flow.current + ' 籤是否為弟子之籤？</p></div>' +
+      '<div class="stage">' + cupsHTML(['idle', 'idle']) +
+      '<div id="dots-slot">' + dotsHTML(flow.holy) + '</div>' +
+      '<p class="stage-hint" id="stage-hint">心中默念籤號與所問之事</p><div id="result-slot"></div></div>' +
+      '<div class="btn-row" id="action-slot">' +
+      '<button type="button" class="btn btn-gold btn-big" id="btn-throw">擲筊</button></div>';
+    $('btn-throw').addEventListener('click', function () {
+      $('action-slot').innerHTML = '';
+      $('stage-hint').textContent = '擲筊中……';
+      doThrow(function (result) {
+        $('stage-hint').textContent = '';
+        if (result === 'sheng') {
+          flow.holy++;
+          $('dots-slot').innerHTML = dotsHTML(flow.holy);
+          if (flow.holy >= 3) {
+            $('result-slot').innerHTML = resultHTML(result,
+              '連三聖筊！第 ' + flow.current + ' 籤已定籤，感謝神明指點。');
+            $('action-slot').innerHTML =
+              '<button type="button" class="btn btn-gold btn-big" id="act-paper">查看籤紙</button>';
+            $('act-paper').addEventListener('click', renderPaperPage);
+          } else {
+            $('result-slot').innerHTML = resultHTML(result,
+              '聖筊，神明認可中。還需 ' + (3 - flow.holy) + ' 個聖筊定籤，請再擲。');
+            $('action-slot').innerHTML =
+              '<button type="button" class="btn btn-gold btn-big" id="act-again">再擲一次</button>';
+            $('act-again').addEventListener('click', renderConfirm);
+          }
+        } else {
+          var desc = result === 'xiao'
+            ? '笑筊，神明笑而不答——這支籤不算數，請重新搖籤。'
+            : '陰筊，神明不同意——這支籤不算數，請重新搖籤。';
+          $('result-slot').innerHTML = resultHTML(result, desc);
+          $('action-slot').innerHTML =
+            '<button type="button" class="btn btn-gold btn-big" id="act-reshake">重新搖籤</button>' +
+            '<button type="button" class="btn btn-ghost" id="act-home">回首頁</button>';
+          $('act-reshake').addEventListener('click', function () {
+            flow.excluded.add(flow.current); /* 內部排除，畫面不顯示清單 */
+            flow.current = null; flow.holy = 0;
+            renderShake();
+          });
+          $('act-home').addEventListener('click', function () { show('home'); });
+        }
+      });
+    });
+  }
+
+  /* ---------- 籤紙 ---------- */
+  function paperHTML(systemKey, stick, opts) {
+    opts = opts || {};
+    var s = DATA[systemKey];
+    var meta = [];
+    if (stick.grade) meta.push('<span class="meta-tag is-grade">' + esc(stick.grade) + '</span>');
+    if (stick.ganzhi) meta.push('<span class="meta-tag">' + esc(stick.ganzhi) + '</span>');
+    if (stick.label && stick.label !== '第' + stick.number + '籤') meta.push('<span class="meta-tag">' + esc(stick.label) + '</span>');
+    if (stick.palace) meta.push('<span class="meta-tag">' + esc(stick.palace) + '</span>');
+    if (stick.title) meta.push('<span class="meta-tag">典故：' + esc(stick.title) + '</span>');
+
+    var html = '<article class="paper"><div class="paper-head">' +
+      '<div class="paper-system">' + esc(s.name) + '</div>' +
+      '<div class="paper-number">第 ' + stick.number + ' 籤</div>' +
+      (meta.length ? '<div class="paper-meta">' + meta.join('') + '</div>' : '') +
+      '</div><div class="poem">' +
+      stick.poem.map(function (line) { return '<p>' + esc(line) + '</p>'; }).join('') + '</div>';
+
+    if (stick.story) {
+      html += '<section class="paper-section"><h3>典故</h3><p>' + esc(stick.story) + '</p></section>';
+    }
+
+    /* 白話解讀：事項對應分項優先，其次傳統解，再加本站總評 */
+    var hits = topicHits(stick, opts.topic);
+    html += '<section class="paper-section"><h3>白話解讀</h3>';
+    if (hits.length) {
+      html += '<div class="topic-hit"><p>就你問的「' + esc(opts.topic) + '」而言，籤紙分項寫：' +
+        hits.map(function (h) { return '<strong>' + esc(h.key) + '：' + esc(h.value) + '</strong>'; }).join('、') +
+        '。</p></div>';
+    }
+    html += '<div class="verdict"><span class="verdict-tag">參考總評・本站白話整理，非籤紙原文</span>' +
+      '<p>' + esc(verdictFor(stick, opts.topic)) + '</p></div></section>';
+
+    /* 傳統解文（觀音 shengyi 與 shiyi+jieyue 重複，只顯示後者） */
+    var trad = [];
+    if (stick.shiyi) trad.push(['詩意', stick.shiyi]);
+    if (stick.jieyue) trad.push(['解曰', stick.jieyue]);
+    if (stick.shengyi && !(stick.shiyi && stick.jieyue)) trad.push(['聖意', stick.shengyi]);
+    if (stick.dongpo) trad.push(['東坡解', stick.dongpo]);
+    if (stick.bixian) trad.push(['碧仙註', stick.bixian]);
+    if (stick.wuxing) trad.push(['五行', stick.wuxing]);
+    if (trad.length) {
+      html += '<section class="paper-section"><h3>傳統解文</h3>' + trad.map(function (t) {
+        return '<p><span class="trad-label">' + t[0] + '：</span>' + esc(t[1]) + '</p>';
+      }).join('') + '</section>';
+    } else if (!stick.categories) {
+      html += '<section class="paper-section"><h3>傳統解文</h3>' +
+        '<p>此籤系的籤紙僅載籤詩、無傳統解文，請就詩意與所問之事對照體會。</p></section>';
+    }
+
+    if (stick.categories) {
+      var hitKeys = {};
+      hits.forEach(function (h) { hitKeys[h.key] = true; });
+      html += '<section class="paper-section"><h3>分項解</h3><div class="cat-grid">' +
+        Object.keys(stick.categories).map(function (k) {
+          return '<div class="cat-item' + (hitKeys[k] ? ' is-hit' : '') + '"><b>' + esc(k) +
+            '</b><span>' + esc(stick.categories[k]) + '</span></div>';
+        }).join('') + '</div></section>';
+    }
+
+    html += '<div class="paper-foot">籤詩屬民俗信仰，結果供參考與自省；' +
+      '健康、法律與重大財務決定，請諮詢專業人士。應驗後別忘了答謝還願。</div></article>';
+    return html;
+  }
+
+  function renderPaperPage() {
+    var stick = stickOf(sel.system, flow.current);
+    if (!flow.saved) {
+      addRecord({
+        ts: Date.now(), system: sel.system, topic: sel.topic,
+        question: sel.question, number: flow.current, fulfilled: false
+      });
+      flow.saved = true;
+    }
+    $('flow-content').innerHTML =
+      '<div class="flow-head"><h1>籤紙</h1><p>' + esc(DATA[sel.system].name) + '・' + esc(sel.topic) +
+      (sel.question ? '<br>「' + esc(sel.question) + '」' : '') + '</p></div>' +
+      paperHTML(sel.system, stick, { topic: sel.topic }) +
+      '<p class="saved-note">已存入<b>求籤紀錄</b>（只存在這台裝置）</p>' +
+      '<div class="btn-row">' +
+      '<button type="button" class="btn btn-gold btn-big" id="act-records">看紀錄</button>' +
+      '<button type="button" class="btn btn-ghost" id="act-home">回首頁</button></div>';
+    show('flow');
+    $('act-records').addEventListener('click', function () { renderRecords(); show('records'); });
+    $('act-home').addEventListener('click', function () { show('home'); });
+  }
+
+  /* ---------- 紀錄（localStorage） ---------- */
+  function loadRecords() {
+    try {
+      var raw = localStorage.getItem(RECORDS_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function saveRecords(arr) {
+    try { localStorage.setItem(RECORDS_KEY, JSON.stringify(arr)); } catch (e) { /* 隱私模式等 */ }
+  }
+  function addRecord(rec) {
+    var arr = loadRecords();
+    rec.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    arr.unshift(rec);
+    saveRecords(arr);
+  }
+  function fmtDate(ts) {
+    try {
+      return new Intl.DateTimeFormat('zh-TW', {
+        year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'
+      }).format(new Date(ts));
+    } catch (e) { return new Date(ts).toLocaleString(); }
+  }
+  function renderRecords() {
+    var arr = loadRecords();
+    if (!arr.length) {
+      $('records-list').innerHTML = '<p class="empty-note">還沒有求籤紀錄。<br>到「求籤」誠心問一件事，第一支籤就會存在這裡。</p>';
+      return;
+    }
+    $('records-list').innerHTML = arr.map(function (r) {
+      var s = DATA[r.system];
+      if (!s) return '';
+      return '<div class="record-item">' +
+        (r.fulfilled ? '<div class="fulfilled-stamp">已應驗</div>' : '') +
+        '<div class="record-top"><span class="record-title">' + esc(s.name) + '・第 ' + r.number + ' 籤</span>' +
+        '<span class="grade-badge">' + esc(r.topic || '綜合') + '</span></div>' +
+        '<div class="record-date">' + esc(fmtDate(r.ts)) + '</div>' +
+        '<p class="record-q">' + (r.question ? '「' + esc(r.question) + '」' : '（未填問題）') + '</p>' +
+        '<div class="record-actions">' +
+        '<button type="button" class="btn btn-quiet" data-open="' + r.id + '">看籤紙</button>' +
+        '<button type="button" class="btn btn-quiet" data-fulfill="' + r.id + '">' +
+        (r.fulfilled ? '取消應驗標記' : '標記已應驗') + '</button>' +
+        '<button type="button" class="btn btn-danger" data-del="' + r.id + '">刪除</button>' +
+        '</div></div>';
+    }).join('');
+    $('records-list').querySelectorAll('[data-open]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var r = loadRecords().filter(function (x) { return x.id === b.getAttribute('data-open'); })[0];
+        if (!r) return;
+        detailBack = 'records';
+        $('detail-content').innerHTML =
+          '<div class="flow-head"><p>' + esc(fmtDate(r.ts)) + '・' + esc(r.topic || '綜合') +
+          (r.question ? '<br>「' + esc(r.question) + '」' : '') + '</p></div>' +
+          paperHTML(r.system, stickOf(r.system, r.number), { topic: r.topic });
+        show('detail');
+      });
+    });
+    $('records-list').querySelectorAll('[data-fulfill]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var arr2 = loadRecords();
+        arr2.forEach(function (x) { if (x.id === b.getAttribute('data-fulfill')) x.fulfilled = !x.fulfilled; });
+        saveRecords(arr2); renderRecords();
+      });
+    });
+    $('records-list').querySelectorAll('[data-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!window.confirm('確定要刪除這筆求籤紀錄嗎？')) return;
+        saveRecords(loadRecords().filter(function (x) { return x.id !== b.getAttribute('data-del'); }));
+        renderRecords();
+      });
+    });
+  }
+
+  /* ---------- 籤詩庫（三層：選類型 → 搜尋／篩選／清單 → 詳情） ---------- */
+  function renderLibrary() {
+    $('library-types').innerHTML = systemCardsHTML(lib.system, 'data-lib-system');
+    $('library-types').querySelectorAll('[data-lib-system]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-lib-system');
+        if (k !== lib.system) { lib.system = k; lib.query = ''; lib.grade = '全部'; }
+        renderLibrary();
+      });
+    });
+    if (!lib.system) {
+      $('library-panel').innerHTML = '<p class="empty-note">請先選一套籤，再在該套裡搜尋查閱。<br>（不提供四套混合清單）</p>';
+      return;
+    }
+    var s = DATA[lib.system];
+    var grades = gradeList(s.sticks);
+    var tools = '<div class="lib-tools">' +
+      '<input class="search-input" id="lib-search" type="search" inputmode="search" ' +
+      'placeholder="在' + esc(s.name) + '裡搜尋：籤號／干支／籤詩／典故／等第" value="' + esc(lib.query) + '" ' +
+      'aria-label="搜尋' + esc(s.name) + '">';
+    if (grades.length) {
+      tools += '<div class="grade-chips" id="lib-grades">' +
+        ['全部'].concat(grades).map(function (g) {
+          return '<button type="button" class="chip' + (g === lib.grade ? ' is-selected' : '') +
+            '" data-grade="' + g + '">' + g + '</button>';
+        }).join('') + '</div>';
+    }
+    tools += '</div><div id="lib-list"></div>';
+    $('library-panel').innerHTML = tools;
+    $('lib-search').addEventListener('input', function (e) {
+      lib.query = e.target.value;
+      renderLibList();
+    });
+    var gradeBox = $('lib-grades');
+    if (gradeBox) gradeBox.querySelectorAll('[data-grade]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        lib.grade = b.getAttribute('data-grade');
+        gradeBox.querySelectorAll('[data-grade]').forEach(function (x) {
+          x.classList.toggle('is-selected', x.getAttribute('data-grade') === lib.grade);
+        });
+        renderLibList();
+      });
+    });
+    renderLibList();
+  }
+  function renderLibList() {
+    var s = DATA[lib.system];
+    var list = s.sticks.filter(function (st) { return stickMatches(st, lib.query, lib.grade); });
+    var html = '<p class="lib-count">' + esc(s.name) + '・顯示 ' + list.length + '／' + s.sticks.length + ' 支</p>';
+    if (!list.length) {
+      html += '<p class="empty-note">找不到符合的籤，換個關鍵字試試。</p>';
+    } else {
+      html += '<div class="stick-list">' + list.map(function (st) {
+        var title = st.title || st.story || st.label || (st.ganzhi ? st.ganzhi + '籤' : '第 ' + st.number + ' 籤');
+        var sub = (st.ganzhi ? st.ganzhi + '・' : '') + st.poem[0];
+        return '<button type="button" class="stick-item" data-stick="' + st.number + '">' +
+          '<span class="stick-no">' + st.number + '</span>' +
+          '<span class="stick-main"><span class="stick-title">' + esc(title) + '</span>' +
+          '<span class="stick-poem" style="display:block">' + esc(sub) + '</span></span>' +
+          (st.grade ? '<span class="grade-badge">' + esc(st.grade) + '</span>' : '') + '</button>';
+      }).join('') + '</div>';
+    }
+    $('lib-list').innerHTML = html;
+    $('lib-list').querySelectorAll('[data-stick]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        lib.scroll = window.scrollY;
+        detailBack = 'library';
+        var st = stickOf(lib.system, parseInt(b.getAttribute('data-stick'), 10));
+        $('detail-content').innerHTML = paperHTML(lib.system, st, {});
+        show('detail');
+      });
+    });
+  }
+  $('btn-detail-back').addEventListener('click', function () {
+    if (detailBack === 'records') { renderRecords(); show('records'); }
+    else {
+      renderLibrary(); /* 保留搜尋／篩選狀態 */
+      show('library');
+      window.scrollTo(0, lib.scroll || 0);
+    }
+  });
+
+  /* ---------- 禮儀頁筊象圖 ---------- */
+  $('cup-guide').innerHTML = [
+    ['sheng', '聖筊', '一平一凸——神明同意'],
+    ['xiao', '笑筊', '兩面皆平——笑而不答，換個問法'],
+    ['yin', '陰筊', '兩面皆凸——不同意，宜改日或改問']
+  ].map(function (row) {
+    var faces = row[0] === 'sheng' ? ['flat', 'convex'] : cupFaces(row[0], function () { return 0; });
+    return '<div class="cup-guide-row">' + cupsHTML(faces).replace(' id="cups"', '') +
+      '<strong>' + row[1] + '</strong><span>' + row[2] + '</span></div>';
+  }).join('');
+
+  /* ---------- 啟動 ---------- */
+  renderHome();
+  renderLibrary();
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () { /* 離線快取失敗不影響使用 */ });
+    });
+  }
+}

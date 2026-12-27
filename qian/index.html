@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a120e">
+<meta name="description" content="中式抽籤：觀音、媽祖、關聖帝君、保生大帝四套傳統靈籤。擲筊請示、搖籤、連三聖筊定籤，紀錄只存本機。">
+<title>中式抽籤</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<a href="../" style="position:fixed;top:10px;left:10px;z-index:9999;font-size:13px;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;text-decoration:none;backdrop-filter:blur(4px)">← 首頁</a>
+<header class="topbar">
+  <img class="brand-icon" src="./icon.svg" alt="" width="38" height="38">
+  <div class="brand-text">
+    <strong>中式抽籤</strong>
+    <span>一事一籤・心誠則靈</span>
+  </div>
+</header>
+
+<main id="main">
+  <!-- 首頁 -->
+  <section id="view-home" class="view">
+    <div class="hero">
+      <div class="hero-lanterns" aria-hidden="true"><i></i><i></i><i></i></div>
+      <h1>求籤</h1>
+      <p>靜心想著要問的事，選一套籤、一個事項，<br>再向神明稟告請示。</p>
+    </div>
+
+    <div class="card">
+      <h2 class="step-title"><span class="step-no">一</span>選籤系</h2>
+      <div id="system-grid" class="system-grid" role="radiogroup" aria-label="選籤系"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="step-title"><span class="step-no">二</span>選求籤事項</h2>
+      <div id="topic-chips" class="chip-row" role="radiogroup" aria-label="選求籤事項"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="step-title"><span class="step-no">三</span>想問的事（可空白）</h2>
+      <label class="sr-only" for="question-input">想問的事</label>
+      <textarea id="question-input" rows="3" maxlength="200"
+        placeholder="例：這份新工作適合我嗎？（一事一籤，問得越具體越好）"></textarea>
+      <p class="hint">問題只會存在你這台裝置的紀錄裡，不會上傳。</p>
+      <button id="btn-to-report" class="btn btn-primary btn-big" type="button">前往稟告</button>
+    </div>
+  </section>
+
+  <!-- 求籤流程（稟告／擲筊／搖籤／籤紙） -->
+  <section id="view-flow" class="view" hidden>
+    <div id="flow-content"></div>
+  </section>
+
+  <!-- 籤詩庫 -->
+  <section id="view-library" class="view" hidden>
+    <div class="page-head">
+      <h1>籤詩庫</h1>
+      <p>先選一套籤，再在該套裡搜尋查閱。</p>
+    </div>
+    <div id="library-types" class="system-grid" role="radiogroup" aria-label="選籤詩庫類型"></div>
+    <div id="library-panel"></div>
+  </section>
+
+  <!-- 詳情（籤詩庫／紀錄共用） -->
+  <section id="view-detail" class="view" hidden>
+    <button id="btn-detail-back" class="btn btn-ghost" type="button">← 返回</button>
+    <div id="detail-content"></div>
+  </section>
+
+  <!-- 紀錄 -->
+  <section id="view-records" class="view" hidden>
+    <div class="page-head">
+      <h1>求籤紀錄</h1>
+      <p>紀錄只存在這台裝置（localStorage），清除瀏覽資料會一併刪除。</p>
+    </div>
+    <div id="records-list"></div>
+  </section>
+
+  <!-- 禮儀 -->
+  <section id="view-etiquette" class="view" hidden>
+    <div class="page-head">
+      <h1>求籤禮儀</h1>
+      <p>台灣廟宇常見的求籤步驟與規矩，簡述如下。</p>
+    </div>
+
+    <div class="card prose">
+      <h2>求籤步驟</h2>
+      <ol>
+        <li><strong>稟告：</strong>報上姓名、住址與所求之事，說明「一事一籤」，請神明指點迷津。</li>
+        <li><strong>擲筊請示：</strong>先擲筊請示神明是否同意賜籤，得聖筊才搖籤。</li>
+        <li><strong>搖籤：</strong>搖動籤筒，取出一支籤（或等籤支自行跳出）。</li>
+        <li><strong>連三聖筊定籤：</strong>拿著籤支再擲筊確認，連續三個聖筊，這支籤才算數；若不是聖筊，這支籤不算，重新搖籤。</li>
+        <li><strong>看籤詩：</strong>依籤號取籤紙，讀籤詩、典故與解曰，對照所問事項。</li>
+        <li><strong>還願：</strong>所求應驗後，記得回廟答謝還願。</li>
+      </ol>
+    </div>
+
+    <div class="card prose">
+      <h2>筊象怎麼看</h2>
+      <div id="cup-guide"></div>
+      <ul>
+        <li><strong>聖筊</strong>（一平一凸）：神明同意、所問可行。</li>
+        <li><strong>笑筊</strong>（兩面皆平）：神明笑而不答，多半是問題問得不清楚，或時機未到，換個問法再請示。</li>
+        <li><strong>陰筊</strong>（兩面皆凸）：神明不同意，或不宜問此事，宜改日或改問其他事。</li>
+      </ul>
+    </div>
+
+    <div class="card prose">
+      <h2>規矩與提醒</h2>
+      <ul>
+        <li><strong>一事一籤：</strong>一次只問一件事，不要一支籤問好幾件事。</li>
+        <li><strong>問法具體：</strong>問題越明確，籤詩越好對照；避免是非含糊、或替別人亂問。</li>
+        <li><strong>不重抽到滿意為止：</strong>籤不如意時，重點是看提醒與避忌，而不是一直重抽。</li>
+        <li><strong>籤詩是參考：</strong>抽籤屬民俗信仰，結果供參考與自省；健康、法律、重大財務決定請諮詢專業人士。</li>
+        <li><strong>心誠則靈：</strong>線上抽籤重在誠心與靜心，形式從簡，敬意不減。</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav" aria-label="主要功能">
+  <button type="button" data-nav="home" class="nav-btn is-active"><span class="nav-ico" aria-hidden="true">籤</span>求籤</button>
+  <button type="button" data-nav="library" class="nav-btn"><span class="nav-ico" aria-hidden="true">庫</span>籤詩庫</button>
+  <button type="button" data-nav="records" class="nav-btn"><span class="nav-ico" aria-hidden="true">錄</span>紀錄</button>
+  <button type="button" data-nav="etiquette" class="nav-btn"><span class="nav-ico" aria-hidden="true">禮</span>禮儀</button>
+</nav>
+
+<script src="./data.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
