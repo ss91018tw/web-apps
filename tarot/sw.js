@@ -1,5 +1,5 @@
 /* 塔羅占卜 Service Worker — 只快取相對路徑的本站資產 */
-var CACHE = 'tarot-public-v1';
+var CACHE = 'tarot-public-v2';
 var ASSETS = [
   './',
   './index.html',
