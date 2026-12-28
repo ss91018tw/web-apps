@@ -899,3 +899,152 @@ html[data-app]:not([data-app="delivery"]):not([data-app="home"]) .subtabs,
 html[data-app]:not([data-app="delivery"]):not([data-app="home"]) .settings-subtabs{
   border-radius:999px!important}
 html[data-app="bazi"] .seg{padding:4px!important}
+
+/* ===== 設定頁卡片配色跟 App 主題一致＋防溢出（2026-12-28，不含接單試算）=====
+   根因：通用深色設定卡 #20242f 規則在後、同特異度蓋掉抽籤深紅等主題色，
+   截圖呈現深藍黑卡與深紅底不搭；八字 input[type=time]{width:100%} 撐爆
+   notify-row flex，標籤斷行且整卡超出右邊、外觀三按鈕被切。
+   本區塊以 data-app+data-settings-theme 雙屬性提高特異度，逐 App 深淺配色。 */
+
+/* ---- 防溢出：設定頁所有容器可縮、按鈕等寬 ---- */
+html[data-app="huahua"] .settings-page,html[data-app="tarot"] .settings-page,
+html[data-app="qian"] .settings-page,html[data-app="bazi"] .settings-page,
+html[data-app="vehicle"] .settings-page,
+html[data-app="huahua"] .settings-card,html[data-app="tarot"] .settings-card,
+html[data-app="qian"] .settings-card,html[data-app="bazi"] .settings-card,
+html[data-app="vehicle"] .settings-card{
+  box-sizing:border-box;min-width:0;max-width:100%}
+html[data-app="huahua"] .settings-seg,html[data-app="tarot"] .settings-seg,
+html[data-app="qian"] .settings-seg,html[data-app="bazi"] .settings-seg,
+html[data-app="vehicle"] .settings-seg{
+  display:flex;flex-wrap:nowrap;width:100%;box-sizing:border-box;min-width:0}
+html[data-app="huahua"] .settings-seg button,html[data-app="tarot"] .settings-seg button,
+html[data-app="qian"] .settings-seg button,html[data-app="bazi"] .settings-seg button,
+html[data-app="vehicle"] .settings-seg button{
+  flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;white-space:nowrap}
+html[data-app="huahua"] .settings-actions,html[data-app="tarot"] .settings-actions,
+html[data-app="qian"] .settings-actions,html[data-app="bazi"] .settings-actions,
+html[data-app="vehicle"] .settings-actions{
+  display:flex;flex-wrap:wrap;width:100%;box-sizing:border-box;min-width:0}
+html[data-app="huahua"] .settings-actions button,html[data-app="tarot"] .settings-actions button,
+html[data-app="qian"] .settings-actions button,html[data-app="bazi"] .settings-actions button,
+html[data-app="vehicle"] .settings-actions button{
+  flex:1 1 30%;min-width:0;white-space:nowrap}
+html[data-app="huahua"] .settings-subtabs,html[data-app="tarot"] .settings-subtabs,
+html[data-app="qian"] .settings-subtabs,html[data-app="bazi"] .settings-subtabs,
+html[data-app="vehicle"] .settings-subtabs{
+  box-sizing:border-box;min-width:0;max-width:100%}
+html[data-app="huahua"] .settings-subtabs button,html[data-app="tarot"] .settings-subtabs button,
+html[data-app="qian"] .settings-subtabs button,html[data-app="bazi"] .settings-subtabs button,
+html[data-app="vehicle"] .settings-subtabs button{
+  flex:1 1 0;min-width:0;white-space:nowrap}
+/* 提醒時間列：標籤不換行、時間框不撐爆（覆寫八字/車輛 width:100%） */
+html[data-app="huahua"] .settings-card .notify-row,html[data-app="tarot"] .settings-card .notify-row,
+html[data-app="qian"] .settings-card .notify-row,html[data-app="bazi"] .settings-card .notify-row,
+html[data-app="vehicle"] .settings-card .notify-row{
+  min-width:0;max-width:100%;box-sizing:border-box}
+html[data-app="huahua"] .settings-card .notify-row>div:first-child,
+html[data-app="tarot"] .settings-card .notify-row>div:first-child,
+html[data-app="qian"] .settings-card .notify-row>div:first-child,
+html[data-app="bazi"] .settings-card .notify-row>div:first-child,
+html[data-app="vehicle"] .settings-card .notify-row>div:first-child{
+  flex:1 1 auto;min-width:0}
+html[data-app="huahua"] .settings-card .notify-row b,html[data-app="tarot"] .settings-card .notify-row b,
+html[data-app="qian"] .settings-card .notify-row b,html[data-app="bazi"] .settings-card .notify-row b,
+html[data-app="vehicle"] .settings-card .notify-row b{white-space:nowrap}
+html[data-app="huahua"] .settings-card input[type="time"],html[data-app="tarot"] .settings-card input[type="time"],
+html[data-app="qian"] .settings-card input[type="time"],html[data-app="bazi"] .settings-card input[type="time"],
+html[data-app="vehicle"] .settings-card input[type="time"]{
+  width:auto!important;flex:0 1 auto;min-width:0;max-width:55%}
+html[data-app="huahua"] .settings-card textarea,html[data-app="tarot"] .settings-card textarea,
+html[data-app="qian"] .settings-card textarea,html[data-app="bazi"] .settings-card textarea,
+html[data-app="vehicle"] .settings-card textarea,
+html[data-app="huahua"] .settings-card input[type="file"],html[data-app="tarot"] .settings-card input[type="file"],
+html[data-app="qian"] .settings-card input[type="file"],html[data-app="bazi"] .settings-card input[type="file"],
+html[data-app="vehicle"] .settings-card input[type="file"]{
+  box-sizing:border-box;min-width:0;max-width:100%}
+
+/* ---- 各 App 主題色設定卡（深/淺）---- */
+/* 花花：暖橘棕 */
+html[data-app="huahua"][data-settings-theme="light"] .settings-card{background:#fff8ec!important;color:#43302b!important;border-color:#e8d5b5!important}
+html[data-app="huahua"][data-settings-theme="dark"] .settings-card{background:#33241d!important;color:#f7ead9!important;border-color:#5a4234!important}
+html[data-app="huahua"][data-settings-theme="light"] .settings-subtabs{background:#fff8ec;color:#43302b;border-color:#e8d5b5}
+html[data-app="huahua"][data-settings-theme="dark"] .settings-subtabs{background:#33241d;color:#f7ead9;border-color:#5a4234}
+/* 塔羅：深紫金 */
+html[data-app="tarot"][data-settings-theme="light"] .settings-card{background:#fffdf7!important;color:#2e2145!important;border-color:rgba(122,90,20,.45)!important}
+html[data-app="tarot"][data-settings-theme="dark"] .settings-card{background:#2a2149!important;color:#f3ecdc!important;border-color:rgba(217,185,110,.45)!important}
+html[data-app="tarot"][data-settings-theme="light"] .settings-subtabs{background:#fffdf7;color:#2e2145;border-color:rgba(122,90,20,.45)}
+html[data-app="tarot"][data-settings-theme="dark"] .settings-subtabs{background:#2a2149;color:#f3ecdc;border-color:rgba(217,185,110,.45)}
+/* 抽籤：深紅金／米紙 */
+html[data-app="qian"][data-settings-theme="light"] .settings-card{background:#fff8e7!important;color:#3a2113!important;border-color:#d9b96e!important}
+html[data-app="qian"][data-settings-theme="dark"] .settings-card{background:#651a14!important;color:#fff6e0!important;border-color:rgba(230,201,138,.55)!important}
+html[data-app="qian"][data-settings-theme="light"] .settings-subtabs{background:#fff8e7;color:#3a2113;border-color:#d9b96e}
+html[data-app="qian"][data-settings-theme="dark"] .settings-subtabs{background:#651a14;color:#fff6e0;border-color:rgba(230,201,138,.55)}
+/* 八字：深紫金／宣紙 */
+html[data-app="bazi"][data-settings-theme="light"] .settings-card{background:#fdfaf2!important;color:#2e2620!important;border-color:#d8c9a3!important}
+html[data-app="bazi"][data-settings-theme="dark"] .settings-card{background:#262138!important;color:#efe8d6!important;border-color:#403a55!important}
+html[data-app="bazi"][data-settings-theme="light"] .settings-subtabs{background:#fdfaf2;color:#2e2620;border-color:#d8c9a3}
+html[data-app="bazi"][data-settings-theme="dark"] .settings-subtabs{background:#262138;color:#efe8d6;border-color:#403a55}
+/* 車輛：青綠灰 */
+html[data-app="vehicle"][data-settings-theme="light"] .settings-card{background:#ffffff!important;color:#17201e!important;border-color:#e0e9e7!important}
+html[data-app="vehicle"][data-settings-theme="dark"] .settings-card{background:#1a2321!important;color:#e8efed!important;border-color:#2a3734!important}
+html[data-app="vehicle"][data-settings-theme="light"] .settings-subtabs{background:#ffffff;color:#17201e;border-color:#e0e9e7}
+html[data-app="vehicle"][data-settings-theme="dark"] .settings-subtabs{background:#1a2321;color:#e8efed;border-color:#2a3734}
+
+/* ---- 卡內元素跟隨主題深淺（五 App 共用色票）---- */
+html[data-app="huahua"][data-settings-theme="light"] .settings-card .notify-row,
+html[data-app="tarot"][data-settings-theme="light"] .settings-card .notify-row,
+html[data-app="qian"][data-settings-theme="light"] .settings-card .notify-row,
+html[data-app="bazi"][data-settings-theme="light"] .settings-card .notify-row,
+html[data-app="vehicle"][data-settings-theme="light"] .settings-card .notify-row{border-top-color:rgba(90,64,32,.22)}
+html[data-app="huahua"][data-settings-theme="dark"] .settings-card .notify-row,
+html[data-app="tarot"][data-settings-theme="dark"] .settings-card .notify-row,
+html[data-app="qian"][data-settings-theme="dark"] .settings-card .notify-row,
+html[data-app="bazi"][data-settings-theme="dark"] .settings-card .notify-row,
+html[data-app="vehicle"][data-settings-theme="dark"] .settings-card .notify-row{border-top-color:rgba(255,240,210,.22)}
+html[data-app="huahua"][data-settings-theme="light"] .settings-seg button:not(.on),
+html[data-app="tarot"][data-settings-theme="light"] .settings-seg button:not(.on),
+html[data-app="qian"][data-settings-theme="light"] .settings-seg button:not(.on),
+html[data-app="bazi"][data-settings-theme="light"] .settings-seg button:not(.on),
+html[data-app="vehicle"][data-settings-theme="light"] .settings-seg button:not(.on){
+  color:inherit;border-color:rgba(90,64,32,.4);background:rgba(255,255,255,.45)}
+html[data-app="huahua"][data-settings-theme="dark"] .settings-seg button:not(.on),
+html[data-app="tarot"][data-settings-theme="dark"] .settings-seg button:not(.on),
+html[data-app="qian"][data-settings-theme="dark"] .settings-seg button:not(.on),
+html[data-app="bazi"][data-settings-theme="dark"] .settings-seg button:not(.on),
+html[data-app="vehicle"][data-settings-theme="dark"] .settings-seg button:not(.on){
+  color:inherit;border-color:rgba(255,240,210,.4);background:rgba(0,0,0,.18)}
+html[data-app="huahua"][data-settings-theme="light"] .settings-actions button.ghost,
+html[data-app="tarot"][data-settings-theme="light"] .settings-actions button.ghost,
+html[data-app="qian"][data-settings-theme="light"] .settings-actions button.ghost,
+html[data-app="bazi"][data-settings-theme="light"] .settings-actions button.ghost,
+html[data-app="vehicle"][data-settings-theme="light"] .settings-actions button.ghost{
+  background:rgba(90,64,32,.1);color:inherit}
+html[data-app="huahua"][data-settings-theme="dark"] .settings-actions button.ghost,
+html[data-app="tarot"][data-settings-theme="dark"] .settings-actions button.ghost,
+html[data-app="qian"][data-settings-theme="dark"] .settings-actions button.ghost,
+html[data-app="bazi"][data-settings-theme="dark"] .settings-actions button.ghost,
+html[data-app="vehicle"][data-settings-theme="dark"] .settings-actions button.ghost{
+  background:rgba(255,240,210,.14);color:inherit}
+html[data-app="huahua"][data-settings-theme="light"] .settings-card textarea,
+html[data-app="tarot"][data-settings-theme="light"] .settings-card textarea,
+html[data-app="qian"][data-settings-theme="light"] .settings-card textarea,
+html[data-app="bazi"][data-settings-theme="light"] .settings-card textarea,
+html[data-app="vehicle"][data-settings-theme="light"] .settings-card textarea,
+html[data-app="huahua"][data-settings-theme="light"] .settings-card input[type="time"],
+html[data-app="tarot"][data-settings-theme="light"] .settings-card input[type="time"],
+html[data-app="qian"][data-settings-theme="light"] .settings-card input[type="time"],
+html[data-app="bazi"][data-settings-theme="light"] .settings-card input[type="time"],
+html[data-app="vehicle"][data-settings-theme="light"] .settings-card input[type="time"]{
+  background:#ffffff;color:inherit;border:1px solid rgba(90,64,32,.4)}
+html[data-app="huahua"][data-settings-theme="dark"] .settings-card textarea,
+html[data-app="tarot"][data-settings-theme="dark"] .settings-card textarea,
+html[data-app="qian"][data-settings-theme="dark"] .settings-card textarea,
+html[data-app="bazi"][data-settings-theme="dark"] .settings-card textarea,
+html[data-app="vehicle"][data-settings-theme="dark"] .settings-card textarea,
+html[data-app="huahua"][data-settings-theme="dark"] .settings-card input[type="time"],
+html[data-app="tarot"][data-settings-theme="dark"] .settings-card input[type="time"],
+html[data-app="qian"][data-settings-theme="dark"] .settings-card input[type="time"],
+html[data-app="bazi"][data-settings-theme="dark"] .settings-card input[type="time"],
+html[data-app="vehicle"][data-settings-theme="dark"] .settings-card input[type="time"]{
+  background:rgba(0,0,0,.28);color:inherit;border:1px solid rgba(255,240,210,.4)}
