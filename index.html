@@ -14,20 +14,20 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100vh;color:#f5f1e8;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;
 background:radial-gradient(900px 500px at 80% -10%,#3b2a63 0,transparent 60%),radial-gradient(700px 500px at -10% 30%,#123a3a 0,transparent 55%),#14101f;
-padding:28px 16px 48px}
+padding:28px 16px 48px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 .wrap{max-width:640px;margin:0 auto}
 h1{font-size:30px;margin:0 0 6px;letter-spacing:.02em}
 .sub{color:#b9b2cc;font-size:15px;line-height:1.7;margin-bottom:24px}
-.grid{display:grid;gap:14px}
-@media(min-width:560px){.grid{grid-template-columns:1fr 1fr}}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:560px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 a.card{display:block;text-decoration:none;color:inherit;border-radius:20px;padding:20px;
-border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);backdrop-filter:blur(6px);
+border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);
 transition:transform .15s ease,border-color .15s ease}
 a.card:active{transform:scale(.985)}
 a.card:hover{border-color:rgba(255,255,255,.35)}
 .icon{font-size:40px;line-height:1;margin-bottom:12px}
-.name{font-size:20px;font-weight:800;margin-bottom:6px}
-.desc{font-size:14px;color:#c9c3da;line-height:1.65}
+.name{font-size:20px;font-weight:800;margin-bottom:6px;overflow-wrap:anywhere}
+.desc{font-size:14px;color:#c9c3da;line-height:1.65;overflow-wrap:anywhere}
 .tag{display:inline-block;margin-top:12px;font-size:12px;color:#14101f;background:#f0c75e;
 border-radius:999px;padding:3px 10px;font-weight:700}
 .c1{box-shadow:inset 0 0 0 1px rgba(255,176,32,.25)} .c1 .tag{background:#ffb020}
@@ -40,15 +40,15 @@ border-radius:999px;padding:3px 10px;font-weight:700}
 
 /* landscape-wide: 手機橫向與寬螢幕，內容最大 1024px 置中，App 卡片 3 欄 */
 @media (min-width:700px),(orientation:landscape) and (min-width:600px) and (max-height:500px){
-body{padding:32px 24px 48px}
+body{padding:32px 24px 48px;padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
 .wrap{max-width:1024px}
 h1{font-size:36px}
 .sub{max-width:780px;margin-bottom:28px}
-.grid{grid-template-columns:repeat(3,1fr);gap:16px}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 a.card{padding:22px;height:100%}
 }
 @media (orientation:landscape) and (max-height:500px){
-body{padding:18px 20px 28px}
+body{padding:18px 20px 28px;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
 h1{font-size:26px}
 .sub{font-size:14px;line-height:1.55;margin-bottom:16px}
 .grid{gap:12px}
@@ -83,7 +83,7 @@ a.card{padding:16px}
 <div class="foot">占卜與命理內容僅供參考與娛樂，請勿作為重大決策的唯一依據。<br>所有 App 皆可離線開啟（外送試算的地址查詢需要網路，手動模式可離線）。</div>
 </div>
 <script>
-if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
 </script>
 </body>
 </html>

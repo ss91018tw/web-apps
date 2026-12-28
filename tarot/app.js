@@ -159,6 +159,7 @@
     });
     document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + name); });
     if (name === 'records') renderRecords();
+    if (name === 'library') renderLibrary();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -519,8 +520,10 @@
     if (window.confirm('確定要刪除全部占卜紀錄嗎？')) { storeRecords([]); renderRecords(); }
   });
 
-  /* ---------- 牌庫 ---------- */
+  /* ---------- 牌庫（進分頁才渲染，分批 30 張） ---------- */
   var libFilter = 'all';
+  var libShown = 30;
+  var libList = [];
   var LIB_FILTERS = [
     { key: 'all', label: '全部' }, { key: 'major', label: '大阿爾克那' },
     { key: 'wands', label: '權杖' }, { key: 'cups', label: '聖杯' },
@@ -531,7 +534,7 @@
       return '<button class="chip' + (libFilter === f.key ? ' active' : '') + '" data-f="' + f.key + '">' + f.label + '</button>';
     }).join('');
     $('libFilters').querySelectorAll('.chip').forEach(function (b) {
-      b.addEventListener('click', function () { libFilter = b.dataset.f; renderLibrary(); });
+      b.addEventListener('click', function () { libFilter = b.dataset.f; libShown = 30; renderLibrary(); });
     });
     var q = $('libSearch').value.trim().toLowerCase();
     var list = CARDS.filter(function (c) {
@@ -540,15 +543,40 @@
       if (!q) return true;
       return (c.name + ' ' + c.en + ' ' + c.keywords + ' ' + c.suitName).toLowerCase().indexOf(q) !== -1;
     });
+    libList = list;
     $('libCount').textContent = '顯示 ' + list.length + ' / 78 張，點牌看完整牌義。';
-    $('libGrid').innerHTML = list.map(function (c) {
-      return '<button class="lib-item" data-lib-id="' + c.id + '" aria-label="' + esc(c.name) + '">' + cardHTML(c, false, true, { badge: false }) + '</button>';
-    }).join('') || '<p class="empty-msg">找不到符合的牌，換個關鍵字試試。</p>';
-    $('libGrid').querySelectorAll('[data-lib-id]').forEach(function (b) {
+    if (!list.length) {
+      $('libGrid').innerHTML = '<p class="empty-msg">找不到符合的牌，換個關鍵字試試。</p>';
+      return;
+    }
+    $('libGrid').innerHTML = list.slice(0, libShown).map(libItemHTML).join('') +
+      (list.length > libShown
+        ? '<button class="btn ghost lib-more" id="libMore">顯示更多（已顯示 ' + libShown + ' / ' + list.length + ' 張）</button>' : '');
+    bindLibItems($('libGrid'));
+    var more = $('libMore');
+    if (more) more.addEventListener('click', function () {
+      var from = libShown;
+      libShown += 30;
+      more.insertAdjacentHTML('beforebegin', libList.slice(from, libShown).map(libItemHTML).join(''));
+      bindLibItems($('libGrid'));
+      if (libShown >= libList.length) more.remove();
+      else more.textContent = '顯示更多（已顯示 ' + libShown + ' / ' + libList.length + ' 張）';
+    });
+  }
+  function libItemHTML(c) {
+    return '<button class="lib-item" data-lib-id="' + c.id + '" aria-label="' + esc(c.name) + '">' + cardHTML(c, false, true, { badge: false }) + '</button>';
+  }
+  function bindLibItems(scope) {
+    scope.querySelectorAll('[data-lib-id]:not([data-bound])').forEach(function (b) {
+      b.setAttribute('data-bound', '1');
       b.addEventListener('click', function () { openCardModal(byId[parseInt(b.dataset.libId, 10)]); });
     });
   }
-  $('libSearch').addEventListener('input', renderLibrary);
+  var libSearchTimer = null;
+  $('libSearch').addEventListener('input', function () {
+    clearTimeout(libSearchTimer);
+    libSearchTimer = setTimeout(function () { libShown = 30; renderLibrary(); }, 120);
+  });
 
   function openCardModal(card) {
     if (!card) return;
@@ -567,8 +595,7 @@
     if (e.target === $('cardModal')) $('cardModal').classList.add('hidden');
   });
 
-  /* ---------- 初始化 ---------- */
+  /* ---------- 初始化（牌庫進分頁才渲染，首頁不建 78 張牌 DOM） ---------- */
   renderDaily();
   renderSetup();
-  renderLibrary();
 })();

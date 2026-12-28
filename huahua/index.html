@@ -17,11 +17,12 @@ body{font-family:system-ui,-apple-system,"Segoe UI","PingFang TC","Microsoft Jhe
 button{font:inherit;cursor:pointer;border:none}
 button:active{transform:scale(.96)}
 .wrap{max-width:480px;margin:0 auto;padding:14px 14px calc(84px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+header>div{min-width:0}
 .logo{width:46px;height:46px;border-radius:14px;background:#fff;box-shadow:0 4px 14px rgba(180,120,40,.18);padding:4px}
 h1{font-size:22px;margin:0;letter-spacing:.02em}
 .sub{font-size:12px;color:var(--muted);margin-top:2px}
-.pills{margin-left:auto;display:flex;gap:8px}
+.pills{margin-left:auto;display:flex;gap:8px;flex:none}
 .pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-weight:800;font-size:14px;box-shadow:0 2px 8px rgba(180,120,40,.12);white-space:nowrap}
 .scene{position:relative;border-radius:28px;overflow:hidden;background:linear-gradient(180deg,#bfe8ff 0%,#e6f7ff 52%,#cdeecb 52.2%,#a8dd9e 100%);box-shadow:0 14px 34px rgba(90,120,80,.22);min-height:320px}
 .scene.night{background:linear-gradient(180deg,#2b3a67 0%,#4a5a8a 52%,#3d5a45 52.2%,#2f4a38 100%)}
@@ -33,9 +34,9 @@ h1{font-size:22px;margin:0;letter-spacing:.02em}
 .c1{top:36px;left:18px;width:86px}.c2{top:78px;left:56%;width:64px;animation-delay:-6s;opacity:.8}
 @keyframes drift{from{transform:translateX(0)}to{transform:translateX(26px)}}
 .flower{position:absolute;bottom:16px;width:10px;height:10px;border-radius:50%;background:#ff8fab;box-shadow:14px 6px 0 #ffd93d,30px -2px 0 #fff,46px 8px 0 #ff6b9d}
-.bubble{position:absolute;top:16px;left:16px;max-width:62%;background:#fff;border-radius:16px;padding:9px 12px;font-size:14px;font-weight:700;line-height:1.45;box-shadow:0 6px 18px rgba(0,0,0,.12);z-index:3}
+.bubble{position:absolute;top:16px;left:16px;max-width:62%;overflow-wrap:anywhere;background:#fff;border-radius:16px;padding:9px 12px;font-size:14px;font-weight:700;line-height:1.45;box-shadow:0 6px 18px rgba(0,0,0,.12);z-index:3}
 .bubble::after{content:"";position:absolute;bottom:-7px;left:34px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
-.stage-tag{position:absolute;top:16px;right:16px;z-index:3;background:rgba(255,255,255,.92);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800}
+.stage-tag{position:absolute;top:16px;right:16px;z-index:3;white-space:nowrap;max-width:36%;overflow:hidden;text-overflow:ellipsis;background:rgba(255,255,255,.92);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800}
 .pet{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);width:210px;height:210px;z-index:2;cursor:pointer}
 .pet svg{width:100%;height:100%;overflow:visible}
 .pet-inner{animation:breathe 2.6s ease-in-out infinite;transform-origin:50% 92%}
@@ -49,11 +50,11 @@ h1{font-size:22px;margin:0;letter-spacing:.02em}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:14px;box-shadow:0 8px 24px rgba(180,120,40,.10)}
 .card h2{font-size:17px;margin:0 0 12px}
 .card h3{font-size:15px;margin:16px 0 10px}
-.stat{display:grid;grid-template-columns:52px 1fr 36px;align-items:center;gap:10px;margin:9px 0;font-size:14px;font-weight:700}
+.stat{display:grid;grid-template-columns:52px minmax(0,1fr) 36px;align-items:center;gap:10px;margin:9px 0;font-size:14px;font-weight:700}
 .bar{height:13px;background:#f6e8d2;border-radius:999px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:999px;transition:width .5s ease}
 .num{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .act{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:13px 4px 11px;font-weight:800;font-size:14px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .12s}
 .act svg{width:28px;height:28px}
 .act small{font-weight:600;color:var(--muted);font-size:11px}
@@ -77,12 +78,12 @@ h1{font-size:22px;margin:0;letter-spacing:.02em}
 .buy.wear{background:#ff6b9d}.buy.worn{background:#52b788}
 .quest{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
 .quest:last-child{border-bottom:none}
-.quest .qinfo{flex:1}.quest b{font-size:15px}.quest span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
-.claim{background:var(--good);color:#fff;font-weight:900;border-radius:999px;padding:8px 14px}
+.quest .qinfo{flex:1;min-width:0;overflow-wrap:anywhere}.quest b{font-size:15px}.quest span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.claim{background:var(--good);color:#fff;font-weight:900;border-radius:999px;padding:8px 14px;flex:none;white-space:nowrap}
 .claim:disabled{background:#e8ddd0;color:#a08b7a}
 /* 底部導覽列：固定貼齊畫面底部，60px + iPhone 安全區 */
 .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,253,247,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(120,80,30,.14);padding-bottom:env(safe-area-inset-bottom)}
-.bottom-nav-inner{max-width:480px;margin:0 auto;height:60px;display:grid;grid-template-columns:repeat(5,1fr)}
+.bottom-nav-inner{max-width:480px;margin:0 auto;height:60px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .bottom-nav button{background:transparent;border-radius:0;padding:7px 0 5px;min-height:56px;font-weight:900;font-size:12px;line-height:1.15;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;-webkit-tap-highlight-color:transparent}
 .bottom-nav button svg{width:20px;height:20px;flex:none}
 .bottom-nav button .nav-ic{display:grid;place-items:center;width:46px;height:26px;border-radius:999px;transition:background .18s ease}
@@ -92,7 +93,7 @@ h1{font-size:22px;margin:0;letter-spacing:.02em}
 .panel{display:none}.panel.on{display:block;animation:fade .25s ease}
 /* 頁內子分頁（玩樂：小遊戲/冒險；我的：好友/相簿/設定） */
 .subtabs{display:flex;gap:8px;margin-top:14px;background:rgba(255,253,247,.75);border:1px solid var(--line);border-radius:999px;padding:5px}
-.subtabs button{flex:1;border-radius:999px;padding:10px 6px;font-weight:900;font-size:15px;color:var(--muted);background:transparent}
+.subtabs button{flex:1;min-width:0;border-radius:999px;padding:10px 6px;font-weight:900;font-size:15px;color:var(--muted);background:transparent}
 .subtabs button.on{background:linear-gradient(135deg,#ffb703,#ff8c42);color:#fff;box-shadow:0 4px 12px rgba(255,140,66,.35)}
 .subtabs button:focus-visible{outline:3px solid rgba(255,140,66,.55);outline-offset:2px}
 .subpanel{display:none}.subpanel.on{display:block;animation:fade .25s ease}
@@ -102,10 +103,10 @@ h1{font-size:22px;margin:0;letter-spacing:.02em}
 .rps button{width:82px;height:82px;border-radius:22px;background:#fff;border:2px solid var(--line);font-weight:900;font-size:16px;color:var(--ink)}
 .rps button svg{width:40px;height:40px;display:block;margin:0 auto 4px}
 #catchArea{position:relative;height:300px;border-radius:18px;background:linear-gradient(180deg,#dff3ff,#eaf9e6);overflow:hidden;touch-action:none;border:1.5px solid var(--line)}
-#basket{position:absolute;bottom:12px;width:74px;height:40px;margin-left:-37px;transition:left .05s linear}
-.fall{position:absolute;width:34px;height:34px;margin-left:-17px;pointer-events:none}
+#basket{position:absolute;left:50%;bottom:12px;width:74px;height:40px;margin-left:-37px;will-change:transform}
+.fall{position:absolute;top:-40px;width:34px;height:34px;margin-left:-17px;pointer-events:none;will-change:transform}
 .fall svg{width:100%;height:100%}
-.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:340px;margin:14px auto}
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:340px;margin:14px auto}
 .mem button{aspect-ratio:1;border-radius:16px;background:linear-gradient(135deg,#ffb703,#ff8c42);color:#fff;font-size:26px;font-weight:900}
 .mem button.open{background:#fff;color:var(--ink);border:2px solid var(--line)}
 .mem button.done{background:#e9f7ee;color:#1e6b45;border:2px solid #bfe6cf}
@@ -113,19 +114,19 @@ h1{font-size:22px;margin:0;letter-spacing:.02em}
 .ghost-btn{background:#fff;border:1.5px solid var(--line);color:var(--ink);font-weight:800;border-radius:999px;padding:11px 20px}
 .danger{background:#fff0ec;color:#b23a1d;border:1.5px solid #ffc9b8;font-weight:900;border-radius:999px;padding:11px 20px}
 input[type=text]{font:inherit;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;width:100%;background:#fff;color:var(--ink)}
-.kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
-.kv:last-child{border-bottom:none}.kv b{font-variant-numeric:tabular-nums}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.kv:last-child{border-bottom:none}.kv b{font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
 #toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:#43302b;color:#fff;font-weight:800;font-size:14px;padding:12px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.3s;z-index:40;max-width:calc(100% - 40px);text-align:center;box-shadow:0 12px 28px rgba(0,0,0,.25)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .modal-bg{position:fixed;inset:0;background:rgba(67,48,43,.5);display:none;place-items:center;z-index:50;padding:20px}
 .modal-bg.on{display:grid}
-.modal{background:#fffdf7;border-radius:24px;padding:24px;max-width:360px;width:100%;text-align:center}
+.modal{background:#fffdf7;border-radius:24px;padding:24px;max-width:360px;width:100%;text-align:center;max-height:calc(100dvh - 40px);overflow-y:auto}
 .modal h3{margin:0 0 10px;font-size:18px}.modal p{color:var(--muted);line-height:1.65;font-size:14px}
 .modal .row{display:flex;gap:10px;justify-content:center;margin-top:18px}
 footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-height:1.7}
 textarea{font:inherit;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;width:100%;background:#fff;color:var(--ink);min-height:84px;resize:vertical;word-break:break-all;font-size:12px}
 .row-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.adv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.adv-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .loc{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:14px;text-align:left;color:var(--ink)}
 .loc b{font-size:16px;display:block}.loc span{font-size:12px;color:var(--muted);line-height:1.5;display:block;margin-top:4px}
 .loc:disabled{opacity:.45}
@@ -133,21 +134,19 @@ textarea{font:inherit;padding:11px 14px;border:1.5px solid var(--line);border-ra
 .log-item:last-child{border-bottom:none}.log-item small{color:var(--muted);display:block}
 .code-box{background:#fff7e6;border:1.5px dashed #f0cf9a;border-radius:16px;padding:14px;text-align:center;font-size:22px;font-weight:900;letter-spacing:.12em}
 .friend{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
-.friend:last-child{border-bottom:none}.friend .finfo{flex:1;min-width:120px}.friend b{font-size:15px}.friend span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.friend:last-child{border-bottom:none}.friend .finfo{flex:1;min-width:120px;overflow-wrap:anywhere}.friend b{font-size:15px}.friend span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .mini-btn{background:#fff3d6;border:1.5px solid var(--line);color:var(--ink);font-weight:800;border-radius:999px;padding:8px 13px;font-size:13px}
 .mini-btn:disabled{opacity:.4}
-.photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.photo-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .photo-card{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:8px}
 .photo-card img{width:100%;border-radius:12px;display:block;aspect-ratio:1;object-fit:cover}
 .photo-card .pcap{font-size:12px;color:var(--muted);margin:8px 2px;line-height:1.5}
 .photo-card .row-btns{margin-top:6px}.photo-card a.mini-btn{text-decoration:none}
-.dex{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.dex{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
 .dex div{background:#fff7e6;border:1.5px solid var(--line);border-radius:14px;padding:10px 2px;font-size:13px;font-weight:800}
 .dex div.locked{opacity:.38}
-@media (max-width:380px){.grid{grid-template-columns:repeat(4,1fr);gap:7px}.act{font-size:13px}.pet{width:185px;height:185px}}
+@media (max-width:380px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.act{font-size:13px}.pet{width:185px;height:185px}}
 
-/* 導覽列任何旋轉固定底部：最大 1024px 置中（直向手機為全寬，寬螢幕兩側留白） */
-.bottom-nav{width:min(1024px,100%);left:50%;right:auto;transform:translateX(-50%)}
 /* landscape-wide: 手機橫向與寬螢幕；內容與底部導覽列同為最大 1024px 置中，導覽列維持底部 */
 @media (min-width:700px),(orientation:landscape) and (min-width:600px) and (max-height:500px){
 .wrap{max-width:1024px;padding:18px 20px calc(90px + env(safe-area-inset-bottom));
@@ -168,7 +167,7 @@ border-radius:18px 18px 0 0;overflow:hidden}
 #toast{bottom:calc(82px + env(safe-area-inset-bottom))}
 .modal{max-width:420px}
 /* 商店與任務：兩欄 grid */
-#shopFood,#shopToy,#shopAcc,#quests,#achievements{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+#shopFood,#shopToy,#shopAcc,#quests,#achievements{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px}
 .shop-item{gap:9px}
 .shop-ic{width:38px;height:38px;border-radius:11px}
 .shop-ic svg{width:25px;height:25px}
@@ -177,11 +176,11 @@ border-radius:18px 18px 0 0;overflow:hidden}
 .quest{gap:8px}
 .quest b{font-size:14px}
 .claim{padding:7px 11px;font-size:13px}
-.photo-grid{grid-template-columns:repeat(3,1fr)}
-.dex{grid-template-columns:repeat(6,1fr)}
+.photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dex{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
 @media (min-width:1000px){
-.adv-grid{grid-template-columns:repeat(3,1fr)}
+.adv-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 /* 手機橫向矮螢幕：場景貼合可視高度、壓縮間距，導覽列不擠壓內容 */
 @media (orientation:landscape) and (max-height:500px){
@@ -213,8 +212,8 @@ h1{font-size:19px}
   width:min(1024px,calc(100% - 24px));max-width:1024px;margin:0;
   bottom:calc(10px + env(safe-area-inset-bottom,0px));height:auto;
   padding:6px;border-radius:26px;overflow:visible;
-  backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5)}
-.bottom-nav{background:rgba(255,253,247,.78);border:1px solid rgba(240,180,90,.6);
+  backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
+  background:rgba(255,253,247,.78);border:1px solid rgba(240,180,90,.6);
 box-shadow:0 18px 40px rgba(160,100,30,.28),0 4px 14px rgba(160,100,30,.16),inset 0 1px 0 rgba(255,255,255,.85)}
 .bottom-nav-inner{max-width:none;height:auto;gap:4px}
 .bottom-nav button{min-height:56px;border-radius:20px;padding:6px 2px;
@@ -227,10 +226,8 @@ box-shadow:0 6px 16px rgba(255,140,66,.4),inset 0 1px 0 rgba(255,255,255,.55)}
 @media (orientation:landscape) and (max-height:500px){
   .bottom-nav{bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:5px;border-radius:22px}
   .bottom-nav button{min-height:48px;border-radius:17px}
-}
-@media (orientation:landscape) and (max-height:500px){
-.wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
-#toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
 
 </style>
@@ -431,7 +428,9 @@ try{const raw=localStorage.getItem(KEY);S=raw?Object.assign(defaultState(),JSON.
  if(!S.loginReward)S.loginReward={date:S.lastLoginDay||todayStr(),claimed:S.lastLoginDay===todayStr()};
  if(!S.friendCode)S.friendCode=genFriendCode();
 }catch(e){S=defaultState();}
-function save(){S.lastSeen=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+let saveTimer=null;
+function save(){clearTimeout(saveTimer);saveTimer=null;S.lastSeen=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function saveSoon(){clearTimeout(saveTimer);saveTimer=setTimeout(save,400);}
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 function stage(){let cur=STAGES[0];for(const st of STAGES){if(S.exp>=st.minExp)cur=st;}return cur;}
 function level(){return Math.floor(S.exp/100)+1;}
@@ -545,14 +544,16 @@ function render(){
  $('lvPill').textContent='Lv.'+level();
  $('stageTag').textContent=stage().name+'・'+ageDays()+' 天';
  $('statsTitle').textContent=S.name+'的狀態';
- $('petInner').innerHTML=chickenSVG();
+ const svg=chickenSVG();if(svg!==render._svg){render._svg=svg;$('petInner').innerHTML=svg;}
  $('pet').classList.toggle('sleeping',S.sleeping);
  $('scene').classList.toggle('night',S.sleeping);
  $('zzz').hidden=!S.sleeping;
- $('stats').innerHTML=STAT_DEFS.map(d=>{
-  const v=Math.round(S.stats[d.id]);
-  return '<div class="stat"><span>'+d.name+'</span><div class="bar"><i style="width:'+v+'%;background:'+d.color+'"></i></div><span class="num">'+v+'</span></div>';
- }).join('');
+ if(!render._statEls){
+  $('stats').innerHTML=STAT_DEFS.map(d=>'<div class="stat"><span>'+d.name+'</span><div class="bar"><i style="background:'+d.color+'"></i></div><span class="num"></span></div>').join('');
+  render._statEls=[...$('stats').querySelectorAll('.stat')].map(el=>({bar:el.querySelector('i'),num:el.querySelector('.num')}));
+ }
+ STAT_DEFS.forEach((d,i)=>{const v=Math.round(S.stats[d.id]),el=render._statEls[i];
+  el.bar.style.width=v+'%';el.num.textContent=v;});
  $('expBar').style.width=(S.exp%100)+'%';
  $('expNum').textContent=(S.exp%100)+'/100';
  const alerts=[];
@@ -562,7 +563,7 @@ function render(){
  if(mood()==='tantrum'&&stage().id!=='egg')alerts.push(['warn',S.name+'在鬧脾氣，陪玩、摸摸或餵點好吃的就會好。']);
  $('alertBox').innerHTML=alerts.map(a=>'<div class="alert '+a[0]+'">'+a[1]+'</div>').join('');
  renderActions();renderFoodBag();renderQuests();renderShop();renderProfile();renderTasks();renderAdventure();renderFriends();renderAlbum();renderSettings();
- save();
+ saveSoon();
 }
 const ICONS={
  feed:'<svg viewBox="0 0 24 24" fill="none" stroke="#ff8c42" stroke-width="2" stroke-linecap="round"><path d="M4 12h16a8 8 0 0 1-16 0z" fill="#ffe3c2"/><path d="M8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4"/></svg>',
@@ -756,11 +757,10 @@ let catchTimer=null,spawnTimer=null,falling=[],catchScore=0,catchLeft=0,basketX=
 function setBasket(clientX){
  const area=$('catchArea'),r=area.getBoundingClientRect();
  basketX=clamp((clientX-r.left)/r.width*100,8,92);
- $('basket').style.left=basketX+'%';
+ const b=$('basket');b.style.left='0';b.style.transform='translateX('+(basketX/100*r.width)+'px)';
 }
 $('catchArea').addEventListener('pointermove',e=>setBasket(e.clientX));
 $('catchArea').addEventListener('pointerdown',e=>setBasket(e.clientX));
-$('basket').style.left='50%';
 function stopCatch(reward){
  clearInterval(catchTimer);clearInterval(spawnTimer);catchTimer=spawnTimer=null;
  falling.forEach(f=>f.el.remove());falling=[];
@@ -775,6 +775,7 @@ $('catchStart').onclick=()=>{
  if(catchTimer)return;
  if(stage().id==='egg'){$('catchInfo').textContent='先把花花孵出來再玩吧！';return;}
  catchScore=0;catchLeft=20;falling.forEach(f=>f.el.remove());falling=[];
+ basketX=50;const bk=$('basket');bk.style.left='0';bk.style.transform='translateX('+($('catchArea').clientWidth/2)+'px)';
  $('catchStart').disabled=true;$('catchStart').textContent='接食物進行中…';
  $('catchInfo').textContent='剩 20 秒・分數 0';
  spawnTimer=setInterval(()=>{
@@ -782,14 +783,14 @@ $('catchStart').onclick=()=>{
   const el=document.createElement('div');el.className='fall';
   el.innerHTML=rock?'<svg viewBox="0 0 48 48"><path d="M8 32 L14 14 Q26 7 38 16 L42 32 Q36 42 24 42 Q11 42 8 32Z" fill="#868e96"/></svg>'
    :itemIcon(FOODS[Math.floor(Math.random()*FOODS.length)].color,'food');
-  const x=8+Math.random()*84;el.style.left=x+'%';el.style.top='-40px';
+  const x=8+Math.random()*84;el.style.left=x+'%';
   area.appendChild(el);
   falling.push({el,x,y:-40,speed:2.4+Math.random()*2.2,rock});
  },650);
  catchTimer=setInterval(()=>{
   const area=$('catchArea'),H=area.clientHeight;
   falling=falling.filter(f=>{
-   f.y+=f.speed;f.el.style.top=f.y+'px';
+   f.y+=f.speed;f.el.style.transform='translateY('+(f.y+40)+'px)';
    if(f.y>H-72&&f.y<H-24&&Math.abs(f.x-basketX)<11){
     catchScore+=f.rock?-2:1;f.el.remove();return false;
    }
@@ -953,8 +954,11 @@ $('addFriend').onclick=()=>{
 };
 /* ===== 相簿 ===== */
 function renderAlbum(){
+ const sig=[S.photos.length,S.photos.reduce((n,ph)=>n+ph.img.length,0),S.photos[0]?S.photos[0].when:'',stage().id,
+  S.toys.length,S.accs.length,S.materials||0].join('|');
+ if(sig===renderAlbum._sig)return;renderAlbum._sig=sig;
  $('photoGrid').innerHTML=(S.photos&&S.photos.length)?S.photos.map((ph,i)=>
-  '<div class="photo-card"><img src="'+ph.img+'" alt="花花相片"><div class="pcap">'+esc(ph.caption)+'<br>'+esc(ph.when)+'</div>'
+  '<div class="photo-card"><img loading="lazy" decoding="async" src="'+ph.img+'" alt="花花相片"><div class="pcap">'+esc(ph.caption)+'<br>'+esc(ph.when)+'</div>'
   +'<div class="row-btns"><a class="mini-btn" href="'+ph.img+'" download="huahua-photo-'+(i+1)+'.jpg">下載</a>'
   +'<button class="mini-btn" data-del-photo="'+i+'">刪除</button></div></div>').join('')
   :'<p class="hint">還沒有相片，按上方「拍照」幫花花留影。</p>';
@@ -1069,8 +1073,9 @@ $('modalOk').onclick=()=>{
  else say(MOOD_TEXT[mood()]);
  render();
  let lastTick=Date.now();
- setInterval(()=>{const now=Date.now();applyDecay(now-lastTick);lastTick=now;render();},60000);
- document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+ setInterval(()=>{const now=Date.now();applyDecay(now-lastTick);lastTick=now;if(!document.hidden)render();else saveSoon();},60000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)save();
+  else{const now=Date.now();applyDecay(now-lastTick);lastTick=now;render();}});
  window.addEventListener('beforeunload',save);
 })();
 if('serviceWorker' in navigator){

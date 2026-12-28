@@ -140,7 +140,7 @@ const CAR_CC_RULES=[
  ['Luxgen',/S3|U5/,1556],['Luxgen',/M7|U7|V7|CEO/,2198],
  ['Suzuki',/Swift（ZC11）/,1490],['Suzuki',/Swift（ZC72）/,1372],['Suzuki',/Swift（ZC33）/,998],
  ['Suzuki',/Swift/,1197,'hybrid'],['Suzuki',/Jimny（JB43）/,1328],['Suzuki',/Jimny/,1462],
- ['Suzuki',/Grand Vitara/,2393],['Suzuki',/S-Cross|Vitara/,1373,'hybrid'],['Suzuki',/Grand Vitara/,2393],['Suzuki',/SX4（舊款）/,1586],
+ ['Suzuki',/Grand Vitara/,2393],['Suzuki',/S-Cross|Vitara/,1373,'hybrid'],['Suzuki',/SX4（舊款）/,1586],
  ['Suzuki',/Carry/,1462],['Suzuki',/Solio/,1328],['Suzuki',/Alto/,996],
  ['Suzuki',/Ignis/,1197],['Suzuki',/Baleno/,998],['Suzuki',/Liana/,1586],
  ['Subaru',/WRX（VA）/,1998],['Subaru',/WRX/,2387],['Subaru',/BRZ（ZC6）/,1998],['Subaru',/BRZ/,2387],
@@ -168,28 +168,32 @@ const CAR_CC_RULES=[
  ['Lexus',/ES（XV60）/,2494],['Lexus',/ES/,2487,'hybrid'],['Lexus',/GS（S190）/,2994],
  ['Lexus',/GS/,1998],['Lexus',/LS（XF40）/,4608],['Lexus',/LS/,3456,'hybrid'],['Lexus',/RX（AL10）/,3456],['Lexus',/RX（AL20）/,1998],
  ['Lexus',/RX/,2393],['Lexus',/NX（AZ10）/,1998],['Lexus',/NX/,2487,'hybrid'],['Lexus',/LM/,2487,'hybrid'],
- ['BMW',/M2|M3|M4/,2993],['BMW',/M5/,4395,'hybrid'],['BMW',/1 Series|2 Series Gran|2 Series Active|X1|X2/,1499],
+ ['BMW',/M2|M3|M4/,2993],['BMW',/M5/,4395,'hybrid'],
+ /* 世代專屬規則必須排在通用 X1/X3/X5 規則之前，否則永遠比不到（2026-12-28 遮蔽修正） */
+ ['BMW',/X1（E84）/,1995],['BMW',/X1（F48）/,1499],['BMW',/X3（F25）/,1997],
+ ['BMW',/X5（E70）/,2979],['BMW',/X5（F15）|X6（F16）/,2993],
+ ['BMW',/1 Series|2 Series Gran|2 Series Active|X1|X2/,1499],
  ['BMW',/3 Series|4 Series|2 Series Coupé/,1998],['BMW',/5 Series/,1998],
  ['BMW',/7 Series|X7/,2998],['BMW',/X5|X6/,2998],['BMW',/X3/,1998],
  ['BMW',/1系列（E87）/,1995],['BMW',/1系列（F20）/,1598],['BMW',/3系列（E90）/,1995],
  ['BMW',/3系列（F30）/,1997],['BMW',/5系列（E60）/,2497],['BMW',/5系列（F10）/,1997],
- ['BMW',/5系列（G30）/,1998],['BMW',/7系列/,2979],['BMW',/X1（E84）/,1995],
- ['BMW',/X1（F48）/,1499],['BMW',/X3（F25）/,1997],['BMW',/X5（E70）/,2979],
- ['BMW',/X5（F15）|X6（F16）/,2993],['BMW',/Z4/,1997],
+ ['BMW',/5系列（G30）/,1998],['BMW',/7系列/,2979],['BMW',/Z4/,1997],
  ['Mercedes-Benz',/Mercedes-AMG|Mercedes-Maybach SL|G-Class/,3982],
- ['Mercedes-Benz',/S-Class|GLS/,2999],['Mercedes-Benz',/C-Class|E-Class|GLC|GLE|CLE/,1999],
- ['Mercedes-Benz',/A-Class Hatchback|CLA|GLA|GLB/,1332],
- ['Mercedes-Benz',/V-Klasse|Vito/,1950,'diesel'],
+ /* 世代專屬規則必須排在通用 C/E/S-Class、CLA/GLA 規則之前（同上遮蔽修正） */
  ['Mercedes-Benz',/A-Class（W176）|B-Class|GLA（X156）|CLA（C117）|SLK/,1595],
  ['Mercedes-Benz',/C-Class（W204）|E-Class（W211）|E-Class（W212）/,1796],
  ['Mercedes-Benz',/C-Class（W205）|E-Class（W213）|GLC（X253）/,1991],
  ['Mercedes-Benz',/S-Class（W221）|ML-Class/,3498],['Mercedes-Benz',/S-Class（W222）/,2996],
+ ['Mercedes-Benz',/S-Class|GLS/,2999],['Mercedes-Benz',/C-Class|E-Class|GLC|GLE|CLE/,1999],
+ ['Mercedes-Benz',/A-Class Hatchback|CLA|GLA|GLB/,1332],
+ ['Mercedes-Benz',/V-Klasse|Vito/,1950,'diesel'],
  ['Mercedes-Benz',/GLK/,2143,'diesel'],
  ['Audi',/RS 3/,2480],['Audi',/RS 5/,2894],['Audi',/S5|SQ5|Q8|A8/,2995],
+ ['Audi',/A6（C6）/,2773],['Audi',/A6（C7）/,1984],
  ['Audi',/A3 Sportback/,1498],['Audi',/A5|A6|Q5/,1984],['Audi',/Q2/,1498],['Audi',/Q3/,1498],
  ['Audi',/A3（8P）/,1798],['Audi',/A3（8V）/,1395],['Audi',/A4（B7）/,1984],
- ['Audi',/A4（B8）/,1798],['Audi',/A4（B9）/,1984],['Audi',/A6（C6）/,2773],
- ['Audi',/A6（C7）/,1984],['Audi',/Q7/,2967,'diesel'],['Audi',/TT/,1984],
+ ['Audi',/A4（B8）/,1798],['Audi',/A4（B9）/,1984],
+ ['Audi',/Q7/,2967,'diesel'],['Audi',/TT/,1984],
  ['Mini',/Cooper（R56）|Clubman（R55）|Countryman（R60）/,1598],['Mini',/Cooper|Countryman|Clubman/,1499],
  ['Peugeot',/208（1代）/,1199],['Peugeot',/207|308（T7）|2008（1代）|3008（1代）|5008（1代）|508|RCZ/,1598],
  ['Peugeot',/208|2008|408|3008|5008|308/,1199],
@@ -388,6 +392,12 @@ const CAR_SPEC_RULES=[
  ['BMW',/X3（F25）/,[[1997,'gas'],[1995,'diesel']]],
  ['BMW',/X5（E70）/,[[2979,'gas'],[4395,'gas'],[2993,'diesel']]],
  ['BMW',/X5（F15）|X6（F16）/,[[2993,'gas'],[4395,'gas'],[2993,'diesel']]],
+ /* 賓士歷年世代規格排在通用規格之前，否則世代 cc 被現行款規格遮蔽（2026-12-28） */
+ ['Mercedes-Benz',/C-Class（W204）|E-Class（W211）|E-Class（W212）/,[[1796,'gas']]],
+ ['Mercedes-Benz',/C-Class（W205）|E-Class（W213）|GLC（X253）/,[[1991,'gas']]],
+ ['Mercedes-Benz',/S-Class（W221）|ML-Class/,[[3498,'gas']]],
+ ['Mercedes-Benz',/S-Class（W222）/,[[2996,'gas']]],
+ ['Mercedes-Benz',/A-Class（W176）|B-Class|GLA（X156）|CLA（C117）|SLK/,[[1595,'gas']]],
  ['Mercedes-Benz',/C-Class/,[[1496,'gas'],[1999,'gas'],[1991,'gas']]],
  ['Mercedes-Benz',/E-Class|CLE/,[[1999,'gas'],[2999,'gas']]],
  ['Mercedes-Benz',/GLC/,[[1999,'gas']]],
@@ -693,6 +703,7 @@ async function refreshFuelPrices(){
 }
 
 let statMode='month';
+let currentView='overview'; /* 只渲染目前分頁（2026-12-28 效能）：切換分頁時 render() 補渲染該分頁 */
 function load(){
   try{const s=JSON.parse(localStorage.getItem(KEY)); if(s&&Array.isArray(s.vehicles)) return {records:[],fuel:[],docs:[],selectedVehicleId:null,...s};}catch(e){}
   return {vehicles:[],records:[],fuel:[],docs:[],selectedVehicleId:null};
@@ -775,7 +786,27 @@ const numVal=id=>{const v=val(id);return v===''?null:Number(v);};
 
 /* --- 車輛 --- */
 function catalogBrands(type){return (window.VEHICLE_CATALOG&&window.VEHICLE_CATALOG[type])||[];}
-function vehicleForm(existing){
+/* 車輛清單＋原廠行程延遲載入（2026-12-28 效能）：首屏不載 vehicles.js＋schedules.js
+   （共約 115KB），開車輛表單/套用原廠行程時才載；已有車輛時開啟後背景載入，
+   載完才補自動提醒（ensureAllAutoDocs 需要清單判斷 cc/電動，不能在未載入時先跑）。
+   兩檔仍在 SW 預快取清單，離線開表單由快取供應。 */
+let catalogPromise=null;
+function loadCatalogData(){
+  if(window.VEHICLE_CATALOG&&window.VEHICLE_SCHEDULES)return Promise.resolve();
+  if(catalogPromise)return catalogPromise;
+  const load=src=>new Promise((resolve,reject)=>{
+    const s=document.createElement('script');s.src=src;s.onload=resolve;
+    s.onerror=()=>{s.remove();reject(new Error(src));};document.head.appendChild(s);});
+  catalogPromise=Promise.all([load('vehicles.js'),load('schedules.js')])
+    .catch(e=>{catalogPromise=null;throw e;});
+  return catalogPromise;
+}
+let vehicleFormOpening=false;
+async function vehicleForm(existing){
+  if(vehicleFormOpening)return;vehicleFormOpening=true;
+  try{await loadCatalogData();}
+  catch(e){vehicleFormOpening=false;toast('車輛清單載入失敗，請連上網路後再試');return;}
+  vehicleFormOpening=false;
   const v=existing||{type:'moto',brand:'',model:'',nickname:'',plate:'',year:'',odometer:'',photo:''};
   const initFuel=v.fuel||(isElectricVehicle(v)?'electric':(powertrainOf(v)==='hybrid'?'hybrid':'gas'));
   let photo=v.photo||'';
@@ -800,7 +831,7 @@ function vehicleForm(existing){
       <label>目前公里數 km（選填）<input id="f_odo" type="number" inputmode="decimal" min="0" value="${esc(hasOdo(v)?v.odometer:'')}" placeholder="填了才開始計算保養，例：12500"></label>
     </div>
     <label>照片（選填，本機會壓縮）<input id="f_photo" type="file" accept="image/*"></label>
-    <div id="photoPrev">${photo?'<img class="photoPreview" src="'+photo+'" alt="車輛照片">':''}</div>
+    <div id="photoPrev">${photo?'<img class="photoPreview" decoding="async" src="'+photo+'" alt="車輛照片">':''}</div>
     ${photo?'<button type="button" class="danger" id="photoDel">移除照片</button>':''}
     ${existing?'<div class="actions"><button type="button" class="danger" id="vDel">刪除這台車（含其紀錄）</button></div>':''}
   `,()=>{
@@ -937,7 +968,7 @@ function vehicleForm(existing){
       const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
       c.getContext('2d').drawImage(img,0,0,c.width,c.height);
       photo=c.toDataURL('image/jpeg',0.7);URL.revokeObjectURL(url);
-      $('#photoPrev').innerHTML='<img class="photoPreview" src="'+photo+'" alt="車輛照片預覽">';
+      $('#photoPrev').innerHTML='<img class="photoPreview" decoding="async" src="'+photo+'" alt="車輛照片預覽">';
     };
     img.onerror=()=>toast('照片讀取失敗');img.src=url;
   };
@@ -1076,8 +1107,10 @@ function intervalsForm(){
     });
     save();render();toast('已儲存間隔');
   });
-  $('#btnApplyFactory').onclick=()=>{
+  $('#btnApplyFactory').onclick=async()=>{
     if(!confirm('將以原廠保養行程覆蓋目前間隔設定，確定？'))return;
+    try{await loadCatalogData();}
+    catch(e){toast('原廠行程載入失敗，請連上網路後再試');return;}
     applyFactorySchedule(v);save();closeModal();render();toast('已套用原廠保養行程');
   };
 }
@@ -1105,15 +1138,18 @@ $('#importFile').onchange=e=>{
     if(!confirm('匯入將覆蓋目前全部資料（'+state.vehicles.length+' 台車），確定？'))return;
     state={records:[],fuel:[],docs:[],selectedVehicleId:data.vehicles[0]?.id||null,...data};
     save();closeModal();render();toast('匯入完成');
+    loadCatalogData().then(()=>{ensureAllAutoDocs();render();}).catch(()=>{});
   }).catch(()=>toast('讀取檔案失敗'));
 };
 
 /* --- 渲染 --- */
 function dueEntries(v){
   if(!hasOdo(v)&&!state.records.some(r=>r.vehicleId===v.id))return [];
-  if(!v.intervals)applyFactorySchedule(v);
+  /* 行程資料未延遲載入前不要套用（會套到空行程），先用通用間隔顯示，載完重繪 */
+  if(!v.intervals&&window.VEHICLE_SCHEDULES)applyFactorySchedule(v);
+  const intervals=v.intervals||defaultIntervals(v.type);
   return ITEMS.filter(i=>i!=='自訂項目').map(item=>{
-    const iv=v.intervals[item];
+    const iv=intervals[item];
     const last=state.records.filter(r=>r.vehicleId===v.id&&r.item===item)
       .sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.odometer||0)-(a.odometer||0))[0]||null;
     let due=computeDue(last,iv,hasOdo(v)?v.odometer:null,today());
@@ -1153,7 +1189,7 @@ function render(){
     `<button type="button" class="chip ${x.id===v.id?'on':''}" data-vehicle="${x.id}">${x.type==='car'?'🚗':'🛵'} ${esc(vName(x))}</button>`).join('');
   $('#vehicleCard').innerHTML=`
     <div class="vehicleHead">
-      ${v.photo?'<img src="'+v.photo+'" alt="車輛照片">':'<div class="vehicleIcon">'+(v.type==='car'?'🚗':'🛵')+'</div>'}
+      ${v.photo?'<img decoding="async" src="'+v.photo+'" alt="車輛照片">':'<div class="vehicleIcon">'+(v.type==='car'?'🚗':'🛵')+'</div>'}
       <div><h2>${esc(vName(v))}</h2><div class="meta">${esc([v.brand,v.model].filter(Boolean).join(' '))}${v.year?'・'+esc(v.year)+' 年':''}${v.plate?'・'+esc(v.plate):''}</div>
       <button class="ghost" id="btnEditVehicle" type="button" style="padding:4px 0">✏️ 編輯車輛</button></div>
       <div class="odo"><span>目前公里數</span><strong>${hasOdo(v)?num(v.odometer)+' km':'尚未填寫'}</strong></div>
@@ -1164,7 +1200,7 @@ function render(){
   $('#quickOdo').onsubmit=e=>{e.preventDefault();const n=numVal('quickOdoInput');
     if(n==null){toast('請輸入里程');return;} v.odometer=n;save();render();toast('里程已更新為 '+num(n)+' km');};
   /* 保養/加油分頁的快速更新總里程（與總覽同步，更新後即時重算提醒） */
-  $$('[data-quick-odo]').forEach(box=>{
+  if(currentView==='records')$$('[data-quick-odo]').forEach(box=>{
     box.innerHTML='<div class="row between"><b>目前總里程</b><span>'+(hasOdo(v)?num(v.odometer)+' km':'尚未填寫')+'</span></div>'
       +'<form class="quickOdo"><input type="number" inputmode="decimal" min="0" placeholder="'+(hasOdo(v)?'快速更新總里程 km':'填目前公里數，開始計算保養')+'" aria-label="快速更新總里程"><button class="primary" type="submit">更新</button></form>';
     box.querySelector('form').onsubmit=e=>{e.preventDefault();const inp=box.querySelector('input');
@@ -1173,7 +1209,7 @@ function render(){
   });
 
   /* 加油分頁快速加油：里程＋金額/公升，油品下拉帶入中油牌價（每週一 00:00 自動更新） */
-  $$('[data-quick-fuel]').forEach(box=>{
+  if(currentView==='fuel')$$('[data-quick-fuel]').forEach(box=>{
     const initProduct=defaultFuelProduct(v);
     box.innerHTML='<div class="row between"><b>快速加油</b><span>目前總里程 '+(hasOdo(v)?num(v.odometer)+' km':'尚未填寫')+'</span></div>'
       +(isElectricVehicle(v)?'<p class="hint">這台是電動車，沒有加油需求；充電費用可用下方自訂單價記錄，或只更新里程。</p>':'')
@@ -1235,11 +1271,13 @@ function render(){
   const recent=[...state.records.filter(r=>r.vehicleId===v.id)].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,5);
   $('#recentList').innerHTML=recent.length?recent.map(r=>recordItem(r,false)).join(''):'<p class="hint">還沒有保養紀錄，到「保養」新增第一筆。</p>';
 
-  /* 保養 */
+  /* 保養（目前分頁才渲染長列表） */
+  if(currentView==='records'){
   const recs=state.records.filter(r=>r.vehicleId===v.id).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.odometer||0)-(a.odometer||0));
   $('#recordList').innerHTML=recs.length?recs.map(r=>recordItem(r,false)).join(''):'<p class="hint">還沒有紀錄，點右上「＋ 新增」。</p>';
-
-  /* 加油 */
+  }
+  /* 加油（目前分頁才渲染長列表） */
+  if(currentView==='fuel'){
   $('#fuelAvg').textContent=fs.avgKmPerL?fs.avgKmPerL.toFixed(2)+' km/L':'—';
   $('#fuelAvgSub').textContent=fs.avgKmPerL?('每公里油錢約 NT$ '+fs.avgCostPerKm.toFixed(2)+'｜累計計算 '+num(fs.totalKm)+' km'):'至少兩筆加油紀錄才能計算油耗';
   $('#fuelList').innerHTML=fs.rows.length?[...fs.rows].reverse().map(f=>`
@@ -1249,8 +1287,9 @@ function render(){
     <button class="iconBtn" data-edit-fuel="${f.id}" aria-label="編輯">✏️</button>
     <button class="iconBtn" data-del-fuel="${f.id}" aria-label="刪除">🗑</button></div>`).join('')
     :'<p class="hint">還沒有加油紀錄，點右上「＋ 新增」。</p>';
-
-  /* 證件：稅費/驗車自動提醒（固定期間、標記已繳後滾下一期）＋保險手動到期日 */
+  }
+  /* 證件：稅費/驗車自動提醒（固定期間、標記已繳後滾下一期）＋保險手動到期日；目前分頁才渲染 */
+  if(currentView==='docs'){
   const docViews=state.docs.filter(d=>d.vehicleId===v.id).map(d=>{
     if(d.auto&&d.kind==='inspection'){
       const info=nextInspectionPeriod(v,today(),d.paidKeys);
@@ -1290,8 +1329,9 @@ function render(){
     <button class="iconBtn" data-edit-doc="${d.id}" aria-label="編輯">✏️</button>
     <button class="iconBtn" data-del-doc="${d.id}" aria-label="刪除">🗑</button></div></div>`).join('')
     :'<p class="hint">還沒有證件提醒。稅費與驗車會自動建立，保險點右上新增到期日。</p>';
-
-  renderStats();bindDynamic();
+  }
+  if(currentView==='stats')renderStats();
+  bindDynamic();
 }
 function renderStats(){
   const years=new Set([String(new Date().getFullYear())]);
@@ -1350,12 +1390,17 @@ $$('[data-nav]').forEach(b=>b.onclick=()=>{
     x.classList.toggle('on',on);
     if(on)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');
   });
+  currentView=b.dataset.nav;
+  render(); /* 補渲染剛切到的分頁（其餘分頁不渲染） */
   $$('.view').forEach(s=>s.hidden=s.dataset.view!==b.dataset.nav);
   window.scrollTo({top:0,behavior:'smooth'});
 });
 $$('[data-stat-mode]').forEach(b=>b.onclick=()=>{statMode=b.dataset.statMode;renderStats();});
 $('#statYear').onchange=renderStats;$('#statVehicle').onchange=renderStats;
-ensureAllAutoDocs();
 render();
+if(state.vehicles.length){
+  /* 已有車輛：背景延遲載入清單/行程（不擋首屏），載完補自動提醒並重繪 */
+  loadCatalogData().then(()=>{ensureAllAutoDocs();render();}).catch(()=>{});
+}
 refreshFuelPrices();
 }

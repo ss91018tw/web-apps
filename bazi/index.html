@@ -9,6 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
+<link rel="preload" href="core.js" as="script">
 <style>
 :root{
   --serif:"Noto Serif TC","Songti TC","PMingLiU","MingLiU",serif;
@@ -97,17 +98,18 @@ details.adv .inner{margin-top:12px}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 .chip{font-size:12.5px;border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:3px 10px;color:var(--muted)}
 .chip b{color:var(--ink)}
-table.pillars{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid var(--line);border-radius:14px}
+table.pillars{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid var(--line);border-radius:14px}
 table.pillars th,table.pillars td{padding:9px 6px;text-align:center;border-bottom:1px solid var(--line);font-size:14px}
 table.pillars tr:last-child td{border-bottom:0}
 table.pillars thead th{background:var(--card2);color:var(--muted);font-size:12.5px;letter-spacing:.15em}
 table.pillars .gz{font-family:var(--serif);font-size:clamp(24px,6.5vw,34px);font-weight:700;letter-spacing:.08em;line-height:1.25}
-table.pillars .rowlab{color:var(--muted);font-size:12.5px;white-space:nowrap;background:var(--card2)}
+table.pillars .rowlab{color:var(--muted);font-size:12.5px;white-space:nowrap;background:var(--card2);width:46px}
+table.pillars td{overflow-wrap:anywhere}
 .e-木{color:var(--wood)}.e-火{color:var(--fire)}.e-土{color:var(--earth)}.e-金{color:var(--metal)}.e-水{color:var(--water)}
 .hidden-stems{font-size:13px}
 .hidden-stems span{display:inline-block;margin:0 2px}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
-.kv .box{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.kv .box{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-width:0;overflow-wrap:anywhere}
 .kv .box .k{font-size:12px;color:var(--muted);letter-spacing:.12em}
 .kv .box .v{font-family:var(--serif);font-size:18px;font-weight:700;margin-top:2px}
 .kv .box .d{font-size:12.5px;color:var(--muted)}
@@ -131,13 +133,13 @@ table.pillars .rowlab{color:var(--muted);font-size:12.5px;white-space:nowrap;bac
 .dayun .dy .age{font-size:11.5px;color:var(--muted);line-height:1.45}
 .dayun .dy.now{background:var(--hl);border-color:var(--hl-line);box-shadow:0 0 0 1px var(--hl-line) inset}
 .dayun .dy .now-tag{font-size:11px;background:var(--accent);color:var(--accent-ink);border-radius:99px;padding:1px 8px;display:inline-block;margin-top:4px;font-weight:700}
-.ziwei-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ziwei-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .palace{border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:8px 8px 7px;
-  min-height:118px;display:flex;flex-direction:column;position:relative}
+  min-height:118px;display:flex;flex-direction:column;position:relative;min-width:0}
 .palace.is-ming{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent) inset;background:var(--hl)}
 .palace.is-daxian{border-color:var(--hl-line);box-shadow:0 0 0 1.5px var(--hl-line) inset}
 .palace.is-liunian{outline:2px dashed var(--ke);outline-offset:-5px}
-.palace .p-head{display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+.palace .p-head{display:flex;justify-content:space-between;align-items:baseline;gap:4px;flex-wrap:wrap}
 .palace .p-name{font-family:var(--serif);font-weight:700;font-size:14.5px;letter-spacing:.04em}
 .palace .p-gz{font-size:11.5px;color:var(--muted);white-space:nowrap}
 .palace .stars{margin-top:4px;line-height:1.5}
@@ -146,7 +148,7 @@ table.pillars .rowlab{color:var(--muted);font-size:12.5px;white-space:nowrap;bac
 .palace .empty-star{font-size:12px;color:var(--muted)}
 .sihua{display:inline-block;font-size:10.5px;font-weight:700;color:#fff;border-radius:5px;padding:0 4px;margin-left:2px;vertical-align:2px;line-height:1.5}
 .sihua.化祿{background:var(--lu)}.sihua.化權{background:var(--quan)}.sihua.化科{background:var(--ke)}.sihua.化忌{background:var(--ji)}
-.palace .p-foot{margin-top:auto;padding-top:5px;display:flex;justify-content:space-between;align-items:center;gap:4px}
+.palace .p-foot{margin-top:auto;padding-top:5px;display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}
 .palace .ages{font-size:11px;color:var(--muted);white-space:nowrap}
 .badges{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}
 .badge{font-size:10px;font-weight:700;border-radius:99px;padding:0 6px;line-height:1.7;white-space:nowrap}
@@ -156,7 +158,7 @@ table.pillars .rowlab{color:var(--muted);font-size:12.5px;white-space:nowrap;bac
 .badge.liunian{background:transparent;color:var(--ke);border:1px dashed var(--ke)}
 .center-cell{grid-column:2/4;grid-row:2/4;border:1px solid var(--hl-line);border-radius:12px;
   background:radial-gradient(circle at 50% 38%,var(--gold-soft),var(--card2) 72%);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 8px;gap:2px}
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 8px;gap:2px;min-width:0;overflow-wrap:anywhere}
 .center-cell .c-name{font-family:var(--serif);font-size:clamp(17px,4.6vw,22px);font-weight:700;letter-spacing:.1em}
 .center-cell .c-line{font-size:13px;color:var(--muted)}
 .center-cell .c-line b{color:var(--ink)}
@@ -168,7 +170,7 @@ table.pillars .rowlab{color:var(--muted);font-size:12.5px;white-space:nowrap;bac
 .disclaimer{font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px;margin-top:14px}
 footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px;line-height:1.8}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);
-  padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:50;max-width:90vw;text-align:center}
+  padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:70;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:430px){
   .palace{min-height:106px;padding:6px 6px 6px;border-radius:10px}
@@ -296,8 +298,8 @@ details.faq .inner p:last-child{margin-bottom:0}
   width:min(1024px,calc(100% - 24px));max-width:1024px;margin:0;
   bottom:calc(10px + env(safe-area-inset-bottom,0px));height:auto;
   padding:6px;border-radius:26px;overflow:visible;
-  backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5)}
-.bottom-nav{display:flex;gap:4px;
+  backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
+  display:flex;gap:4px;
   background:color-mix(in srgb,var(--card) 78%,transparent);
   border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));
   box-shadow:0 18px 40px rgba(60,40,10,.28),0 4px 14px rgba(60,40,10,.16),inset 0 1px 0 rgba(255,255,255,.35)}
@@ -311,8 +313,6 @@ html[data-theme="dark"] .bottom-nav{box-shadow:0 18px 40px rgba(0,0,0,.55),0 4px
 @media (orientation:landscape) and (max-height:500px){
   .bottom-nav{bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:5px;border-radius:22px}
   .bottom-nav button{min-height:48px;border-radius:17px}
-}
-@media (orientation:landscape) and (max-height:500px){
   .wrap{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
@@ -1245,19 +1245,8 @@ document.addEventListener("click", (e) => {
 });
 
 /* ---------- 共用小工具 ---------- */
-const STEM_CHARS = "甲乙丙丁戊己庚辛壬癸";
-const BRANCH_CHARS = "子丑寅卯辰巳午未申酉戌亥";
-const STEM_ELEM_MAP = {甲:"木",乙:"木",丙:"火",丁:"火",戊:"土",己:"土",庚:"金",辛:"金",壬:"水",癸:"水"};
-const BRANCH_ELEM_MAP = {子:"水",丑:"土",寅:"木",卯:"木",辰:"土",巳:"火",午:"火",未:"土",申:"金",酉:"金",戌:"土",亥:"水"};
-function tenGodOf(dayMaster, otherStem) {
-  const de = STEM_ELEM_MAP[dayMaster], oe = STEM_ELEM_MAP[otherStem];
-  const same = (STEM_CHARS.indexOf(dayMaster) % 2) === (STEM_CHARS.indexOf(otherStem) % 2);
-  if (oe === de) return same ? "比肩" : "劫財";
-  if (GEN[de] === oe) return same ? "食神" : "傷官";
-  if (CTRL[de] === oe) return same ? "偏財" : "正財";
-  if (CTRL[oe] === de) return same ? "七殺" : "正官";
-  return same ? "偏印" : "正印";
-}
+/* STEMS/BRANCHES/STEM_ELEM/BRANCH_ELEM/tenGod 由 core.js 提供，勿重複宣告或重寫 */
+const tenGodOf = (dayMaster, otherStem) => tenGod(STEMS.indexOf(dayMaster), STEMS.indexOf(otherStem));
 const palaceStarsText = (r, name) => {
   const p = palaceByName(r, name);
   const s = starsOf(p, r);
@@ -1309,7 +1298,7 @@ function renderFortune() {
     const dayP = t.bazi.pillars[2];
     const god = tenGodOf(b.dayMaster, dayP.gz[0]);
     const fav = favorableElems(b);
-    const stemElem = STEM_ELEM_MAP[dayP.gz[0]], branchElem = BRANCH_ELEM_MAP[dayP.gz[1]];
+    const stemElem = STEM_ELEM[STEMS.indexOf(dayP.gz[0])], branchElem = BRANCH_ELEM[BRANCHES.indexOf(dayP.gz[1])];
     const favHit = fav.includes(stemElem) || fav.includes(branchElem);
     const dayPalace = z.palaces.find((p) => p.branch === dayP.gz[1]);
     dailyHTML =
@@ -1368,11 +1357,11 @@ function renderFortune() {
     `<div class="cmp-scroll"><table class="cmp"><thead><tr><th>年份</th><th>干支</th><th>流年命宮</th><th>四化重點</th></tr></thead>` +
     `<tbody>${liunianRows}</tbody></table></div></section>`;
 
-  const curBranchIdx = BRANCH_CHARS.indexOf(z.liuyue.currentMonthBranch);
+  const curBranchIdx = BRANCHES.indexOf(z.liuyue.currentMonthBranch);
   let liuyueRows = "";
   for (let i = 0; i < 6; i++) {
     const m = ((z.liuyue.lunarMonth - 1 + i) % 12) + 1;
-    const br = BRANCH_CHARS[(curBranchIdx + i) % 12];
+    const br = BRANCHES[(curBranchIdx + i) % 12];
     const pal = z.palaces.find((p) => p.branch === br);
     liuyueRows += `<tr${i === 0 ? ' style="background:var(--hl)"' : ""}><td>農曆 ${m} 月${i === 0 ? "（本月）" : ""}</td>` +
       `<td>${pal ? esc(pal.name) : ""}</td><td class="wrap-cell">${pal ? esc(PALACE_PLAIN[pal.name] || "") : ""}</td></tr>`;

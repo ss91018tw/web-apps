@@ -8,6 +8,7 @@
 var LS_KEY = "deliveryCalcHistoryV1";
 var LS_SETTINGS = "deliveryCalcSettingsV1";
 var mode = "address"; // "address" | "manual"
+var currentView = "calc"; // 目前分頁：紀錄/統計只在切到該分頁時渲染
 var lastRequestAt = 0;
 
 function $(id) { return document.getElementById(id); }
@@ -212,7 +213,7 @@ function addHistory(amount, km, minutes, r, label) {
     perKm: r.perKm, verdict: r.verdict, label: label
   });
   saveHistory(arr);
-  renderHistory();
+  if (currentView !== "calc") renderHistory(); // 試算分頁不渲染紀錄/統計，切分頁時 showView 會刷新
 }
 function renderHistory() {
   var arr = loadHistory();
@@ -221,6 +222,7 @@ function renderHistory() {
     box.innerHTML = '<div class="note">還沒有紀錄，試算第一單吧。</div>';
   } else {
     box.innerHTML = "";
+    var frag = document.createDocumentFragment(); // 批次插入，避免逐筆 reflow
     arr.forEach(function (item, idx) {
       var d = new Date(item.t);
       var time = (d.getMonth() + 1) + "/" + d.getDate() + " "
@@ -245,8 +247,9 @@ function renderHistory() {
       });
       row.appendChild(left);
       row.appendChild(del);
-      box.appendChild(row);
+      frag.appendChild(row);
     });
+    box.appendChild(frag);
   }
   renderStats(arr);
 }
@@ -324,6 +327,7 @@ $("clearHistory").addEventListener("click", function () {
 
 // ---- 底部導覽列分頁切換（試算／紀錄／統計）----
 function showView(name) {
+  currentView = name;
   ["calc", "history", "stats"].forEach(function (v) {
     $("view-" + v).hidden = v !== name;
   });
@@ -340,9 +344,8 @@ document.querySelectorAll(".nav-item[data-view]").forEach(function (b) {
   b.addEventListener("click", function () { showView(b.getAttribute("data-view")); });
 });
 
-// ---- 初始化 ----
+// ---- 初始化 ----（紀錄/統計延遲到切分頁時才渲染，首屏只做試算表單）
 loadSettings();
-renderHistory();
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(function () { /* 離線功能失敗不影響使用 */ });

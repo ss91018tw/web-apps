@@ -94,9 +94,8 @@
 </div>
 <input id="importFile" type="file" accept="application/json,.json" hidden>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="vehicles.js"></script>
-<script src="schedules.js"></script>
-<script src="app.js"></script>
+<!-- vehicles.js＋schedules.js 由 app.js 延遲載入（開車輛表單時），首屏不載 -->
+<script src="app.js" defer></script>
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 </script>

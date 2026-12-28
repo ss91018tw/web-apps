@@ -24,7 +24,7 @@ body{
     radial-gradient(1.5px 1.5px at 96% 78%,#fff 50%,transparent 51%);
 }
 .topbar{position:sticky;top:0;z-index:20;padding:12px 16px 10px;
-  background:rgba(23,16,43,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  background:rgba(23,16,43,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:12px;max-width:880px;margin:0 auto}
 .brand-moon{font-size:34px;color:var(--gold2);text-shadow:0 0 18px rgba(240,212,138,.7)}
 .brand h1{margin:0;font-size:24px;letter-spacing:.18em;color:var(--gold2)}
@@ -340,7 +340,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;position:relative;
   width:min(1024px,calc(100% - 24px));max-width:1024px;margin:0;
   bottom:calc(10px + env(safe-area-inset-bottom,0px));height:auto;
   padding:6px;border-radius:26px;overflow:visible;
-  backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5)}
+  backdrop-filter:blur(12px) saturate(1.5);-webkit-backdrop-filter:blur(12px) saturate(1.5)}
 .bottom-nav{display:flex;gap:4px;background:rgba(34,22,64,.72);
   border:1px solid rgba(212,175,95,.55);
   box-shadow:0 18px 40px rgba(0,0,0,.5),0 4px 14px rgba(0,0,0,.32),inset 0 1px 0 rgba(240,212,138,.22)}
@@ -359,4 +359,18 @@ footer{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 }
 @media (orientation:landscape) and (max-height:500px){
   footer{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+}
+
+/* 重疊／效能修正（2026-12-28 檢查） */
+html,body{overflow-x:clip}
+/* 彈窗關閉鈕預留空間，不壓牌名／說明文字 */
+.modal-card .head{padding-right:34px}
+.modal-close{z-index:2;width:36px;height:36px;line-height:1}
+.reading{scroll-margin-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+/* 牌庫分批「顯示更多」整列 */
+.lib-more{grid-column:1/-1;justify-self:center;margin-top:4px}
+.lib-grid .empty-msg{grid-column:1/-1}
+@media (max-width:380px){
+  .daily .tcard{width:96px}
+  .daily{gap:12px}
 }
