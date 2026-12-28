@@ -1,7 +1,7 @@
 importScripts('notify-sw.js'); /* 通知：push/點擊/背景檢查 */
 /* Service Worker: HTML/JS/CSS network-first（更新立即生效）；資料/圖示檔 cache-first＋背景更新；離線用快取。 */
-var CACHE = 'web-apps-home-v6';
-var ASSETS = ["./","index.html","manifest.json","icon.svg","notify.js","notify-sw.js"];
+var CACHE = 'web-apps-home-v7';
+var ASSETS = ["./","index.html","manifest.json","icon.svg","notify.js","notify-sw.js","screen.css","screen.js"];
 var STATIC = ['icon.svg', 'manifest.json'];
 self.addEventListener('install', function (event) {
   event.waitUntil(caches.open(CACHE).then(function (cache) { return cache.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));

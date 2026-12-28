@@ -1,0 +1,140 @@
+/* 自動偵測螢幕與對應擺放（2026-12-28）
+   原則：CSS media query 負責版面；screen.js 只標記裝置狀態。
+   既有各 App 的橫向多欄版面保留，本檔補齊分級、safe-area 與流體尺寸。 */
+:root{
+  --screen-gutter:clamp(12px,4vw,20px);
+  --screen-content-max:1024px;
+  --screen-nav-max:1024px;
+  --screen-nav-bottom:calc(4px + env(safe-area-inset-bottom,0px));
+  --screen-safe-left:env(safe-area-inset-left,0px);
+  --screen-safe-right:env(safe-area-inset-right,0px);
+  --screen-safe-top:env(safe-area-inset-top,0px);
+}
+html{
+  font-size:clamp(15px,calc(14px + .25vw),17px);
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+  scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));
+}
+body{
+  min-height:100vh;
+  min-height:100svh;
+  min-height:100dvh;
+  overflow-x:clip;
+}
+img,video,canvas,svg{max-width:100%}
+input,select,textarea,button{font:inherit}
+main,.wrap{box-sizing:border-box;min-width:0}
+
+/* 導覽列：任何方向固定底部、懸浮圓角、最大寬置中 */
+.bottom-nav,#bottomNav{
+  position:fixed!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:var(--screen-nav-bottom)!important;
+  transform:translateX(-50%)!important;
+  width:min(var(--screen-nav-max),calc(100vw - 24px))!important;
+  max-width:calc(100vw - 24px)!important;
+  border-radius:999px!important;
+  box-sizing:border-box;
+}
+.bottom-nav button,.bottom-nav .tab,.bottom-nav .nav-btn,#bottomNav button{
+  min-width:0;
+  border-radius:999px!important;
+  touch-action:manipulation;
+}
+
+/* 小手機直向：<380px，單欄緊湊但保留可點面積 */
+@media (orientation:portrait) and (max-width:379px){
+  :root{--screen-gutter:10px;--screen-nav-bottom:calc(3px + env(safe-area-inset-bottom,0px))}
+  html{font-size:15px}
+  main,.wrap{
+    width:100%;
+    padding-left:max(var(--screen-gutter),var(--screen-safe-left))!important;
+    padding-right:max(var(--screen-gutter),var(--screen-safe-right))!important;
+  }
+  .bottom-nav,#bottomNav{width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;padding:4px!important;gap:2px!important}
+  .bottom-nav button,.bottom-nav .tab,.bottom-nav .nav-btn,#bottomNav button{
+    min-height:52px!important;
+    padding:4px 1px!important;
+    font-size:11px!important;
+    line-height:1.1!important;
+    gap:1px!important;
+  }
+  .bottom-nav svg,#bottomNav svg{width:19px!important;height:19px!important}
+  .grid2{gap:8px!important}
+  h1{font-size:clamp(22px,7vw,28px)!important}
+  h2{font-size:clamp(18px,5.6vw,22px)!important}
+}
+
+/* 一般手機直向：380–430px，維持各 App 最佳版面，只補 safe-area */
+@media (orientation:portrait) and (min-width:380px) and (max-width:430px){
+  main,.wrap{
+    padding-left:max(var(--screen-gutter),var(--screen-safe-left));
+    padding-right:max(var(--screen-gutter),var(--screen-safe-right));
+  }
+}
+
+/* 大手機／小平板直向：431–699px，置中限寬；首頁與通用卡片雙欄 */
+@media (orientation:portrait) and (min-width:431px) and (max-width:699px){
+  :root{--screen-gutter:20px}
+  main,.wrap{width:min(100%,640px);margin-inline:auto}
+  html[data-app="home"] .wrap{max-width:680px}
+  html[data-app="home"] .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .lib-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important}
+  .photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+
+/* 手機橫向：寬>高且高<500px。既有 >=700px 多欄規則繼續生效；
+   700px 以下的短橫向也壓縮標題與導覽，避免內容被吃掉。 */
+@media (orientation:landscape) and (max-height:499px){
+  :root{--screen-gutter:16px;--screen-nav-bottom:calc(3px + env(safe-area-inset-bottom,0px))}
+  html{font-size:15px;scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  main,.wrap{
+    padding-left:max(var(--screen-gutter),var(--screen-safe-left))!important;
+    padding-right:max(var(--screen-gutter),var(--screen-safe-right))!important;
+    padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;
+  }
+  header{margin-bottom:8px!important}
+  h1{font-size:clamp(20px,4.5vh,28px)!important;line-height:1.15!important}
+  .bottom-nav,#bottomNav{padding:4px!important;gap:3px!important}
+  .bottom-nav button,.bottom-nav .tab,.bottom-nav .nav-btn,#bottomNav button{
+    min-height:48px!important;padding:3px 4px!important;font-size:11px!important;line-height:1.1!important;gap:1px!important;
+  }
+  .bottom-nav svg,#bottomNav svg{width:18px!important;height:18px!important}
+}
+
+/* 平板／桌面：>=700px，1024px 上限（與既有橫向設計一致） */
+@media (min-width:700px){
+  main,.wrap{max-width:var(--screen-content-max)}
+  .bottom-nav,#bottomNav{width:min(var(--screen-nav-max),calc(100vw - 32px))!important}
+}
+
+/* 折疊機：支援 viewport segments 時避開鉸鏈區，內容與導覽置於可用區 */
+@media (horizontal-viewport-segments:2){
+  main,.wrap{max-width:min(1024px,calc(env(viewport-segment-width 0 0,100vw) + env(viewport-segment-width 1 0,0px)))}
+  .bottom-nav,#bottomNav{width:min(1024px,calc(100vw - 32px))!important}
+}
+@media (vertical-viewport-segments:2){
+  main,.wrap{padding-bottom:calc(112px + env(viewport-segment-height 0 1,0px) * 0 + env(safe-area-inset-bottom,0px))!important}
+}
+
+/* 輸入方式與偏好 */
+@media (hover:none) and (pointer:coarse){
+  button,a,input,select,textarea{touch-action:manipulation}
+}
+@media (hover:hover) and (pointer:fine){
+  .bottom-nav button:hover,.bottom-nav .tab:hover,#bottomNav button:hover{filter:brightness(1.06)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    scroll-behavior:auto!important;
+    transition-duration:.01ms!important;
+  }
+}
+/* 深色偏好只標記給各 App 既有主題使用，不強改品牌色。 */
+html[data-color-scheme="dark"]{color-scheme:dark}
+html[data-color-scheme="light"]{color-scheme:light}
+html[data-standalone="true"] body{overscroll-behavior-y:none}

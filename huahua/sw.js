@@ -1,7 +1,7 @@
 importScripts('../notify-sw.js'); /* 通知：push/點擊/背景檢查 */
 /* Service Worker: network-first so updates show immediately, cache fallback for offline. */
-var CACHE = 'huahua-v12';
-var ASSETS = ['./', './index.html', './manifest.json', './icon.svg','../notify.js','../notify-sw.js'];
+var CACHE = 'huahua-v13';
+var ASSETS = ['./', './index.html', './manifest.json', './icon.svg','../notify.js','../notify-sw.js','../screen.css','../screen.js'];
 self.addEventListener('install', function (event) {
   event.waitUntil(caches.open(CACHE).then(function (cache) { return cache.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
 });
