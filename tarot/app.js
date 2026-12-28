@@ -139,9 +139,9 @@
     var reversed = ((h >> 8) % 4) === 0; // 約 1/4 逆位，同日固定
     $('dailyPanel').innerHTML =
       cardHTML(card, reversed, true) +
-      '<div class="txt"><h2>每日指引</h2><div class="date">' + esc(key) + '（台北時間）・同日不變</div>' +
-      '<div class="name">' + esc(card.name) + (reversed ? '・逆位' : '・正位') + '</div>' +
-      '<p>' + esc(reversed ? card.reversed : card.upright) + '</p>' +
+      '<div class="daily-head"><h2>每日指引</h2><div class="date">' + esc(key) + '（台北時間）・同日不變</div>' +
+      '<div class="name">' + esc(card.name) + (reversed ? '・逆位' : '・正位') + '</div></div>' +
+      '<div class="daily-intro"><p>' + esc(reversed ? card.reversed : card.upright) + '</p>' +
       '<p class="hint">' + esc(elementLine(card)) + '・關鍵字：' + esc(card.keywords) + '</p>' +
       '<p class="hint">陰影提醒：' + esc(reversed ? card.upright : card.reversed) + '</p>' +
       '<p class="hint">鏡面自問：' + esc(card.jung) + '</p></div>';

@@ -79,10 +79,11 @@ textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px}
 .btn:active{transform:scale(.98)}
 
 /* 每日指引 */
-.daily{display:flex;gap:16px;align-items:flex-start}
-.daily .tcard{align-self:flex-start;margin-top:0}
+.daily{display:grid;grid-template-columns:auto 1fr;grid-template-areas:'card head' 'intro intro';column-gap:16px;row-gap:12px;align-items:start}
+.daily .tcard{grid-area:card;align-self:start;margin-top:0}
+.daily-head{grid-area:head;min-width:0;align-self:start}
+.daily-intro{grid-area:intro;min-width:0}
 .daily .tcard,.reading .tcard,.modal-card .head .tcard{width:118px}
-.daily .txt{flex:1;min-width:0}
 .daily h2{font-size:17px}
 .daily .date{color:var(--muted);font-size:13px}
 .daily .name{font-size:22px;color:var(--gold2);font-weight:700}
@@ -200,7 +201,6 @@ textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px}
 @media (max-width:560px){
   :root{--card-w:92px}
   .board.celtic{min-width:400px;gap:10px 10px}
-  .daily{flex-direction:row}
 }
 
 /* 解讀 */
