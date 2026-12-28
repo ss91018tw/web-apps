@@ -278,3 +278,13 @@ html[data-standalone="true"] body{overscroll-behavior-y:none}
     grid-column:1/-1!important;
   }
 }
+
+/* 導覽列選中只保留一層膠囊（2026-12-28）：移除內層圖示橢圓底色/邊框/陰影 */
+.bottom-nav button.on .nav-ic,.bottom-nav button.active .nav-ic,
+.bottom-nav .tab.active .tab-icon,.bottom-nav .nav-btn.is-active .nav-ico,
+.bottom-nav .nav-item.active .nav-icon,#bottomNav button.on .nav-ic,
+.bottom-nav button.on svg,.bottom-nav .tab.active svg{
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
