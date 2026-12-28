@@ -1,4 +1,4 @@
-const CACHE = 'huahua-v4';
+const CACHE = 'huahua-v5';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
