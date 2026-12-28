@@ -13,7 +13,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100vh;color:#f5f1e8;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;
-background:radial-gradient(900px 500px at 80% -10%,#3b2a63 0,transparent 60%),radial-gradient(700px 500px at -10% 30%,#123a3a 0,transparent 55%),#14101f;
+background:radial-gradient(900px 500px at 80% -10%,rgba(59,42,99,.45) 0,transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(18,58,58,.4) 0,transparent 55%),#14101f;
 padding:28px 16px 48px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 .wrap{max-width:640px;margin:0 auto}
 h1{font-size:30px;margin:0 0 6px;letter-spacing:.02em}
@@ -21,7 +21,8 @@ h1{font-size:30px;margin:0 0 6px;letter-spacing:.02em}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 @media(min-width:560px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 a.card{display:block;text-decoration:none;color:inherit;border-radius:20px;padding:20px;
-border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);
+border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.02) 45%,rgba(255,255,255,0)),rgba(255,255,255,.07);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.10);backdrop-filter:blur(8px) saturate(1.5) brightness(1.03);-webkit-backdrop-filter:blur(8px) saturate(1.5) brightness(1.03);
 transition:transform .15s ease,border-color .15s ease}
 a.card:active{transform:scale(.985)}
 a.card:hover{border-color:rgba(255,255,255,.35)}
@@ -30,12 +31,12 @@ a.card:hover{border-color:rgba(255,255,255,.35)}
 .desc{font-size:14px;color:#c9c3da;line-height:1.65;overflow-wrap:anywhere}
 .tag{display:inline-block;margin-top:12px;font-size:12px;color:#14101f;background:#f0c75e;
 border-radius:999px;padding:3px 10px;font-weight:700}
-.c1{box-shadow:inset 0 0 0 1px rgba(255,176,32,.25)} .c1 .tag{background:#ffb020}
-.c2{box-shadow:inset 0 0 0 1px rgba(255,150,180,.25)} .c2 .tag{background:#ffb3c8}
-.c3{box-shadow:inset 0 0 0 1px rgba(160,130,255,.3)} .c3 .tag{background:#b9a7ff}
-.c4{box-shadow:inset 0 0 0 1px rgba(230,70,60,.3)} .c4 .tag{background:#f08a7a}
-.c5{box-shadow:inset 0 0 0 1px rgba(90,200,190,.3)} .c5 .tag{background:#7adfd2}
-.c6{box-shadow:inset 0 0 0 1px rgba(120,200,120,.3)} .c6 .tag{background:#9fe08a}
+.c1{border-color:rgba(255,176,32,.4)} .c1 .tag{background:#ffb020}
+.c2{border-color:rgba(255,150,180,.4)} .c2 .tag{background:#ffb3c8}
+.c3{border-color:rgba(160,130,255,.45)} .c3 .tag{background:#b9a7ff}
+.c4{border-color:rgba(230,70,60,.45)} .c4 .tag{background:#f08a7a}
+.c5{border-color:rgba(90,200,190,.45)} .c5 .tag{background:#7adfd2}
+.c6{border-color:rgba(120,200,120,.45)} .c6 .tag{background:#9fe08a}
 .foot{margin-top:28px;color:#8f88a8;font-size:13px;line-height:1.8;text-align:center}
 
 /* landscape-wide: 手機橫向與寬螢幕，內容最大 1024px 置中，App 卡片 3 欄 */

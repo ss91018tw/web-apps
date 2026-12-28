@@ -151,13 +151,13 @@ main,.wrap{box-sizing:border-box;min-width:0}
 .bottom-nav button,.bottom-nav .tab,.bottom-nav .nav-btn,.bottom-nav .nav-item,#bottomNav button{
   border-radius:999px!important;
 }
-:root{--nav-selected-bg:linear-gradient(180deg,#ffc44d,#f59e0b);--nav-selected-shadow:rgba(0,0,0,.22)}
-html[data-app="delivery"]{--nav-selected-bg:linear-gradient(180deg,#ffc44d,#f59e0b)}
-html[data-app="huahua"]{--nav-selected-bg:linear-gradient(135deg,#ffb703,#ff8c42)}
-html[data-app="tarot"]{--nav-selected-bg:linear-gradient(180deg,#f0d48a,#d4af5f)}
-html[data-app="qian"]{--nav-selected-bg:linear-gradient(180deg,#c62f22,#9c1b12)}
+:root{--nav-selected-bg:#f59e0b}
+html[data-app="delivery"]{--nav-selected-bg:#ffb020}
+html[data-app="huahua"]{--nav-selected-bg:#f07f2e}
+html[data-app="tarot"]{--nav-selected-bg:#d4af5f}
+html[data-app="qian"]{--nav-selected-bg:#b32418}
 html[data-app="bazi"]{--nav-selected-bg:var(--accent,#b3402a)}
-html[data-app="vehicle"]{--nav-selected-bg:linear-gradient(180deg,#14a08f,#0f766e)}
+html[data-app="vehicle"]{--nav-selected-bg:#0f766e}
 .bottom-nav button.on,.bottom-nav button.active,.bottom-nav .tab.active,
 .bottom-nav .nav-btn.is-active,.bottom-nav .nav-item.active,#bottomNav button.on{
   position:relative!important;
@@ -175,7 +175,7 @@ html[data-app="vehicle"]{--nav-selected-bg:linear-gradient(180deg,#14a08f,#0f766
   width:min(108px,88%);
   border-radius:999px;
   background:var(--nav-selected-bg);
-  box-shadow:0 6px 16px var(--nav-selected-shadow),inset 0 1px 0 rgba(255,255,255,.35);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.08);
   z-index:-1;
   pointer-events:none;
 }
@@ -287,4 +287,65 @@ html[data-standalone="true"] body{overscroll-behavior-y:none}
   background:transparent!important;
   border-color:transparent!important;
   box-shadow:none!important;
+}
+
+/* 平面化＋液態玻璃近似（2026-12-28「改平面一點」「毛玻璃特效就行」
+   「網頁沒辦法做ios液態玻璃特效嗎」）
+   原則：扁平色塊、細邊框、無厚重陰影／色塊漸層；玻璃感靠
+   半透明底＋backdrop blur/saturate/brightness＋邊緣高光
+   （inset 上緣亮線／下緣微光）＋背景 specular 光澤（各 App 內嵌）。
+   Chrome 等支援 backdrop-filter:url() 的瀏覽器，導覽列再疊
+   SVG feDisplacementMap 折射（濾鏡由 screen.js 注入 #liquid-glass）；
+   Safari 不支援 url() 時 @supports 不成立，自動維持毛玻璃 fallback。
+   效能：折射只用在小面積的導覽列膠囊；主要卡片 blur 半徑 8px；
+   長列表項目（.item 等）不用 backdrop-filter。 */
+.bottom-nav,#bottomNav{
+  backdrop-filter:blur(16px) saturate(1.7) brightness(1.05)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.7) brightness(1.05)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.06)!important;
+}
+@supports (backdrop-filter:url("#liquid-glass")){
+  .bottom-nav,#bottomNav{
+    backdrop-filter:url("#liquid-glass") blur(10px) saturate(1.7) brightness(1.06)!important;
+  }
+}
+/* 主要卡片：半透明毛玻璃＋邊緣高光（底色與光澤在各 App 內嵌樣式） */
+.card,
+html[data-app="tarot"] .panel,
+html[data-app="tarot"] .modal-card,
+html[data-app="qian"] .paper,
+html[data-app="huahua"] .modal,
+html[data-app="vehicle"] .sheet{
+  backdrop-filter:blur(8px) saturate(1.5) brightness(1.03);
+  -webkit-backdrop-filter:blur(8px) saturate(1.5) brightness(1.03);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.05);
+}
+html[data-app="vehicle"] .sheet{background:rgba(255,255,255,.88)}
+@media (prefers-color-scheme:dark){
+  html[data-app="vehicle"] .sheet{background:rgba(26,35,33,.88)}
+}
+/* 長列表項目：平面色塊，不做毛玻璃（效能） */
+.item,.record-item,.stick-item,html[data-app="tarot"] .record{
+  backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;
+}
+/* 頂欄毛玻璃（塔羅／抽籤／車輛），無陰影 */
+html[data-app="tarot"] .topbar,
+html[data-app="qian"] .topbar,
+html[data-app="vehicle"] .top{
+  backdrop-filter:blur(14px) saturate(1.6) brightness(1.04);
+  -webkit-backdrop-filter:blur(14px) saturate(1.6) brightness(1.04);
+  box-shadow:none;
+}
+/* 標題平面化：移除發光／立體文字陰影 */
+h1,h2,.brand-moon,.hero h1,.result-name,.stick-number{text-shadow:none!important}
+/* 按鈕／膠囊平面化：純色塊、無投影（選中內框環保留，如牌陣／籤系） */
+.btn,.btn-primary,.btn-gold,.big-btn,.buy,.chip,.act,.subtabs button,
+.seg button.on,.pill,.theme-btn{box-shadow:none}
+/* 減少透明度偏好：關閉毛玻璃，半透明底色在平面背景上仍可讀 */
+@media (prefers-reduced-transparency:reduce){
+  .bottom-nav,#bottomNav,.card,
+  html[data-app="tarot"] .panel,html[data-app="tarot"] .topbar,
+  html[data-app="qian"] .topbar,html[data-app="vehicle"] .top{
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  }
 }

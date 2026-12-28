@@ -1,6 +1,6 @@
 importScripts('../notify-sw.js'); /* 通知：push/點擊/背景檢查 */
 /* Service Worker: network-first so updates show immediately, cache fallback for offline. */
-var CACHE = 'qian-v20';
+var CACHE = 'qian-v21';
 var ASSETS = [ './', './index.html', './style.css', './app.js', './data.js', './temples.js', './manifest.json', './icon.svg','../notify.js','../notify-sw.js','../screen.css','../screen.js'];
 self.addEventListener('install', function (event) {
   event.waitUntil(caches.open(CACHE).then(function (cache) { return cache.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));

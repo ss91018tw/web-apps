@@ -493,7 +493,7 @@ function isElectricVehicle(v){
 function isCommercial(v){return v.usage==='commercial';}
 function bracketAmount(cc,table,diesel){
   if(cc==null)return null;
-  cc=Math.round(cc); /* 實際排氣量含小數（如124.9/150.1/250.2），稅費依行照整數級距 */
+  cc=Math.floor(cc); /* 實際排氣量含小數（如124.9/150.1/250.2）：級距門檻為下一整數（151/251/126…），未達門檻不進級，如150.1未達151免牌照稅；用round會讓150.6/125.6誤跳級 */
   for(const row of table){if(cc<=row[0])return diesel&&row[2]!=null?row[2]:row[1];}
   const last=table[table.length-1];return diesel&&last[2]!=null?last[2]:last[1];
 }
