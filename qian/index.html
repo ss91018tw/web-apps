@@ -74,7 +74,7 @@
   <section id="view-temples" class="view" hidden>
     <div class="page-head">
       <h1>附近廟宇</h1>
-      <p>神明分類依台灣前八大信仰（內政部登記廟數）：王爺、土地公、釋迦牟尼佛、媽祖、觀音、玄天上帝、關聖帝君、保生大帝，其餘歸其他。收錄 113 間廟宇，定位後依距離排序。</p>
+      <p>神明分類依台灣前八大信仰（內政部登記廟數）：王爺、土地公、釋迦牟尼佛、媽祖、觀音、玄天上帝、關聖帝君、保生大帝，其餘歸其他。收錄全台 300 間代表廟宇，可依縣市、神明與所求（求財／姻緣／健康／考試）篩選，定位後依距離排序。</p>
     </div>
     <div class="card">
       <h2 style="margin-top:0">神明介紹</h2>
@@ -88,6 +88,7 @@
         <select id="temple-county"><option value="">全部縣市</option></select>
       </label>
       <div id="temple-systems" class="chip-row" role="radiogroup" aria-label="依神明篩選廟宇"></div>
+      <div id="temple-tags" class="chip-row" role="radiogroup" aria-label="依所求篩選廟宇" style="margin-top:10px"></div>
       <input class="search-input" id="temple-search" type="search" inputmode="search"
         placeholder="搜尋廟名／主祀神明／地址" aria-label="搜尋廟宇" style="margin-top:12px">
     </div>
@@ -155,7 +156,7 @@
 </nav>
 
 <script src="./data.js"></script>
-<script src="./temples.js"></script>
+<!-- temples.js（廟宇資料）改由 app.js 在第一次進「廟宇」分頁時才載入，首頁不擋 -->
 <script src="./app.js"></script>
 </body>
 </html>

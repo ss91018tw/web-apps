@@ -14,7 +14,7 @@ body{
     repeating-linear-gradient(45deg, rgba(240,212,138,.045) 0 2px, transparent 2px 26px),
     repeating-linear-gradient(-45deg, rgba(240,212,138,.045) 0 2px, transparent 2px 26px),
     linear-gradient(180deg,var(--red-800),var(--red-900) 70%);
-  background-attachment:fixed;
+  /* 不用 background-attachment:fixed：手機捲動重繪貴 */
   min-height:100dvh;
 }
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -27,7 +27,7 @@ button:disabled{cursor:default;opacity:.55}
   padding:calc(8px + env(safe-area-inset-top)) 16px 8px;
   background:linear-gradient(180deg,rgba(74,10,7,.96),rgba(92,13,10,.92));
   border-bottom:2px solid var(--gold); color:var(--gold-pale);
-  backdrop-filter:blur(6px);
+  /* 頂欄底色近不透明，不需 backdrop-filter */
 }
 .brand-icon{border-radius:9px}
 .brand-text{display:flex;flex-direction:column;line-height:1.2}
@@ -410,3 +410,51 @@ textarea:focus{outline:3px solid rgba(217,164,65,.55);border-color:var(--gold)}
   .nav-btn{min-height:52px}
   .nav-ico{width:27px;height:27px;font-size:14px}
 }
+
+/* 廟宇標籤篩選與卡片資訊 */
+.chip-tag{padding:7px 15px;font-size:14.5px}
+.temple-meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:13.5px;color:var(--ink-soft)}
+.temple-meta b{color:var(--red-700);margin-right:5px}
+.temple-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.temple-tag{font-size:12.5px;font-weight:800;color:#7a4a12;background:#fbe3ae;
+  border:1.5px solid var(--gold);border-radius:999px;padding:2px 10px}
+
+
+/* 懸浮膠囊導覽列（2026-12-28 重新設計）：不貼螢幕、左右留邊、圓角外框、毛玻璃 */
+.bottom-nav{position:fixed;left:50%;right:auto;transform:translateX(-50%);
+  width:min(1024px,calc(100% - 24px));max-width:1024px;margin:0;
+  bottom:calc(10px + env(safe-area-inset-bottom,0px));height:auto;
+  padding:6px;border-radius:26px;overflow:visible;
+  backdrop-filter:blur(12px) saturate(1.5);-webkit-backdrop-filter:blur(12px) saturate(1.5)}
+.bottom-nav{display:flex;gap:4px;align-items:stretch;
+  background:linear-gradient(180deg,rgba(92,13,10,.8),rgba(74,10,7,.86));
+  border:1px solid rgba(217,164,65,.7);
+  box-shadow:0 18px 40px rgba(0,0,0,.5),0 4px 14px rgba(0,0,0,.32),inset 0 1px 0 rgba(246,221,154,.3)}
+.nav-btn{min-height:56px;border-radius:20px;padding:6px 2px;
+  transition:background .18s ease,color .18s ease}
+.nav-btn.is-active{color:#fff3d6;background:linear-gradient(180deg,#c62f22,#9c1b12);
+  box-shadow:0 6px 16px rgba(198,47,34,.45),inset 0 0 0 1px rgba(246,221,154,.55),inset 0 1px 0 rgba(255,255,255,.25)}
+main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+@media (orientation:landscape) and (max-height:500px){
+  .bottom-nav{bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:5px;border-radius:22px}
+  .nav-btn{min-height:48px;border-radius:17px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  main{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  .nav-ico{width:27px;height:27px;font-size:14px}
+}
+
+/* 重疊／效能修正（2026-12-28 檢查） */
+html{overflow-x:clip;scroll-padding-top:76px;scroll-padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+body{overflow-x:clip}
+/* 籤詩庫標題原為 inline，nowrap+ellipsis 不生效會溢出壓徽章 */
+.stick-main .stick-title{display:block}
+.record-title{min-width:0;overflow-wrap:anywhere}
+.cat-item span{min-width:0;overflow-wrap:anywhere}
+.deity-card summary{overflow-wrap:anywhere}
+/* 紀錄印章：預留空間，不壓標題與底部按鈕；印章不擋點擊 */
+.fulfilled-stamp{pointer-events:none;z-index:1}
+.record-item:has(.fulfilled-stamp) .record-top{padding-right:104px}
+.record-item:has(.fulfilled-stamp.is-vow){padding-bottom:58px}
+/* 分批渲染「顯示更多」 */
+.list-more{display:block;width:100%;margin-top:12px;grid-column:1/-1}

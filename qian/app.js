@@ -140,7 +140,7 @@ function initApp() {
 
   var sel = { system: 'guanyin', topic: '綜合', question: '' };
   var flow = null; /* {excluded:Set, holy:number, current:number|null, saved:boolean, busy:boolean} */
-  var lib = { system: null, query: '', grade: '全部', scroll: 0 };
+  var lib = { system: null, query: '', grade: '全部', scroll: 0, shown: 40 };
   var detailBack = 'library';
 
   function $(id) { return document.getElementById(id); }
@@ -148,6 +148,14 @@ function initApp() {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
+  }
+  function debounce(fn, ms) {
+    var timer = null;
+    return function () {
+      var args = arguments, self = this;
+      clearTimeout(timer);
+      timer = setTimeout(function () { fn.apply(self, args); }, ms);
+    };
   }
   function stickOf(systemKey, number) {
     var sticks = DATA[systemKey].sticks;
@@ -610,7 +618,7 @@ function initApp() {
     $('library-types').querySelectorAll('[data-lib-system]').forEach(function (b) {
       b.addEventListener('click', function () {
         var k = b.getAttribute('data-lib-system');
-        if (k !== lib.system) { lib.system = k; lib.query = ''; lib.grade = '全部'; }
+        if (k !== lib.system) { lib.system = k; lib.query = ''; lib.grade = '全部'; lib.shown = 40; }
         renderLibrary();
       });
     });
@@ -633,14 +641,16 @@ function initApp() {
     }
     tools += '</div><div id="lib-list"></div>';
     $('library-panel').innerHTML = tools;
-    $('lib-search').addEventListener('input', function (e) {
+    $('lib-search').addEventListener('input', debounce(function (e) {
       lib.query = e.target.value;
+      lib.shown = 40;
       renderLibList();
-    });
+    }, 120));
     var gradeBox = $('lib-grades');
     if (gradeBox) gradeBox.querySelectorAll('[data-grade]').forEach(function (b) {
       b.addEventListener('click', function () {
         lib.grade = b.getAttribute('data-grade');
+        lib.shown = 40;
         gradeBox.querySelectorAll('[data-grade]').forEach(function (x) {
           x.classList.toggle('is-selected', x.getAttribute('data-grade') === lib.grade);
         });
@@ -649,25 +659,18 @@ function initApp() {
     });
     renderLibList();
   }
-  function renderLibList() {
-    var s = DATA[lib.system];
-    var list = s.sticks.filter(function (st) { return stickMatches(st, lib.query, lib.grade); });
-    var html = '<p class="lib-count">' + esc(s.name) + '・顯示 ' + list.length + '／' + s.sticks.length + ' 支</p>';
-    if (!list.length) {
-      html += '<p class="empty-note">找不到符合的籤，換個關鍵字試試。</p>';
-    } else {
-      html += '<div class="stick-list">' + list.map(function (st) {
-        var title = st.title || st.story || st.label || (st.ganzhi ? st.ganzhi + '籤' : '第 ' + st.number + ' 籤');
-        var sub = (st.ganzhi ? st.ganzhi + '・' : '') + st.poem[0];
-        return '<button type="button" class="stick-item" data-stick="' + st.number + '">' +
-          '<span class="stick-no">' + st.number + '</span>' +
-          '<span class="stick-main"><span class="stick-title">' + esc(title) + '</span>' +
-          '<span class="stick-poem" style="display:block">' + esc(sub) + '</span></span>' +
-          (st.grade ? '<span class="grade-badge">' + esc(st.grade) + '</span>' : '') + '</button>';
-      }).join('') + '</div>';
-    }
-    $('lib-list').innerHTML = html;
-    $('lib-list').querySelectorAll('[data-stick]').forEach(function (b) {
+  function stickItemHTML(st) {
+    var title = st.title || st.story || st.label || (st.ganzhi ? st.ganzhi + '籤' : '第 ' + st.number + ' 籤');
+    var sub = (st.ganzhi ? st.ganzhi + '・' : '') + st.poem[0];
+    return '<button type="button" class="stick-item" data-stick="' + st.number + '">' +
+      '<span class="stick-no">' + st.number + '</span>' +
+      '<span class="stick-main"><span class="stick-title">' + esc(title) + '</span>' +
+      '<span class="stick-poem" style="display:block">' + esc(sub) + '</span></span>' +
+      (st.grade ? '<span class="grade-badge">' + esc(st.grade) + '</span>' : '') + '</button>';
+  }
+  function bindStickItems(scope) {
+    scope.querySelectorAll('[data-stick]:not([data-bound])').forEach(function (b) {
+      b.setAttribute('data-bound', '1');
       b.addEventListener('click', function () {
         lib.scroll = window.scrollY;
         detailBack = 'library';
@@ -675,6 +678,34 @@ function initApp() {
         $('detail-content').innerHTML = paperHTML(lib.system, st, {});
         show('detail');
       });
+    });
+  }
+  /* 分批渲染：一次 40 支，避免整套 100 支 DOM 一次塞入 */
+  function renderLibList() {
+    var s = DATA[lib.system];
+    var list = s.sticks.filter(function (st) { return stickMatches(st, lib.query, lib.grade); });
+    var html = '<p class="lib-count">' + esc(s.name) + '・顯示 ' + list.length + '／' + s.sticks.length + ' 支</p>';
+    if (!list.length) {
+      html += '<p class="empty-note">找不到符合的籤，換個關鍵字試試。</p>';
+      $('lib-list').innerHTML = html;
+      return;
+    }
+    html += '<div class="stick-list" id="stick-list">' +
+      list.slice(0, lib.shown).map(stickItemHTML).join('') + '</div>';
+    if (list.length > lib.shown) {
+      html += '<button type="button" class="btn btn-quiet list-more" id="lib-more">顯示更多（已顯示 ' +
+        lib.shown + '／' + list.length + ' 支）</button>';
+    }
+    $('lib-list').innerHTML = html;
+    bindStickItems($('lib-list'));
+    var more = $('lib-more');
+    if (more) more.addEventListener('click', function () {
+      var from = lib.shown;
+      lib.shown += 40;
+      $('stick-list').insertAdjacentHTML('beforeend', list.slice(from, lib.shown).map(stickItemHTML).join(''));
+      bindStickItems($('stick-list'));
+      if (lib.shown >= list.length) more.remove();
+      else more.textContent = '顯示更多（已顯示 ' + lib.shown + '／' + list.length + ' 支）';
     });
   }
   $('btn-detail-back').addEventListener('click', function () {
@@ -760,7 +791,22 @@ function initApp() {
     ['廣澤尊王', '福建南安少年神，保佑平安。'],
     ['天官武財神', '趙公明，掌財富，商家常拜。']
   ];
-  var templeState = { cat: '', county: '', query: '', pos: null, located: false };
+  var TEMPLE_TAGS = ['', '求財', '姻緣', '健康', '考試', '平安', '事業', '求子', '消災'];
+  var templeState = { cat: '', county: '', query: '', tag: '', pos: null, located: false, shown: 60, list: [] };
+  var templesLoading = null;
+  /* temples.js 延遲載入：第一次進廟宇分頁才抓，首頁不擋（SW 仍會預快取供離線） */
+  function loadTemples() {
+    if (window.QIAN_TEMPLES) return Promise.resolve(window.QIAN_TEMPLES);
+    if (templesLoading) return templesLoading;
+    templesLoading = new Promise(function (resolve, reject) {
+      var sc = document.createElement('script');
+      sc.src = './temples.js';
+      sc.onload = function () { resolve(window.QIAN_TEMPLES || []); };
+      sc.onerror = function () { templesLoading = null; reject(new Error('temples load failed')); };
+      document.head.appendChild(sc);
+    });
+    return templesLoading;
+  }
   function templeDistanceKm(a, b) {
     var R = 6371, rad = Math.PI / 180;
     var dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
@@ -768,9 +814,11 @@ function initApp() {
       Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
     return 2 * R * Math.asin(Math.sqrt(h));
   }
+  var deitiesRendered = false;
   function renderDeities() {
     var box = $('deity-list');
-    if (!box) return;
+    if (!box || deitiesRendered) return;
+    deitiesRendered = true;
     box.innerHTML = DEITIES.map(function (d) {
       var draw = d.draw && DATA[d.draw]
         ? '<button type="button" class="btn btn-quiet" data-deity-draw="' + d.draw + '">用' + esc(DATA[d.draw].name) + '求籤</button>' : '';
@@ -793,6 +841,7 @@ function initApp() {
     box.querySelectorAll('[data-deity-temples]').forEach(function (b) {
       b.addEventListener('click', function () {
         templeState.cat = b.getAttribute('data-deity-temples');
+        templeState.shown = 60;
         renderTemples();
         var el = $('temple-count');
         if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth' });
@@ -806,7 +855,50 @@ function initApp() {
       });
     });
   }
+  function templeItemHTML(x) {
+    var t = x.t;
+    var dist = x.dist == null ? '' :
+      '<span class="grade-badge">' + (x.dist < 1 ? Math.round(x.dist * 1000) + ' 公尺' : x.dist.toFixed(1) + ' 公里') + '</span>';
+    var drawBtn = (DATA[t.system] && t.cat === t.system)
+      ? '<button type="button" class="btn btn-quiet" data-temple-draw="' + t.system + '">用' + esc(DATA[t.system].name) + '求籤</button>'
+      : '<span class="hint" style="margin:0">此廟主祀與本站四套籤無直接對應</span>';
+    var mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t.name + ' ' + t.address);
+    return '<div class="record-item"><div class="record-top">' +
+      '<span class="record-title">' + esc(t.name) + '</span>' +
+      '<span class="grade-badge">' + esc(t.deity) + '</span>' + dist + '</div>' +
+      '<div class="record-date">' + esc(t.county) + '・' + esc(t.address) + '</div>' +
+      (t.intro ? '<p class="record-q">' + esc(t.intro) + '</p>' : '') +
+      ((t.founded || t.festival) ? '<div class="temple-meta">' +
+        (t.founded ? '<span><b>創建</b>' + esc(t.founded) + '</span>' : '') +
+        (t.festival ? '<span><b>祭典</b>' + esc(t.festival) + '</span>' : '') + '</div>' : '') +
+      ((t.tags && t.tags.length) ? '<div class="temple-tags">' + t.tags.map(function (x) {
+        return '<span class="temple-tag">' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
+      '<div class="record-actions">' + drawBtn +
+      '<a class="btn btn-quiet temple-map" href="' + mapUrl + '" target="_blank" rel="noopener noreferrer">地圖導航</a>' +
+      (t.source ? '<a class="btn btn-quiet temple-map" href="' + esc(t.source) + '" target="_blank" rel="noopener noreferrer">資料來源</a>' : '') +
+      '</div></div>';
+  }
+  function bindTempleDraw(scope) {
+    scope.querySelectorAll('[data-temple-draw]:not([data-bound])').forEach(function (b) {
+      b.setAttribute('data-bound', '1');
+      b.addEventListener('click', function () {
+        sel.system = b.getAttribute('data-temple-draw');
+        renderHome();
+        show('home');
+      });
+    });
+  }
   function renderTemples() {
+    renderDeities();
+    if (!window.QIAN_TEMPLES) {
+      $('temple-count').textContent = '廟宇資料載入中…';
+      $('temple-list').innerHTML = '<p class="empty-note">載入中…</p>';
+      loadTemples().then(function () { renderTemples(); }, function () {
+        $('temple-count').textContent = '';
+        $('temple-list').innerHTML = '<p class="empty-note">廟宇資料載入失敗，請檢查網路後重新進入此分頁。</p>';
+      });
+      return;
+    }
     var temples = window.QIAN_TEMPLES || [];
     var countySel = $('temple-county');
     if (countySel.options.length <= 1) {
@@ -825,6 +917,18 @@ function initApp() {
     $('temple-systems').querySelectorAll('[data-temple-cat]').forEach(function (b) {
       b.addEventListener('click', function () {
         templeState.cat = b.getAttribute('data-temple-cat');
+        templeState.shown = 60;
+        renderTemples();
+      });
+    });
+    $('temple-tags').innerHTML = TEMPLE_TAGS.map(function (x) {
+      return '<button type="button" class="chip chip-tag' + (templeState.tag === x ? ' is-selected' : '') +
+        '" data-temple-tag="' + x + '" role="radio" aria-checked="' + (templeState.tag === x) + '">' + (x || '全部所求') + '</button>';
+    }).join('');
+    $('temple-tags').querySelectorAll('[data-temple-tag]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        templeState.tag = b.getAttribute('data-temple-tag');
+        templeState.shown = 60;
         renderTemples();
       });
     });
@@ -833,7 +937,8 @@ function initApp() {
     var list = temples.filter(function (t) {
       if (templeState.cat && t.cat !== templeState.cat) return false;
       if (templeState.county && t.county !== templeState.county) return false;
-      if (q && (t.name + ' ' + t.deity + ' ' + t.address + ' ' + t.county).indexOf(q) === -1) return false;
+      if (templeState.tag && (!t.tags || t.tags.indexOf(templeState.tag) === -1)) return false;
+      if (q && (t.name + ' ' + t.deity + ' ' + t.address + ' ' + t.county + ' ' + (t.intro || '') + ' ' + ((t.tags || []).join(' '))).indexOf(q) === -1) return false;
       return true;
     }).map(function (t) {
       return { t: t, dist: templeState.pos ? templeDistanceKm(templeState.pos, t) : null };
@@ -849,40 +954,33 @@ function initApp() {
       $('temple-list').innerHTML = '<p class="empty-note">找不到符合的廟宇，換個縣市或關鍵字試試。</p>';
       return;
     }
-    $('temple-list').innerHTML = list.map(function (x) {
-      var t = x.t;
-      var dist = x.dist == null ? '' :
-        '<span class="grade-badge">' + (x.dist < 1 ? Math.round(x.dist * 1000) + ' 公尺' : x.dist.toFixed(1) + ' 公里') + '</span>';
-      var drawBtn = (DATA[t.system] && t.cat === t.system)
-        ? '<button type="button" class="btn btn-quiet" data-temple-draw="' + t.system + '">用' + esc(DATA[t.system].name) + '求籤</button>'
-        : '<span class="hint" style="margin:0">此廟主祀與本站四套籤無直接對應</span>';
-      var mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t.name + ' ' + t.address);
-      return '<div class="record-item"><div class="record-top">' +
-        '<span class="record-title">' + esc(t.name) + '</span>' +
-        '<span class="grade-badge">' + esc(t.deity) + '</span>' + dist + '</div>' +
-        '<div class="record-date">' + esc(t.county) + '・' + esc(t.address) + '</div>' +
-        (t.intro ? '<p class="record-q">' + esc(t.intro) + '</p>' : '') +
-        '<div class="record-actions">' + drawBtn +
-        '<a class="btn btn-quiet temple-map" href="' + mapUrl + '" target="_blank" rel="noopener noreferrer">地圖導航</a>' +
-        (t.source ? '<a class="btn btn-quiet temple-map" href="' + esc(t.source) + '" target="_blank" rel="noopener noreferrer">資料來源</a>' : '') +
-        '</div></div>';
-    }).join('');
-    $('temple-list').querySelectorAll('[data-temple-draw]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        sel.system = b.getAttribute('data-temple-draw');
-        renderHome();
-        show('home');
-      });
+    templeState.list = list;
+    $('temple-list').innerHTML = list.slice(0, templeState.shown).map(templeItemHTML).join('') +
+      (list.length > templeState.shown
+        ? '<button type="button" class="btn btn-quiet list-more" id="temple-more">顯示更多（已顯示 ' +
+          templeState.shown + '／' + list.length + ' 間）</button>' : '');
+    bindTempleDraw($('temple-list'));
+    var more = $('temple-more');
+    if (more) more.addEventListener('click', function () {
+      var from = templeState.shown;
+      templeState.shown += 60;
+      more.insertAdjacentHTML('beforebegin',
+        templeState.list.slice(from, templeState.shown).map(templeItemHTML).join(''));
+      bindTempleDraw($('temple-list'));
+      if (templeState.shown >= templeState.list.length) more.remove();
+      else more.textContent = '顯示更多（已顯示 ' + templeState.shown + '／' + templeState.list.length + ' 間）';
     });
   }
   $('temple-county').addEventListener('change', function (e) {
     templeState.county = e.target.value;
+    templeState.shown = 60;
     renderTemples();
   });
-  $('temple-search').addEventListener('input', function (e) {
+  $('temple-search').addEventListener('input', debounce(function (e) {
     templeState.query = e.target.value;
+    templeState.shown = 60;
     renderTemples();
-  });
+  }, 120));
   $('btn-locate').addEventListener('click', function () {
     var note = $('locate-note');
     if (!navigator.geolocation) {
@@ -893,6 +991,7 @@ function initApp() {
     navigator.geolocation.getCurrentPosition(function (pos) {
       templeState.pos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       templeState.located = true;
+      templeState.shown = 60;
       note.textContent = '已定位，依距離由近到遠排序。位置只存在這一頁的記憶體，關閉即消失。';
       renderTemples();
     }, function () {
@@ -911,10 +1010,8 @@ function initApp() {
       '<strong>' + row[1] + '</strong><span>' + row[2] + '</span></div>';
   }).join('');
 
-  /* ---------- 啟動 ---------- */
+  /* ---------- 啟動（籤詩庫／神明介紹／廟宇資料進分頁才渲染載入） ---------- */
   renderHome();
-  renderLibrary();
-  renderDeities();
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js').catch(function () { /* 離線快取失敗不影響使用 */ });
