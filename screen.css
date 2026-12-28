@@ -119,6 +119,64 @@ main,.wrap{box-sizing:border-box;min-width:0}
   main,.wrap{padding-bottom:calc(112px + env(viewport-segment-height 0 1,0px) * 0 + env(safe-area-inset-bottom,0px))!important}
 }
 
+/* 手機橫向寬度修正（2026-12-28）：內容與導覽列上限 720px 置中，
+   左右留白明顯、不貼滿螢幕；平板／桌面（高>=500px）維持上方 1024px。
+   本區塊放在平板規則之後，確保 844×390 等手機橫向不被 >=700px 規則拉寬。 */
+@media (orientation:landscape) and (max-height:499px){
+  :root{--screen-content-max:720px;--screen-nav-max:720px}
+  main,.wrap,footer,body>h1,body>.sub,body>.view{
+    width:min(720px,100%)!important;
+    max-width:720px!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+  }
+  .bottom-nav,#bottomNav{
+    width:min(720px,calc(100vw - 24px))!important;
+    max-width:min(720px,calc(100vw - 24px))!important;
+  }
+  /* 頂欄底色可維持全寬，品牌／標題內容對齊 720px 內容區 */
+  .topbar .brand{max-width:720px!important}
+  .topbar,body>header.top{
+    padding-left:max(16px,var(--screen-safe-left),calc((100vw - 720px)/2 + 16px))!important;
+    padding-right:max(16px,var(--screen-safe-right),calc((100vw - 720px)/2 + 16px))!important;
+  }
+  .notify-bell{right:max(14px,calc((100vw - 720px)/2 + 14px))!important}
+}
+/* 選中特效：置中長膠囊高亮（不填滿欄寬、兩端半圓、非圓角矩形）。
+   按鈕本身透明，膠囊由 ::before 繪製，寬度上限 108px、高度扣 4px，
+   border-radius:999px 使兩端呈完整半圓；覆蓋各 App 橫向 17px 圓角。 */
+.bottom-nav button,.bottom-nav .tab,.bottom-nav .nav-btn,.bottom-nav .nav-item,#bottomNav button{
+  border-radius:999px!important;
+}
+:root{--nav-selected-bg:linear-gradient(180deg,#ffc44d,#f59e0b);--nav-selected-shadow:rgba(0,0,0,.22)}
+html[data-app="delivery"]{--nav-selected-bg:linear-gradient(180deg,#ffc44d,#f59e0b)}
+html[data-app="huahua"]{--nav-selected-bg:linear-gradient(135deg,#ffb703,#ff8c42)}
+html[data-app="tarot"]{--nav-selected-bg:linear-gradient(180deg,#f0d48a,#d4af5f)}
+html[data-app="qian"]{--nav-selected-bg:linear-gradient(180deg,#c62f22,#9c1b12)}
+html[data-app="bazi"]{--nav-selected-bg:var(--accent,#b3402a)}
+html[data-app="vehicle"]{--nav-selected-bg:linear-gradient(180deg,#14a08f,#0f766e)}
+.bottom-nav button.on,.bottom-nav button.active,.bottom-nav .tab.active,
+.bottom-nav .nav-btn.is-active,.bottom-nav .nav-item.active,#bottomNav button.on{
+  position:relative!important;
+  isolation:isolate;
+  background:transparent!important;
+  box-shadow:none!important;
+  border-radius:999px!important;
+}
+.bottom-nav button.on::before,.bottom-nav button.active::before,.bottom-nav .tab.active::before,
+.bottom-nav .nav-btn.is-active::before,.bottom-nav .nav-item.active::before,#bottomNav button.on::before{
+  content:"";
+  position:absolute;
+  top:2px;bottom:2px;left:50%;
+  transform:translateX(-50%);
+  width:min(108px,88%);
+  border-radius:999px;
+  background:var(--nav-selected-bg);
+  box-shadow:0 6px 16px var(--nav-selected-shadow),inset 0 1px 0 rgba(255,255,255,.35);
+  z-index:-1;
+  pointer-events:none;
+}
+
 /* 輸入方式與偏好 */
 @media (hover:none) and (pointer:coarse){
   button,a,input,select,textarea{touch-action:manipulation}
