@@ -161,7 +161,10 @@ function initApp() {
     VIEWS.forEach(function (v) { $('view-' + v).hidden = v !== name; });
     var navName = name === 'flow' ? 'home' : name === 'detail' ? detailBack : name;
     document.querySelectorAll('.nav-btn').forEach(function (b) {
-      b.classList.toggle('is-active', b.getAttribute('data-nav') === navName);
+      var active = b.getAttribute('data-nav') === navName;
+      b.classList.toggle('is-active', active);
+      if (active) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
     });
     window.scrollTo(0, 0);
   }

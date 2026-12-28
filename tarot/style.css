@@ -5,7 +5,7 @@
   --card-w:104px; --card-h:168px;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:84px;scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 body{
   margin:0; color:var(--ink); min-height:100vh;
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
@@ -29,10 +29,26 @@ body{
 .brand-moon{font-size:34px;color:var(--gold2);text-shadow:0 0 18px rgba(240,212,138,.7)}
 .brand h1{margin:0;font-size:24px;letter-spacing:.18em;color:var(--gold2)}
 .brand p{margin:0;color:var(--muted);font-size:13px;letter-spacing:.1em}
-.tabs{display:flex;gap:8px;max-width:880px;margin:12px auto 0}
-.tab{flex:1;padding:10px;border-radius:999px;border:1px solid var(--line);
-  background:transparent;color:var(--muted);font-size:16px;cursor:pointer}
-.tab.active{background:linear-gradient(180deg,#3d2a78,#2d2060);color:var(--gold2);border-color:var(--gold)}
+/* 底部導覽列（平行分區：占卜／牌庫／紀錄；抽牌流程不在此列） */
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;
+  display:flex;justify-content:center;
+  background:rgba(23,16,43,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  box-shadow:0 -8px 24px rgba(0,0,0,.35)}
+.bottom-nav .tab{flex:1;max-width:200px;min-height:60px;padding:7px 4px 6px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  border:none;background:transparent;color:var(--muted);font:inherit;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;position:relative}
+.bottom-nav .tab-icon{display:flex;align-items:center;justify-content:center;
+  width:52px;height:30px;border-radius:999px;transition:background .2s,color .2s}
+.bottom-nav .tab-icon svg{width:24px;height:24px;display:block}
+.bottom-nav .tab-label{font-size:12.5px;line-height:1.2;letter-spacing:.14em}
+.bottom-nav .tab.active{color:var(--gold2)}
+.bottom-nav .tab.active .tab-icon{background:rgba(212,175,95,.2);color:var(--gold2)}
+.bottom-nav .tab.active .tab-label{font-weight:700}
+.bottom-nav .tab:active .tab-icon{background:rgba(212,175,95,.28)}
+.bottom-nav .tab:focus-visible{outline:2px solid var(--gold);outline-offset:-2px;border-radius:12px}
 main{max-width:880px;margin:0 auto;padding:16px 14px 8px;position:relative}
 .view{display:none}.view.active{display:block}
 .panel{background:linear-gradient(180deg,rgba(45,32,96,.92),rgba(36,26,69,.94));
@@ -151,7 +167,7 @@ textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px}
   background:rgba(212,175,95,.1)}
 .summary h3{margin:0 0 6px;color:var(--gold2)}
 .summary p{margin:4px 0}
-.reading{display:flex;gap:14px;border-top:1px solid rgba(212,175,95,.25);padding:16px 2px;scroll-margin-top:130px}
+.reading{display:flex;gap:14px;border-top:1px solid rgba(212,175,95,.25);padding:16px 2px;scroll-margin-top:84px;scroll-margin-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .reading.highlight{background:rgba(212,175,95,.12);border-radius:12px}
 .reading .txt{flex:1;min-width:0}
 .reading h4{margin:0;color:var(--gold2);font-size:17px}
@@ -187,4 +203,5 @@ textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px}
 .modal-card .head{display:flex;gap:16px;align-items:center;margin-bottom:10px}
 .modal-card h3{margin:0;color:var(--gold2);font-size:22px}
 .modal-card p{margin:6px 0;font-size:15px}
-footer{text-align:center;color:var(--muted);font-size:13px;padding:18px 16px 34px;position:relative}
+footer{text-align:center;color:var(--muted);font-size:13px;position:relative;
+  padding:18px 16px calc(92px + env(safe-area-inset-bottom,0px))}

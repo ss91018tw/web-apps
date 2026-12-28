@@ -16,7 +16,8 @@
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   body{margin:0; background:var(--bg); color:var(--text);
-    font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif; padding:16px 14px 40px;}
+    font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;
+    padding:16px 14px calc(88px + env(safe-area-inset-bottom));}
   h1{font-size:24px; margin:4px 0 2px;}
   .sub{color:var(--muted); font-size:14px; margin-bottom:16px;}
   .card{background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px;}
@@ -28,10 +29,19 @@
   input[type="text"]{font-size:18px;}
   .row{display:flex; gap:10px;}
   .row>div{flex:1;}
-  .tabs{display:flex; gap:10px; margin-bottom:6px;}
-  .tab{flex:1; padding:16px 8px; font-size:18px; font-weight:700; border-radius:12px;
-    border:2px solid var(--border); background:var(--card2); color:var(--muted); cursor:pointer;}
-  .tab.active{border-color:var(--accent); color:var(--text); background:#2a2410;}
+  /* 底部導覽列：距離計算方式分頁切換 */
+  .bottom-nav{position:fixed; left:0; right:0; bottom:0; z-index:50;
+    display:flex; background:rgba(21,31,51,.97); border-top:1px solid var(--border);
+    height:calc(62px + env(safe-area-inset-bottom));
+    padding-bottom:env(safe-area-inset-bottom);}
+  .nav-item{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:2px; min-height:62px; padding:6px 8px; border:none; border-top:3px solid transparent;
+    background:transparent; color:var(--muted); cursor:pointer; font-family:inherit;}
+  .nav-item .nav-icon{font-size:22px; line-height:1.1;}
+  .nav-item .nav-label{font-size:13px; font-weight:700; line-height:1.2;}
+  .nav-item.active{color:var(--accent); border-top-color:var(--accent);
+    background:rgba(255,176,32,.12);}
+  .nav-item:active{background:rgba(255,176,32,.2);}
   .big-btn{width:100%; padding:20px; font-size:22px; font-weight:800; border:none; border-radius:14px;
     background:var(--accent); color:#1a1200; cursor:pointer; margin-top:16px;}
   .big-btn:active{transform:scale(.99);}
@@ -70,11 +80,7 @@
   <label for="amount">訂單金額（元）</label>
   <input id="amount" type="text" inputmode="decimal" placeholder="例如 120" autocomplete="off">
 
-  <label>距離計算方式</label>
-  <div class="tabs">
-    <button type="button" class="tab active" id="tabAddress">📍 地址自動算</button>
-    <button type="button" class="tab" id="tabManual">✏️ 手動輸入</button>
-  </div>
+  <label>距離計算方式（用畫面底部導覽列切換）</label>
 
   <div id="addressBox">
     <label for="fromAddr">取餐點（店家地址或地標）</label>
@@ -142,6 +148,17 @@
 </div>
 
 <div class="note">資料只存在這支手機（localStorage），不會上傳。地址查詢使用 Nominatim / OSRM 公共服務，請勿連續快速查詢。</div>
+
+<nav class="bottom-nav" aria-label="距離計算方式">
+  <button type="button" class="nav-item active" id="tabAddress" aria-pressed="true">
+    <span class="nav-icon" aria-hidden="true">📍</span>
+    <span class="nav-label">地址自動算</span>
+  </button>
+  <button type="button" class="nav-item" id="tabManual" aria-pressed="false">
+    <span class="nav-icon" aria-hidden="true">✏️</span>
+    <span class="nav-label">手動輸入</span>
+  </button>
+</nav>
 
 <script src="app.js"></script>
 </body>

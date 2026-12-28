@@ -86,12 +86,16 @@
       '<p class="hint">鏡面自問：' + esc(card.jung) + '</p></div>';
   }
 
-  /* ---------- 分頁 ---------- */
+  /* ---------- 底部導覽列（平行分區切換；抽牌流程不經此列） ---------- */
   document.querySelectorAll('.tab').forEach(function (tab) {
     tab.addEventListener('click', function () { showView(tab.dataset.view); });
   });
   function showView(name) {
-    document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('active', t.dataset.view === name); });
+    document.querySelectorAll('.tab').forEach(function (t) {
+      var on = t.dataset.view === name;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
     document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + name); });
     if (name === 'records') renderRecords();
     window.scrollTo({ top: 0, behavior: 'smooth' });

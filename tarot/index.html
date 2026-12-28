@@ -15,11 +15,6 @@
 <div class="stars" aria-hidden="true"></div>
 <header class="topbar">
   <div class="brand"><span class="brand-moon" aria-hidden="true">☾</span><div><h1>塔羅占卜</h1><p>靜下心，讓牌說話</p></div></div>
-  <nav class="tabs" role="tablist" aria-label="主要功能">
-    <button class="tab active" data-view="home" role="tab">占卜</button>
-    <button class="tab" data-view="library" role="tab">牌庫</button>
-    <button class="tab" data-view="records" role="tab">紀錄</button>
-  </nav>
 </header>
 
 <main>
@@ -97,6 +92,21 @@
 </div>
 
 <footer>塔羅是自我反思的鏡子，不是命運的判決。重要決定請回到現實資訊與專業意見。</footer>
+
+<nav class="bottom-nav" role="tablist" aria-label="主要功能">
+  <button class="tab active" data-view="home" role="tab" aria-selected="true">
+    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a7 7 0 0 0 9.7 9.7Z"/><path d="M18.5 3.5v3M17 5h3"/></svg></span>
+    <span class="tab-label">占卜</span>
+  </button>
+  <button class="tab" data-view="library" role="tab" aria-selected="false">
+    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="7" height="16" rx="1.5"/><rect x="13.5" y="4" width="7" height="16" rx="1.5"/><path d="M7 8h.01M17 8h.01"/></svg></span>
+    <span class="tab-label">牌庫</span>
+  </button>
+  <button class="tab" data-view="records" role="tab" aria-selected="false">
+    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6h15M4.5 12h15M4.5 18h9"/></svg></span>
+    <span class="tab-label">紀錄</span>
+  </button>
+</nav>
 
 <script src="./cards.js"></script>
 <script src="./app.js"></script>

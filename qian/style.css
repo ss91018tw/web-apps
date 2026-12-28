@@ -35,7 +35,7 @@ button:disabled{cursor:default;opacity:.55}
 .brand-text span{font-size:12px;letter-spacing:.3em;color:var(--gold-light)}
 
 /* ---------- 版面 ---------- */
-main{max-width:640px;margin:0 auto;padding:16px 14px calc(96px + env(safe-area-inset-bottom))}
+main{max-width:640px;margin:0 auto;padding:16px 14px calc(76px + env(safe-area-inset-bottom))}
 .view{animation:fade-in .45s ease both}
 @keyframes fade-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .page-head{text-align:center;color:var(--paper);margin:10px 0 18px}
@@ -281,22 +281,28 @@ textarea:focus{outline:3px solid rgba(217,164,65,.55);border-color:var(--gold)}
 .prose ol,.prose ul{margin:0;padding-left:1.35em;font-size:15.5px;line-height:1.95}
 .prose li{margin-bottom:7px}
 
-/* ---------- 底欄 ---------- */
+/* ---------- 底部導覽列（固定 60px + iPhone 安全區） ---------- */
 .bottom-nav{
-  position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;
-  padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:stretch;
+  height:calc(60px + env(safe-area-inset-bottom));
+  padding:0 8px env(safe-area-inset-bottom);
   background:linear-gradient(180deg,rgba(92,13,10,.94),rgba(74,10,7,.98));
   border-top:2px solid var(--gold);backdrop-filter:blur(6px);
 }
-.nav-btn{flex:1;background:none;border:none;color:#e8cfa0;font-size:13px;font-weight:700;
-  display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;border-radius:12px}
-.nav-ico{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;
-  border:2px solid rgba(217,164,65,.65);font-family:var(--serif);font-size:17px;color:var(--gold-pale)}
+.nav-btn{flex:1;min-width:0;min-height:60px;background:none;border:none;color:#e8cfa0;
+  font-size:12px;font-weight:700;line-height:1.1;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  padding:4px 0;border-radius:12px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.nav-btn:focus-visible{outline:3px solid var(--gold-pale);outline-offset:-3px}
+.nav-ico{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;flex:none;
+  border:2px solid rgba(217,164,65,.65);font-family:var(--serif);font-size:16px;color:var(--gold-pale)}
+.nav-label{white-space:nowrap}
 .nav-btn.is-active{color:#fff3d6}
 .nav-btn.is-active .nav-ico{background:var(--red-500);border-color:var(--gold-pale);
   box-shadow:0 0 14px rgba(217,164,65,.75)}
 
 @media (min-width:560px){
+  .bottom-nav{padding-left:max(8px,calc(50% - 320px));padding-right:max(8px,calc(50% - 320px))}
   .cat-grid{grid-template-columns:repeat(3,1fr)}
   .btn-row{flex-direction:row}
   .btn-row .btn{flex:1}

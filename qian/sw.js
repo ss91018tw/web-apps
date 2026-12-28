@@ -1,5 +1,5 @@
 'use strict';
-var CACHE = 'qian-v2';
+var CACHE = 'qian-v3';
 var ASSETS = [
   './',
   './index.html',

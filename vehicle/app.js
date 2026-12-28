@@ -411,8 +411,13 @@ $('#btnAddVehicle').onclick=()=>vehicleForm(null);
 $('#btnData').onclick=dataMenu;
 $('#btnIntervals').onclick=intervalsForm;
 $$('[data-add]').forEach(b=>b.onclick=()=>({record:recordForm,fuel:fuelForm,doc:docForm})[b.dataset.add](null));
+/* 底部導覽列切換：高亮目前分頁，其餘分區隱藏（車輛 chips、統計每月/每年為分區內次要切換，不進導覽列） */
 $$('[data-nav]').forEach(b=>b.onclick=()=>{
-  $$('[data-nav]').forEach(x=>x.classList.toggle('on',x===b));
+  $$('[data-nav]').forEach(x=>{
+    const on=x===b;
+    x.classList.toggle('on',on);
+    if(on)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');
+  });
   $$('.view').forEach(s=>s.hidden=s.dataset.view!==b.dataset.nav);
   window.scrollTo({top:0,behavior:'smooth'});
 });

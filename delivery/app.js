@@ -29,11 +29,13 @@ function showError(msg) {
 }
 function hideError() { $("errorBox").style.display = "none"; }
 
-// ---- 模式切換 ----
+// ---- 模式切換（底部導覽列）----
 function setMode(m) {
   mode = m;
   $("tabAddress").classList.toggle("active", m === "address");
   $("tabManual").classList.toggle("active", m === "manual");
+  $("tabAddress").setAttribute("aria-pressed", m === "address" ? "true" : "false");
+  $("tabManual").setAttribute("aria-pressed", m === "manual" ? "true" : "false");
   $("addressBox").style.display = m === "address" ? "block" : "none";
   $("manualBox").style.display = m === "manual" ? "block" : "none";
   hideError();
