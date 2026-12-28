@@ -62,5 +62,5 @@ label{display:block;font-size:13px;font-weight:700;color:#40504c;margin:12px 0 5
 }
 .quickFuel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .quickFuel label{display:flex;flex-direction:column;gap:4px;font-size:.85em}
-.quickFuel input{min-width:0}
+.quickFuel input,.quickFuel select{min-width:0;width:100%}
 .quickFuel button{grid-column:1/-1}

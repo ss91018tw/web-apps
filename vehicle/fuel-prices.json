@@ -1,0 +1,33 @@
+{
+  "source": "台灣中油官方開放資料牌價",
+  "sourceUrl": "https://vipmbr.cpc.com.tw/opendata/sixtypeoillistprice",
+  "effectiveDate": "2026-12-28",
+  "updatedAt": "2026-12-28T07:03:04.062Z",
+  "products": [
+    {
+      "key": "cpc-92",
+      "name": "92 無鉛汽油",
+      "price": 31.2
+    },
+    {
+      "key": "cpc-95",
+      "name": "95 無鉛汽油",
+      "price": 32.7
+    },
+    {
+      "key": "cpc-98",
+      "name": "98 無鉛汽油",
+      "price": 34.7
+    },
+    {
+      "key": "cpc-e3",
+      "name": "酒精汽油",
+      "price": 32.7
+    },
+    {
+      "key": "cpc-diesel",
+      "name": "超級柴油",
+      "price": 29.9
+    }
+  ]
+}

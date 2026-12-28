@@ -1,6 +1,6 @@
 /* Service Worker: network-first so updates show immediately, cache fallback for offline. */
-var CACHE = 'vehicle-v7';
-var ASSETS = ['./', './index.html', './style.css', './app.js', './vehicles.js', './schedules.js', './manifest.json', './icon.svg'];
+var CACHE = 'vehicle-v8';
+var ASSETS = ['./', './index.html', './style.css', './app.js', './vehicles.js', './schedules.js', './fuel-prices.json', './manifest.json', './icon.svg'];
 self.addEventListener('install', function (event) {
   event.waitUntil(caches.open(CACHE).then(function (cache) { return cache.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
 });

@@ -198,6 +198,29 @@ function docStatus(dateStr,todayStr){
   if(d==null) return {days:null,status:'none'};
   return {days:d,status:d<0?'overdue':(d<=30?'soon':'ok')};
 }
+
+/* --- 油價下拉：中油牌價每週一 00:00（台灣時間）自動更新 ---
+   GitHub Actions 週一 00:00 Asia/Taipei 抓中油官方開放資料寫入 fuel-prices.json，
+   App 開啟時讀取帶入；讀不到用內建查證牌價 fallback（2026-12-28 生效，中油官網新聞稿）。 */
+const FALLBACK_FUEL_PRICES={effectiveDate:'2026-12-28',products:[
+  {key:'cpc-92',name:'92 無鉛汽油',price:31.2},
+  {key:'cpc-95',name:'95 無鉛汽油',price:32.7},
+  {key:'cpc-98',name:'98 無鉛汽油',price:34.7},
+  {key:'cpc-e3',name:'酒精汽油',price:32.7},
+  {key:'cpc-diesel',name:'超級柴油',price:29.9}]};
+function validFuelPrices(d){
+  return !!(d&&/^\d{4}-\d{2}-\d{2}$/.test(d.effectiveDate||'')&&Array.isArray(d.products)
+    &&d.products.length&&d.products.every(x=>x.key&&x.name&&Number(x.price)>0&&Number(x.price)<100));
+}
+function defaultFuelProduct(v){
+  if(v&&v.fuel==='diesel')return 'cpc-diesel';
+  if(v&&isElectricVehicle(v))return 'custom';
+  return 'cpc-95';
+}
+function fuelProductPrice(prices,key){
+  const x=((prices&&prices.products)||[]).find(p=>p.key===key);
+  return x?Number(x.price):null;
+}
 /* 油耗：相鄰兩筆，油耗=(里程差)/(後一筆公升)，每公里油錢=(後一筆金額)/(里程差) */
 function fuelStats(list){
   const sorted=[...list].sort((a,b)=> (a.odometer-b.odometer)||String(a.date).localeCompare(String(b.date)));
@@ -233,7 +256,7 @@ function statsBuckets(records,fuel,mode,year,vehicleId){
     return {label:y,maint,fuel:fu};
   });
 }
-if(typeof module!=='undefined'&&module.exports){module.exports={ITEMS,defaultIntervals,computeDue,docStatus,fuelStats,statsBuckets,addMonths,daysBetween,estimatePlateTax,estimateFuelFee,autoDocAmount,autoDocKinds,taxPeriodMonths,nextTaxPeriod,periodStatus,inspectionPlan,nextInspectionPeriod,vehicleCc,isElectricVehicle};}
+if(typeof module!=='undefined'&&module.exports){module.exports={ITEMS,defaultIntervals,computeDue,docStatus,fuelStats,statsBuckets,addMonths,daysBetween,estimatePlateTax,estimateFuelFee,autoDocAmount,autoDocKinds,taxPeriodMonths,nextTaxPeriod,periodStatus,inspectionPlan,nextInspectionPeriod,vehicleCc,isElectricVehicle,FALLBACK_FUEL_PRICES,validFuelPrices,defaultFuelProduct,fuelProductPrice};}
 
 /* ---------- 以下為瀏覽器 UI ---------- */
 if(typeof document!=='undefined'){
@@ -245,6 +268,30 @@ const num=n=>Number(n||0).toLocaleString('zh-TW');
 const today=()=>fmtDate(new Date());
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let state=load();
+/* 油價：先用 localStorage 快取（或內建牌價）渲染，開啟時抓 fuel-prices.json 更新並帶入下拉 */
+const FUEL_PRICE_KEY='vehicleApp.fuelPrices.v1';
+let fuelPrices=(()=>{try{const d=JSON.parse(localStorage.getItem(FUEL_PRICE_KEY));if(validFuelPrices(d))return d;}catch(e){}return FALLBACK_FUEL_PRICES;})();
+function fuelOptionsHTML(selected){
+  return fuelPrices.products.map(p=>'<option value="'+esc(p.key)+'"'+(p.key===selected?' selected':'')+'>'
+    +esc(p.name)+' NT$'+Number(p.price).toFixed(1)+'</option>').join('')
+    +'<option value="custom"'+(selected==='custom'?' selected':'')+'>自訂單價</option>';
+}
+function fuelPriceHint(){
+  return '中油牌價 '+fuelPrices.effectiveDate+' 生效，每週一 00:00 自動更新；實際以加油站公告為準，可選自訂單價。';
+}
+async function refreshFuelPrices(){
+  try{
+    const r=await fetch('fuel-prices.json',{cache:'no-store'});
+    if(!r.ok)return;
+    const d=await r.json();
+    if(!validFuelPrices(d))return;
+    const changed=JSON.stringify(d.products)!==JSON.stringify(fuelPrices.products)||d.effectiveDate!==fuelPrices.effectiveDate;
+    fuelPrices=d;
+    try{localStorage.setItem(FUEL_PRICE_KEY,JSON.stringify(d));}catch(e){}
+    if(changed&&document.querySelector('#modalWrap')&&document.querySelector('#modalWrap').hidden)render();
+  }catch(e){/* 離線或讀不到：用快取/內建牌價 */}
+}
+
 let statMode='month';
 function load(){
   try{const s=JSON.parse(localStorage.getItem(KEY)); if(s&&Array.isArray(s.vehicles)) return {records:[],fuel:[],docs:[],selectedVehicleId:null,...s};}catch(e){}
@@ -473,25 +520,44 @@ function itemName(r){return r.item==='自訂項目'?(r.customItem||'自訂項目
 function fuelForm(existing){
   const v=vehicle(); if(!v)return;
   const f=existing||{date:today(),odometer:hasOdo(v)?v.odometer:'',liters:'',amount:''};
+  const initProduct=f.fuelProduct||(existing?'custom':defaultFuelProduct(v));
+  const initPrice=f.unitPrice??((f.liters>0&&f.amount!=null)?(f.amount/f.liters).toFixed(2):'');
   openModal(existing?'編輯加油紀錄':'新增加油紀錄',`
     <div class="formGrid">
       <label>日期<input id="f_date" type="date" value="${esc(f.date)}"></label>
       <label>里程 km<input id="f_odo" type="number" inputmode="decimal" min="0" value="${esc(f.odometer)}"></label>
+      <label>油品（每公升）<select id="f_product">${fuelOptionsHTML(initProduct)}</select></label>
+      <label id="f_priceWrap" ${initProduct==='custom'?'':'hidden'}>自訂單價 NT$/L<input id="f_price" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(initPrice)}" placeholder="例：30.8"></label>
       <label>公升 L<input id="f_liters" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(f.liters)}" placeholder="例：5.20"></label>
       <label>金額 NT$<input id="f_amount" type="number" inputmode="decimal" min="0" value="${esc(f.amount)}" placeholder="例：160"></label>
-    </div><p class="hint" id="unitHint"></p>
+    </div><p class="hint" id="unitHint"></p><p class="hint">${esc(fuelPriceHint())}</p>
   `,()=>{
-    const data={vehicleId:v.id,date:val('f_date')||today(),odometer:numVal('f_odo'),liters:numVal('f_liters'),amount:numVal('f_amount')};
+    const product=val('f_product');
+    const unitPrice=product==='custom'?numVal('f_price'):fuelProductPrice(fuelPrices,product);
+    const prod=fuelPrices.products.find(x=>x.key===product);
+    const data={vehicleId:v.id,date:val('f_date')||today(),odometer:numVal('f_odo'),liters:numVal('f_liters'),amount:numVal('f_amount'),
+      fuelProduct:product,fuelProductName:prod?prod.name:'自訂單價',unitPrice};
     if(data.odometer==null||!data.liters||data.amount==null){toast('里程、公升、金額都要填');return false;}
     if(existing)Object.assign(existing,data);else state.fuel.push({id:uid(),...data});
     if(!hasOdo(v)||data.odometer>v.odometer)v.odometer=data.odometer;
     save();render();toast('已儲存加油紀錄');
   });
-  const upd=()=>{const l=numVal('f_liters'),a=numVal('f_amount');
-    $('#unitHint').textContent=(l>0&&a!=null)?'單價約 NT$ '+(a/l).toFixed(2)+' / L':'';};
-  $('#f_liters').oninput=upd;$('#f_amount').oninput=upd;upd();
+  const priceOf=()=>{const k=val('f_product');return k==='custom'?numVal('f_price'):fuelProductPrice(fuelPrices,k);};
+  const upd=changed=>{
+    $('#f_priceWrap').hidden=val('f_product')!=='custom';
+    const l=numVal('f_liters'),a=numVal('f_amount'),pr=priceOf();
+    if(changed==='product'||changed==='price'){
+      if(l>0&&pr>0)$('#f_amount').value=Math.round(l*pr);
+      else if(a!=null&&pr>0)$('#f_liters').value=(a/pr).toFixed(2);
+    }else if(changed==='liters'&&l>0&&pr>0)$('#f_amount').value=Math.round(l*pr);
+    else if(changed==='amount'&&a!=null&&pr>0)$('#f_liters').value=(a/pr).toFixed(2);
+    const l2=numVal('f_liters'),a2=numVal('f_amount');
+    $('#unitHint').textContent=(l2>0&&a2!=null)?'單價約 NT$ '+(a2/l2).toFixed(2)+' / L':'';
+  };
+  $('#f_product').onchange=()=>upd('product');
+  $('#f_price').oninput=()=>upd('price');
+  $('#f_liters').oninput=()=>upd('liters');$('#f_amount').oninput=()=>upd('amount');upd();
 }
-
 /* --- 證件 --- */
 function docForm(existing){
   const v=vehicle(); if(!v)return;
@@ -642,25 +708,34 @@ function render(){
       if(n==null){toast('請輸入里程');return;} v.odometer=n;save();render();toast('里程已更新為 '+num(n)+' km');};
   });
 
-  /* 加油分頁快速加油：里程＋金額/公升/單價，填兩個算第三個 */
+  /* 加油分頁快速加油：里程＋金額/公升，油品下拉帶入中油牌價（每週一 00:00 自動更新） */
   $$('[data-quick-fuel]').forEach(box=>{
+    const initProduct=defaultFuelProduct(v);
     box.innerHTML='<div class="row between"><b>快速加油</b><span>目前總里程 '+(hasOdo(v)?num(v.odometer)+' km':'尚未填寫')+'</span></div>'
+      +(isElectricVehicle(v)?'<p class="hint">這台是電動車，沒有加油需求；充電費用可用下方自訂單價記錄，或只更新里程。</p>':'')
       +'<form class="quickFuel">'
       +'<label>里程 km<input data-qf="odo" type="number" inputmode="decimal" min="0" placeholder="'+(hasOdo(v)?num(v.odometer):'目前公里數')+'"></label>'
       +'<label>金額 NT$<input data-qf="amount" type="number" inputmode="decimal" min="0" placeholder="例：160"></label>'
       +'<label>公升 L<input data-qf="liters" type="number" inputmode="decimal" min="0" step="0.01" placeholder="例：5.20"></label>'
-      +'<label>每公升 NT$<input data-qf="price" type="number" inputmode="decimal" min="0" step="0.1" placeholder="例：30.8"></label>'
+      +'<label>油品（每公升）<select data-qf="product">'+fuelOptionsHTML(initProduct)+'</select></label>'
+      +'<label data-qf-price-wrap '+(initProduct==='custom'?'':'hidden')+'>自訂單價 NT$/L<input data-qf="price" type="number" inputmode="decimal" min="0" step="0.01" placeholder="例：30.8"></label>'
       +'<button class="primary" type="submit">記錄加油</button></form>'
-      +'<p class="hint">金額、公升、單價填兩個自動算第三個；只填里程就只更新總里程。</p>';
+      +'<p class="hint">選油品自動帶入單價，金額與公升填一個自動算另一個；只填里程就只更新總里程。'+esc(fuelPriceHint())+'</p>';
     const inp=k=>box.querySelector('[data-qf="'+k+'"]');
     const numOf=k=>{const x=inp(k).value.trim();return x===''?null:Number(x);};
+    const priceOf=()=>{const k=inp('product').value;return k==='custom'?numOf('price'):fuelProductPrice(fuelPrices,k);};
     const recalc=changed=>{
-      const a=numOf('amount'),l=numOf('liters'),pr=numOf('price');
-      if(changed!=='price'&&a!=null&&l>0)inp('price').value=(a/l).toFixed(1);
-      else if(changed!=='liters'&&a!=null&&pr>0)inp('liters').value=(a/pr).toFixed(2);
-      else if(changed!=='amount'&&l!=null&&pr!=null)inp('amount').value=Math.round(l*pr);
+      box.querySelector('[data-qf-price-wrap]').hidden=inp('product').value!=='custom';
+      const a=numOf('amount'),l=numOf('liters'),pr=priceOf();
+      if(changed==='liters'&&l>0&&pr>0)inp('amount').value=Math.round(l*pr);
+      else if(changed==='amount'&&a!=null&&pr>0)inp('liters').value=(a/pr).toFixed(2);
+      else if(changed==='product'||changed==='price'){
+        if(l>0&&pr>0)inp('amount').value=Math.round(l*pr);
+        else if(a!=null&&pr>0)inp('liters').value=(a/pr).toFixed(2);
+      }
     };
     ['amount','liters','price'].forEach(k=>{inp(k).oninput=()=>recalc(k);});
+    inp('product').onchange=()=>recalc('product');
     box.querySelector('form').onsubmit=e=>{e.preventDefault();
       const odo=numOf('odo'),amount=numOf('amount'),liters=numOf('liters');
       if(odo==null&&amount==null&&liters==null){toast('請至少填里程');return;}
@@ -668,8 +743,11 @@ function render(){
         if(odo==null){toast('請填里程');return;}
         v.odometer=odo;save();render();toast('里程已更新為 '+num(odo)+' km');return;
       }
-      if(odo==null||amount==null||!liters){toast('里程、金額、公升都要填（單價可自動算）');return;}
-      state.fuel.push({id:uid(),vehicleId:v.id,date:today(),odometer:odo,liters,amount});
+      if(odo==null||amount==null||!liters){toast('里程、金額、公升都要填（選油品可自動算）');return;}
+      const product=inp('product').value;
+      const prod=fuelPrices.products.find(x=>x.key===product);
+      state.fuel.push({id:uid(),vehicleId:v.id,date:today(),odometer:odo,liters,amount,
+        fuelProduct:product,fuelProductName:prod?prod.name:'自訂單價',unitPrice:priceOf()});
       if(!hasOdo(v)||odo>v.odometer)v.odometer=odo;
       save();render();toast('已記錄加油 NT$ '+num(amount)+'（'+liters.toFixed(2)+' L）');
     };
@@ -702,7 +780,7 @@ function render(){
   $('#fuelAvgSub').textContent=fs.avgKmPerL?('每公里油錢約 NT$ '+fs.avgCostPerKm.toFixed(2)+'｜累計計算 '+num(fs.totalKm)+' km'):'至少兩筆加油紀錄才能計算油耗';
   $('#fuelList').innerHTML=fs.rows.length?[...fs.rows].reverse().map(f=>`
     <div class="item"><div class="grow"><b>⛽ ${esc(f.date)}・${num(f.odometer)} km</b>
-    <div class="sub">${Number(f.liters).toFixed(2)} L・單價 NT$ ${f.unitPrice?f.unitPrice.toFixed(2):'—'}/L${f.kmPerL?'｜油耗 <b>'+f.kmPerL.toFixed(2)+' km/L</b>・每公里 NT$ '+f.costPerKm.toFixed(2)+'（跑 '+num(f.segmentKm)+' km）':'｜第一筆，尚無法算油耗'}</div></div>
+    <div class="sub">${f.fuelProductName?esc(f.fuelProductName)+'・':''}${Number(f.liters).toFixed(2)} L・單價 NT$ ${f.unitPrice?f.unitPrice.toFixed(2):'—'}/L${f.kmPerL?'｜油耗 <b>'+f.kmPerL.toFixed(2)+' km/L</b>・每公里 NT$ '+f.costPerKm.toFixed(2)+'（跑 '+num(f.segmentKm)+' km）':'｜第一筆，尚無法算油耗'}</div></div>
     <span class="money">${money(f.amount)}</span>
     <button class="iconBtn" data-edit-fuel="${f.id}" aria-label="編輯">✏️</button>
     <button class="iconBtn" data-del-fuel="${f.id}" aria-label="刪除">🗑</button></div>`).join('')
@@ -813,4 +891,5 @@ $$('[data-stat-mode]').forEach(b=>b.onclick=()=>{statMode=b.dataset.statMode;ren
 $('#statYear').onchange=renderStats;$('#statVehicle').onchange=renderStats;
 ensureAllAutoDocs();
 render();
+refreshFuelPrices();
 }
