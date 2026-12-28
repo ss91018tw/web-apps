@@ -1,5 +1,5 @@
 /* Service Worker: network-first so updates show immediately, cache fallback for offline. */
-var CACHE = 'bazi-ziwei-v5';
+var CACHE = 'bazi-ziwei-v6';
 var ASSETS = ["./", "index.html", "core.js", "manifest.json", "icon.svg"];
 self.addEventListener('install', function (event) {
   event.waitUntil(caches.open(CACHE).then(function (cache) { return cache.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
