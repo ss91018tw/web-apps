@@ -45,12 +45,14 @@
 
     <section data-view="records" class="view" hidden>
       <div class="row between"><h2>保養紀錄</h2><button class="primary" data-add="record" type="button">＋ 新增</button></div>
+      <div class="card quickOdoCard" data-quick-odo></div>
       <div id="recordList" class="timeline"></div>
     </section>
 
     <section data-view="fuel" class="view" hidden>
       <div class="row between"><h2>加油紀錄</h2><button class="primary" data-add="fuel" type="button">＋ 新增</button></div>
       <div class="card stat"><span>平均油耗（相鄰兩筆計算）</span><strong id="fuelAvg">—</strong><small id="fuelAvgSub"></small></div>
+      <div class="card quickOdoCard" data-quick-fuel></div>
       <div id="fuelList"></div>
     </section>
 
@@ -93,6 +95,7 @@
 <input id="importFile" type="file" accept="application/json,.json" hidden>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="vehicles.js"></script>
+<script src="schedules.js"></script>
 <script src="app.js"></script>
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}

@@ -14,6 +14,37 @@ function defaultIntervals(type){
     '火星塞':{km:10000,months:null},'空氣濾芯':{km:10000,months:null},'傳動皮帶':{km:20000,months:null},
     '冷卻水':{km:null,months:24},'變速箱油':{km:null,months:null},'鏈條':{km:500,months:null}};
 }
+/* 原廠保養行程：依廠牌＋動力型式，熱門車款專屬覆寫（資料見 schedules.js） */
+function powertrainOf(v){
+  const brands=(window.VEHICLE_CATALOG&&window.VEHICLE_CATALOG[v.type])||[];
+  const b=brands.find(x=>x.brand===v.brand);
+  const m=b&&b.models.find(x=>x.name===v.model);
+  if(v.type==='moto'){
+    if((m&&(m.type==='電動機車'||m.cc==='電動'))||/gogoro|電動|eMOVING|ionex/i.test((v.brand||'')+(v.model||'')))return 'electric';
+    if(m&&m.type==='大重機')return 'big';
+    return 'scooter';
+  }
+  if((m&&m.type==='電動車')||/tesla|特斯拉/i.test(v.brand||'')||/\bEV\b|電動/i.test(v.model||''))return 'electric';
+  if(/hybrid|e:HEV|油電|PHEV/i.test(v.model||''))return 'hybrid';
+  return 'gas';
+}
+function factorySchedule(v){
+  const all=(window.VEHICLE_SCHEDULES&&window.VEHICLE_SCHEDULES[v.type])||{};
+  const pt=powertrainOf(v);
+  const generic=(all.generic&&all.generic[pt])||{};
+  const brand=(all.brands&&all.brands[v.brand]&&all.brands[v.brand][pt])||null;
+  const modelKey=all.models&&v.model?Object.keys(all.models).find(k=>v.model===k||v.model.includes(k)||k.includes(v.model)):null;
+  const model=modelKey?all.models[modelKey]:null;
+  const merged={};
+  [generic,brand,model].forEach(src=>{if(src)Object.keys(src).forEach(k=>{merged[k]={km:src[k].km??null,months:src[k].months??null};});});
+  const source=model?'車款專屬原廠行程':brand?'原廠通用建議，可自行調整':'通用保養建議，可自行調整';
+  return {intervals:merged,source,powertrain:pt};
+}
+function applyFactorySchedule(v){
+  const f=factorySchedule(v);
+  v.intervals=f.intervals; v.scheduleSource=f.source;
+  return f;
+}
 function parseDate(s){ if(!s) return null; const p=String(s).split('-').map(Number); if(p.length!==3||p.some(isNaN)) return null; return new Date(p[0],p[1]-1,p[2]); }
 function fmtDate(d){ const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
 function addMonths(dateStr,months){ const d=parseDate(dateStr); if(!d||!months) return null; const day=d.getDate(); d.setMonth(d.getMonth()+months); if(d.getDate()<day) d.setDate(0); return fmtDate(d); }
@@ -31,7 +62,7 @@ function computeDue(last,interval,currentOdo,todayStr){
     out.remainingDays=daysBetween(todayStr,out.dueDate);
   }
   if((out.remainingKm!=null&&out.remainingKm<0)||(out.remainingDays!=null&&out.remainingDays<0)) out.status='overdue';
-  else if((out.remainingKm!=null&&interval.km&&out.remainingKm<interval.km*0.1)||(out.remainingDays!=null&&out.remainingDays<=30)) out.status='soon';
+  else if((out.remainingKm!=null&&interval.km&&out.remainingKm<=Math.min(500,interval.km*0.25))||(out.remainingDays!=null&&out.remainingDays<=30)) out.status='soon';
   return out;
 }
 function docStatus(dateStr,todayStr){
@@ -96,6 +127,12 @@ function save(){
   catch(e){toast('儲存空間不足，請刪除照片或匯出後清理');}
 }
 function vehicle(){return state.vehicles.find(v=>v.id===state.selectedVehicleId)||state.vehicles[0]||null;}
+/* 里程基準：沒填（null/空白）或舊資料預設 0 且尚無任何紀錄時，視為未設定，不啟動保養計算 */
+function hasOdo(v){
+  if(!v||v.odometer==null||v.odometer==='')return false;
+  if(Number(v.odometer)===0&&!state.records.some(r=>r.vehicleId===v.id)&&!state.fuel.some(f=>f.vehicleId===v.id))return false;
+  return true;
+}
 function vName(v){return v?(v.nickname||[v.brand,v.model].filter(Boolean).join(' ')||(v.type==='car'?'汽車':'機車')):'—';}
 let toastTimer;function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600);}
 
@@ -131,7 +168,7 @@ function vehicleForm(existing){
       <label>暱稱（選填）<input id="f_nick" value="${esc(v.nickname)}" placeholder="例：小藍"></label>
       <label>車牌（選填）<input id="f_plate" value="${esc(v.plate)}" placeholder="選填"></label>
       <label>年份<input id="f_year" type="number" inputmode="numeric" value="${esc(v.year)}" placeholder="例：2022"></label>
-      <label>目前里程 km<input id="f_odo" type="number" inputmode="decimal" min="0" value="${esc(v.odometer)}" placeholder="例：12500"></label>
+      <label>目前公里數 km（選填）<input id="f_odo" type="number" inputmode="decimal" min="0" value="${esc(hasOdo(v)?v.odometer:'')}" placeholder="填了才開始計算保養，例：12500"></label>
     </div>
     <label>照片（選填，本機會壓縮）<input id="f_photo" type="file" accept="image/*"></label>
     <div id="photoPrev">${photo?'<img class="photoPreview" src="'+photo+'" alt="車輛照片">':''}</div>
@@ -143,13 +180,13 @@ function vehicleForm(existing){
       brand:brandSel==='__custom'?val('f_brand'):brandSel,
       model:(brandSel==='__custom'||modelSel==='__custom')?val('f_model'):modelSel,
       nickname:val('f_nick'),plate:val('f_plate'),
-      year:val('f_year'),odometer:numVal('f_odo')??0,photo};
+      year:val('f_year'),odometer:numVal('f_odo'),photo};
     if(!data.brand&&!data.model&&!data.nickname){toast('請至少填品牌、型號或暱稱');return false;}
-    if(existing){Object.assign(existing,data);if(!existing.intervals)existing.intervals=defaultIntervals(existing.type);}
-    else{const nv={id:uid(),...data,intervals:defaultIntervals(data.type)};state.vehicles.push(nv);state.selectedVehicleId=nv.id;}
+    if(existing){Object.assign(existing,data);if(!existing.intervals)applyFactorySchedule(existing);}
+    else{const nv={id:uid(),...data};applyFactorySchedule(nv);state.vehicles.push(nv);state.selectedVehicleId=nv.id;}
     save();render();toast('已儲存車輛');
   });
-  /* 廠牌→車款連動下拉（台灣在售清單，見 vehicles.js） */
+  /* 廠牌→車款連動下拉（台灣在售＋近20年歷年車款，見 vehicles.js） */
   const brandSelEl=$('#f_brandSel'),modelSelEl=$('#f_modelSel');
   function fillModels(keepModel){
     const brands=catalogBrands(val('f_type'));
@@ -158,12 +195,17 @@ function vehicleForm(existing){
     $('#brandCustomWrap').hidden=!custom;
     modelSelEl.disabled=custom;
     if(custom||!b){modelSelEl.innerHTML='<option value="__custom">自訂輸入</option>';$('#modelCustomWrap').hidden=false;return;}
-    const groups={};
-    b.models.forEach(m=>{const g=m.type||'其他';(groups[g]=groups[g]||[]).push(m);});
-    modelSelEl.innerHTML='<option value="">請選擇車款</option>'+Object.keys(groups).map(g=>
-      '<optgroup label="'+esc(g)+'">'+groups[g].map(m=>{
-        const label=m.name+(m.cc&&m.cc!=='電動'?'（'+m.cc+'cc）':m.cc==='電動'?'（電動）':'');
-        return '<option value="'+esc(m.name)+'"'+(m.name===keepModel?' selected':'')+'>'+esc(label)+'</option>';}).join('')+'</optgroup>').join('')
+    const opt=m=>{
+      const label=m.name+(m.cc&&m.cc!=='電動'?'（'+m.cc+'cc）':m.cc==='電動'?'（電動）':'')+(m.years?' '+m.years:'');
+      return '<option value="'+esc(m.name)+'"'+(m.name===keepModel?' selected':'')+'>'+esc(label)+'</option>';};
+    const section=(title,list)=>{
+      if(!list.length)return'';
+      const groups={};
+      list.forEach(m=>{const g=m.type||'其他';(groups[g]=groups[g]||[]).push(m);});
+      return Object.keys(groups).map(g=>'<optgroup label="'+esc(title+'・'+g)+'">'+groups[g].map(opt).join('')+'</optgroup>').join('');};
+    const current=b.models.filter(m=>!m.years),historic=b.models.filter(m=>m.years);
+    modelSelEl.innerHTML='<option value="">請選擇車款</option>'
+      +section('目前在售',current)+section('歷年車款',historic)
       +'<option value="__custom">✏️ 自訂輸入（清單沒有）</option>';
     $('#modelCustomWrap').hidden=modelSelEl.value!=='__custom';
   }
@@ -214,7 +256,7 @@ function vehicleForm(existing){
 /* --- 保養紀錄 --- */
 function recordForm(existing){
   const v=vehicle(); if(!v)return;
-  const r=existing||{item:'機油',customItem:'',date:today(),odometer:v.odometer??'',cost:'',shop:'',note:''};
+  const r=existing||{item:'機油',customItem:'',date:today(),odometer:hasOdo(v)?v.odometer:'',cost:'',shop:'',note:''};
   openModal(existing?'編輯保養紀錄':'新增保養紀錄',`
     <label>項目<select id="f_item">${ITEMS.map(i=>'<option '+(r.item===i?'selected':'')+'>'+i+'</option>').join('')}</select></label>
     <label id="customWrap" ${r.item==='自訂項目'?'':'hidden'}>自訂項目名稱<input id="f_custom" value="${esc(r.customItem)}" placeholder="例：前叉油"></label>
@@ -230,7 +272,7 @@ function recordForm(existing){
       odometer:numVal('f_odo'),cost:numVal('f_cost')??0,shop:val('f_shop'),note:val('f_note')};
     if(data.item==='自訂項目'&&!data.customItem){toast('請填自訂項目名稱');return false;}
     if(existing)Object.assign(existing,data);else state.records.push({id:uid(),...data});
-    if(data.odometer!=null&&data.odometer>(v.odometer||0))v.odometer=data.odometer;
+    if(data.odometer!=null&&(!hasOdo(v)||data.odometer>v.odometer))v.odometer=data.odometer;
     save();render();toast('已儲存紀錄');
   });
   $('#f_item').onchange=e=>{$('#customWrap').hidden=e.target.value!=='自訂項目';};
@@ -240,7 +282,7 @@ function itemName(r){return r.item==='自訂項目'?(r.customItem||'自訂項目
 /* --- 加油 --- */
 function fuelForm(existing){
   const v=vehicle(); if(!v)return;
-  const f=existing||{date:today(),odometer:v.odometer??'',liters:'',amount:''};
+  const f=existing||{date:today(),odometer:hasOdo(v)?v.odometer:'',liters:'',amount:''};
   openModal(existing?'編輯加油紀錄':'新增加油紀錄',`
     <div class="formGrid">
       <label>日期<input id="f_date" type="date" value="${esc(f.date)}"></label>
@@ -252,7 +294,7 @@ function fuelForm(existing){
     const data={vehicleId:v.id,date:val('f_date')||today(),odometer:numVal('f_odo'),liters:numVal('f_liters'),amount:numVal('f_amount')};
     if(data.odometer==null||!data.liters||data.amount==null){toast('里程、公升、金額都要填');return false;}
     if(existing)Object.assign(existing,data);else state.fuel.push({id:uid(),...data});
-    if(data.odometer>(v.odometer||0))v.odometer=data.odometer;
+    if(!hasOdo(v)||data.odometer>v.odometer)v.odometer=data.odometer;
     save();render();toast('已儲存加油紀錄');
   });
   const upd=()=>{const l=numVal('f_liters'),a=numVal('f_amount');
@@ -289,12 +331,16 @@ function intervalsForm(){
       <label>每 km<input type="number" min="0" inputmode="numeric" id="iv_km_${item}" value="${iv.km??''}" placeholder="不提醒"></label>
       <label>每個月<input type="number" min="0" inputmode="numeric" id="iv_mo_${item}" value="${iv.months??''}" placeholder="不提醒"></label></div>`;
   }).join('');
-  openModal('保養間隔 — '+vName(v),'<p class="hint">留空＝該方式不提醒。輪胎等項目可依你的里程自訂。</p>'+rows,()=>{
+  openModal('保養間隔 — '+vName(v),'<p class="hint">'+esc(v.scheduleSource||'通用保養建議，可自行調整')+'。留空＝該方式不提醒。</p><div class="actions"><button type="button" id="btnApplyFactory">套用原廠保養行程（依廠牌車款）</button></div>'+rows,()=>{
     ITEMS.filter(i=>i!=='自訂項目').forEach(item=>{
       v.intervals[item]={km:numVal('iv_km_'+item),months:numVal('iv_mo_'+item)};
     });
     save();render();toast('已儲存間隔');
   });
+  $('#btnApplyFactory').onclick=()=>{
+    if(!confirm('將以原廠保養行程覆蓋目前間隔設定，確定？'))return;
+    applyFactorySchedule(v);save();closeModal();render();toast('已套用原廠保養行程');
+  };
 }
 
 /* --- 資料匯出/匯入 --- */
@@ -325,16 +371,25 @@ $('#importFile').onchange=e=>{
 
 /* --- 渲染 --- */
 function dueEntries(v){
-  if(!v.intervals)v.intervals=defaultIntervals(v.type);
+  if(!hasOdo(v)&&!state.records.some(r=>r.vehicleId===v.id))return [];
+  if(!v.intervals)applyFactorySchedule(v);
   return ITEMS.filter(i=>i!=='自訂項目').map(item=>{
     const iv=v.intervals[item];
     const last=state.records.filter(r=>r.vehicleId===v.id&&r.item===item)
       .sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.odometer||0)-(a.odometer||0))[0]||null;
-    return {item,iv,last,due:computeDue(last,iv,v.odometer,today())};
+    let due=computeDue(last,iv,hasOdo(v)?v.odometer:null,today());
+    if(!last&&iv&&iv.km&&hasOdo(v)){
+      const odo=Number(v.odometer),km=Number(iv.km);
+      const dueOdo=odo%km===0?odo+km:Math.ceil(odo/km)*km;
+      const remainingKm=dueOdo-odo;
+      due={status:remainingKm<=Math.min(500,km*0.25)?'soon':'ok',dueOdo,dueDate:null,remainingKm,remainingDays:null,estimated:true};
+    }
+    return {item,iv,last,due};
   }).filter(e=>e.iv&&(e.iv.km||e.iv.months));
 }
 const STATUS_LABEL={ok:'正常',soon:'快到期',overdue:'已逾期',none:'尚無紀錄'};
 function dueText(e){
+  if(!e.last&&e.due.estimated)return '下次約 '+num(e.due.dueOdo)+' km（剩 '+num(e.due.remainingKm)+' km）｜依目前里程推估，新增保養紀錄後以紀錄為準';
   if(!e.last)return '尚無紀錄，新增一筆後開始提醒';
   const parts=[];
   if(e.due.dueOdo!=null)parts.push('下次 '+num(e.due.dueOdo)+' km'+(e.due.remainingKm!=null?'（剩 '+num(e.due.remainingKm)+' km）':''));
@@ -362,21 +417,64 @@ function render(){
       ${v.photo?'<img src="'+v.photo+'" alt="車輛照片">':'<div class="vehicleIcon">'+(v.type==='car'?'🚗':'🛵')+'</div>'}
       <div><h2>${esc(vName(v))}</h2><div class="meta">${esc([v.brand,v.model].filter(Boolean).join(' '))}${v.year?'・'+esc(v.year)+' 年':''}${v.plate?'・'+esc(v.plate):''}</div>
       <button class="ghost" id="btnEditVehicle" type="button" style="padding:4px 0">✏️ 編輯車輛</button></div>
-      <div class="odo"><span>目前里程</span><strong>${num(v.odometer)} km</strong></div>
+      <div class="odo"><span>目前公里數</span><strong>${hasOdo(v)?num(v.odometer)+' km':'尚未填寫'}</strong></div>
     </div>
-    <form class="quickOdo" id="quickOdo"><input id="quickOdoInput" type="number" inputmode="decimal" min="0" placeholder="快速更新里程 km" aria-label="快速更新里程">
+    <form class="quickOdo" id="quickOdo"><input id="quickOdoInput" type="number" inputmode="decimal" min="0" placeholder="${hasOdo(v)?'快速更新里程 km':'填目前公里數，開始計算保養'}" aria-label="快速更新里程">
     <button class="primary" type="submit">更新</button></form>`;
   $('#btnEditVehicle').onclick=()=>vehicleForm(v);
   $('#quickOdo').onsubmit=e=>{e.preventDefault();const n=numVal('quickOdoInput');
     if(n==null){toast('請輸入里程');return;} v.odometer=n;save();render();toast('里程已更新為 '+num(n)+' km');};
+  /* 保養/加油分頁的快速更新總里程（與總覽同步，更新後即時重算提醒） */
+  $$('[data-quick-odo]').forEach(box=>{
+    box.innerHTML='<div class="row between"><b>目前總里程</b><span>'+(hasOdo(v)?num(v.odometer)+' km':'尚未填寫')+'</span></div>'
+      +'<form class="quickOdo"><input type="number" inputmode="decimal" min="0" placeholder="'+(hasOdo(v)?'快速更新總里程 km':'填目前公里數，開始計算保養')+'" aria-label="快速更新總里程"><button class="primary" type="submit">更新</button></form>';
+    box.querySelector('form').onsubmit=e=>{e.preventDefault();const inp=box.querySelector('input');
+      const n=inp.value.trim()===''?null:Number(inp.value);
+      if(n==null){toast('請輸入里程');return;} v.odometer=n;save();render();toast('里程已更新為 '+num(n)+' km');};
+  });
 
+  /* 加油分頁快速加油：里程＋金額/公升/單價，填兩個算第三個 */
+  $$('[data-quick-fuel]').forEach(box=>{
+    box.innerHTML='<div class="row between"><b>快速加油</b><span>目前總里程 '+(hasOdo(v)?num(v.odometer)+' km':'尚未填寫')+'</span></div>'
+      +'<form class="quickFuel">'
+      +'<label>里程 km<input data-qf="odo" type="number" inputmode="decimal" min="0" placeholder="'+(hasOdo(v)?num(v.odometer):'目前公里數')+'"></label>'
+      +'<label>金額 NT$<input data-qf="amount" type="number" inputmode="decimal" min="0" placeholder="例：160"></label>'
+      +'<label>公升 L<input data-qf="liters" type="number" inputmode="decimal" min="0" step="0.01" placeholder="例：5.20"></label>'
+      +'<label>每公升 NT$<input data-qf="price" type="number" inputmode="decimal" min="0" step="0.1" placeholder="例：30.8"></label>'
+      +'<button class="primary" type="submit">記錄加油</button></form>'
+      +'<p class="hint">金額、公升、單價填兩個自動算第三個；只填里程就只更新總里程。</p>';
+    const inp=k=>box.querySelector('[data-qf="'+k+'"]');
+    const numOf=k=>{const x=inp(k).value.trim();return x===''?null:Number(x);};
+    const recalc=changed=>{
+      const a=numOf('amount'),l=numOf('liters'),pr=numOf('price');
+      if(changed!=='price'&&a!=null&&l>0)inp('price').value=(a/l).toFixed(1);
+      else if(changed!=='liters'&&a!=null&&pr>0)inp('liters').value=(a/pr).toFixed(2);
+      else if(changed!=='amount'&&l!=null&&pr!=null)inp('amount').value=Math.round(l*pr);
+    };
+    ['amount','liters','price'].forEach(k=>{inp(k).oninput=()=>recalc(k);});
+    box.querySelector('form').onsubmit=e=>{e.preventDefault();
+      const odo=numOf('odo'),amount=numOf('amount'),liters=numOf('liters');
+      if(odo==null&&amount==null&&liters==null){toast('請至少填里程');return;}
+      if(amount==null&&liters==null){
+        if(odo==null){toast('請填里程');return;}
+        v.odometer=odo;save();render();toast('里程已更新為 '+num(odo)+' km');return;
+      }
+      if(odo==null||amount==null||!liters){toast('里程、金額、公升都要填（單價可自動算）');return;}
+      state.fuel.push({id:uid(),vehicleId:v.id,date:today(),odometer:odo,liters,amount});
+      if(!hasOdo(v)||odo>v.odometer)v.odometer=odo;
+      save();render();toast('已記錄加油 NT$ '+num(amount)+'（'+liters.toFixed(2)+' L）');
+    };
+  });
   /* 總覽 */
   const order={overdue:0,soon:1,ok:2,none:3};
   const dues=dueEntries(v).sort((a,b)=>order[a.due.status]-order[b.due.status]);
-  $('#dueList').innerHTML=dues.length?dues.map(e=>`
+  $('#dueList').innerHTML=(!hasOdo(v)&&!state.records.some(r=>r.vehicleId===v.id))
+    ?'<div class="item none"><div class="grow"><b>尚未開始計算保養</b><div class="sub">先填目前公里數，填了才開始計算下次保養到期。</div></div><button class="primary" type="button" id="btnFillOdo">填公里數</button></div>'
+    :dues.length?dues.map(e=>`
     <div class="item ${e.due.status}"><div class="grow"><b>${esc(e.item)}</b><div class="sub">${esc(dueText(e))}</div></div>
     <span class="badge ${e.due.status}">${STATUS_LABEL[e.due.status]}</span></div>`).join('')
     :'<p class="hint">尚未設定任何間隔，點「設定間隔」開始。</p>';
+  const fillBtn=$('#btnFillOdo'); if(fillBtn)fillBtn.onclick=()=>{const i=$('#quickOdoInput'); if(i){i.scrollIntoView({behavior:'smooth',block:'center'}); i.focus();}};
   const fs=fuelStats(state.fuel.filter(f=>f.vehicleId===v.id));
   $('#ovFuel').textContent=fs.avgKmPerL?fs.avgKmPerL.toFixed(1)+' km/L':'—';
   const ym=today().slice(0,7);

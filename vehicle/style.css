@@ -60,3 +60,7 @@ label{display:block;font-size:13px;font-weight:700;color:#40504c;margin:12px 0 5
  input,select,textarea{background:#121a18;border-color:#35443f;color:#e8efed}.chip{background:#27332f}.seg{background:#27332f}.seg button.on{background:#3a4a45}
  #bottomNav button{color:#9db0ab}#bottomNav button.on{background:#213c37;color:#5eead4}.item.soon{background:#2b2510}.item.overdue{background:#2d1717}.vehicleIcon{background:#213c37}
 }
+.quickFuel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.quickFuel label{display:flex;flex-direction:column;gap:4px;font-size:.85em}
+.quickFuel input{min-width:0}
+.quickFuel button{grid-column:1/-1}
