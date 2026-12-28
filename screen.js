@@ -80,7 +80,7 @@
     var svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('focusable', 'false');
-    svg.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden');
+    svg.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none');
     var filter = document.createElementNS(NS, 'filter');
     filter.setAttribute('id', 'liquid-glass');
     filter.setAttribute('x', '-20%');
@@ -142,7 +142,7 @@
       }
     }
     place(false);
-    var mo = new MutationObserver(function () { place(true); });
+    var mo = new MutationObserver(function () { if (!nav.classList.contains('dragging')) place(true); });
     mo.observe(nav, { attributes: true, attributeFilter: ['class'], subtree: true });
     nav.addEventListener('click', function () {
       requestAnimationFrame(function () { place(true); });
@@ -165,12 +165,15 @@
       return m ? parseFloat(m[1]) : 0;
     }
     nav.addEventListener('pointerdown', function (e) {
-      drag = { startX: e.clientX, pillStart: pillX(), moved: false, id: e.pointerId };
+      suppressClick = false;
+      drag = { startX: e.clientX, pillStart: pillX(), moved: false, id: e.pointerId, x: pillX() };
+      try { nav.setPointerCapture(e.pointerId); } catch (err) {}
     });
     nav.addEventListener('pointermove', function (e) {
       if (!drag || e.pointerId !== drag.id) return;
       var dx = e.clientX - drag.startX;
-      if (!drag.moved && Math.abs(dx) < 6) return;
+      if (!drag.moved && Math.abs(dx) < 3) return;
+      if (e.cancelable) e.preventDefault();
       drag.moved = true;
       nav.classList.add('dragging');
       var list = items();
@@ -182,7 +185,6 @@
       var x = Math.max(minX, Math.min(maxX, drag.pillStart + dx));
       pill.style.transform = 'translateX(' + x + 'px)';
       drag.x = x;
-      try { nav.setPointerCapture(e.pointerId); } catch (err) {}
     });
     function endDrag(e) {
       if (!drag || e.pointerId !== drag.id) return;
@@ -190,6 +192,7 @@
       var x = drag.x;
       drag = null;
       nav.classList.remove('dragging');
+      try { nav.releasePointerCapture(e.pointerId); } catch (err) {}
       if (!wasDrag) return;
       suppressClick = true;
       setTimeout(function () { suppressClick = false; }, 350);
@@ -203,6 +206,29 @@
         if (best === selected()) place(true);
         else best.click();
       }
+    }
+    if (!window.PointerEvent) {
+      nav.addEventListener('touchstart', function (e) {
+        var t = e.changedTouches[0];
+        drag = { startX: t.clientX, pillStart: pillX(), moved: false, id: t.identifier, x: pillX() };
+      }, { passive: true });
+      nav.addEventListener('touchmove', function (e) {
+        if (!drag) return;
+        var t = e.changedTouches[0];
+        var dx = t.clientX - drag.startX;
+        if (!drag.moved && Math.abs(dx) < 3) return;
+        drag.moved = true; nav.classList.add('dragging');
+        if (e.cancelable) e.preventDefault();
+        var list = items(); if (!list.length) return;
+        var w = pill.offsetWidth, first = list[0], last = list[list.length - 1];
+        var minX = first.offsetLeft + (first.offsetWidth - w) / 2;
+        var maxX = last.offsetLeft + (last.offsetWidth - w) / 2;
+        drag.x = Math.max(minX, Math.min(maxX, drag.pillStart + dx));
+        pill.style.transform = 'translateX(' + drag.x + 'px)';
+      }, { passive: false });
+      nav.addEventListener('touchend', function (e) {
+        endDrag({ pointerId: drag ? drag.id : null });
+      });
     }
     nav.addEventListener('pointerup', endDrag);
     nav.addEventListener('pointercancel', endDrag);
