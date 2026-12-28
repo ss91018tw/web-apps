@@ -1,25 +1,23 @@
-'use strict';
-const CACHE = 'vehicle-v4';
-const ASSETS = ['./', './index.html', './style.css', './app.js', './vehicles.js', './manifest.json', './icon.svg'];
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+/* Service Worker: network-first so updates show immediately, cache fallback for offline. */
+var CACHE = 'vehicle-v5';
+var ASSETS = ['./', './index.html', './style.css', './app.js', './vehicles.js', './manifest.json', './icon.svg'];
+self.addEventListener('install', function (event) {
+  event.waitUntil(caches.open(CACHE).then(function (cache) { return cache.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
 });
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+self.addEventListener('activate', function (event) {
+  event.waitUntil(caches.keys().then(function (keys) {
+    return Promise.all(keys.map(function (key) { return key === CACHE ? null : caches.delete(key); }));
+  }).then(function () { return self.clients.claim(); }));
 });
-self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then((hit) =>
-      hit || fetch(e.request).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
-        return res;
-      }).catch(() => caches.match('./index.html'))
-    )
+self.addEventListener('fetch', function (event) {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    fetch(event.request).then(function (res) {
+      if (res && res.ok && new URL(event.request.url).origin === self.location.origin) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (cache) { cache.put(event.request, copy); });
+      }
+      return res;
+    }).catch(function () { return caches.match(event.request, { ignoreSearch: true }); })
   );
 });

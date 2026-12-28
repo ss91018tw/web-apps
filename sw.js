@@ -1,8 +1,23 @@
-var CACHE="web-apps-home-v2";
-var ASSETS=["./","index.html","manifest.json","icon.svg"];
-self.addEventListener("install",function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));});
-self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return k===CACHE?null:caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
-self.addEventListener("fetch",function(e){
-  if(e.request.method!=="GET")return;
-  e.respondWith(caches.match(e.request).then(function(hit){return hit||fetch(e.request);}));
+/* Service Worker: network-first so updates show immediately, cache fallback for offline. */
+var CACHE = 'web-apps-home-v3';
+var ASSETS = ["./","index.html","manifest.json","icon.svg"];
+self.addEventListener('install', function (event) {
+  event.waitUntil(caches.open(CACHE).then(function (cache) { return cache.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
+});
+self.addEventListener('activate', function (event) {
+  event.waitUntil(caches.keys().then(function (keys) {
+    return Promise.all(keys.map(function (key) { return key === CACHE ? null : caches.delete(key); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+self.addEventListener('fetch', function (event) {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    fetch(event.request).then(function (res) {
+      if (res && res.ok && new URL(event.request.url).origin === self.location.origin) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (cache) { cache.put(event.request, copy); });
+      }
+      return res;
+    }).catch(function () { return caches.match(event.request, { ignoreSearch: true }); })
+  );
 });
