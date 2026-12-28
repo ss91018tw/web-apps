@@ -36,3 +36,11 @@
 - 無帳號、無追蹤、無分析工具；除 `delivery/` 的地址查詢（送到 OpenStreetMap 公共服務）外，不發出任何網路請求。
 - 所有個人資料（命盤、占卜紀錄、車輛紀錄等）只存在使用者自己的裝置 localStorage，清除瀏覽器資料即刪除；`vehicle/` 可用 JSON 匯出備份。
 - 占卜與命理內容僅供參考與娛樂。
+
+## 通知功能（2026-12-28）
+
+- 共用模組 `notify.js`（開關 UI＋各 App 提醒規則）＋`notify-sw.js`（push/通知點擊/背景檢查），各 App `index.html` 以 `NOTIFY_CONFIG` 設定，`sw.js` 以 `importScripts` 載入。
+- 開啟方式：各 App 右下鈴鐺 → 開啟提醒通知 → 允許瀏覽器權限。權限為整個網站共用，各 App 開關獨立。
+- 本機提醒：開啟 App/回到前景時檢查（車輛稅費/驗車/保養/保險、花花狀態/任務、各 App 每日提醒可設時間），已送過的記錄在 localStorage 不重複。
+- 背景檢查：支援 Periodic Background Sync 的瀏覽器（Android Chrome 已安裝 PWA）定期讀 IndexedDB 提醒清單發送；iOS 不支援，須加入主畫面（iOS 16.4+）且開 App 時才檢查。
+- 遠端 Web Push 需要推播伺服器＋VAPID 金鑰，目前未架設：`notify.js` 的 `VAPID_PUBLIC_KEY` 留空，介面標示「目前為本機提醒」；填入金鑰後訂閱流程會自動啟用，訂閱資料存 localStorage，仍需伺服器端保存訂閱並發送。

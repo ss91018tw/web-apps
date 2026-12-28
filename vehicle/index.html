@@ -8,6 +8,7 @@
 <meta name="description" content="記錄車輛保養、加油、費用與證件到期，資料只存在你的裝置。">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -99,5 +100,7 @@
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 </script>
+<script>window.NOTIFY_CONFIG={app:'vehicle',name:'車輛保養',accent:'#0f766e',desc:'稅費、驗車、保養與保險到期提醒',dailyDefault:false,daily:{label:'每日車輛檢查提醒',title:'🚗 車輛提醒檢查',body:'打開車輛保養，確認稅費、驗車與保養到期狀態'}};</script>
+<script src="../notify.js" defer></script>
 </body>
 </html>
