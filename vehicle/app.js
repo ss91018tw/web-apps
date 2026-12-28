@@ -871,8 +871,6 @@ async function vehicleForm(existing){
     <div class="formGrid">
       <label>廠牌<select id="f_brandSel"></select></label>
       <label>車款<select id="f_modelSel"></select></label>
-      <label id="brandCustomWrap" hidden>自訂廠牌<input id="f_brand" value="${esc(v.brand)}" placeholder="自己輸入廠牌"></label>
-      <label id="modelCustomWrap" hidden>自訂車款<input id="f_model" value="${esc(v.model)}" placeholder="自己輸入車款"></label>
       <label>暱稱（選填）<input id="f_nick" value="${esc(v.nickname)}" placeholder="例：小藍"></label>
       <label>車牌（選填）<input id="f_plate" value="${esc(v.plate)}" placeholder="選填"></label>
       <label>出廠年份<input id="f_year" type="number" inputmode="numeric" value="${esc(v.year)}" placeholder="例：2022（算驗車用）"></label>
@@ -885,6 +883,8 @@ async function vehicleForm(existing){
       <label>排氣量規格（算稅費金額）<select id="f_ccSel"></select><small class="hint" id="f_ccHint"></small></label>
       <label id="ccCustomWrap">排氣量 cc（自動帶入，可改）<input id="f_cc" type="number" inputmode="numeric" min="0" value="${esc(v.cc??vehicleCc(v)??'')}" placeholder="例：125 / 1798（看行照）"></label>
       <label>目前公里數 km（選填）<input id="f_odo" type="number" inputmode="decimal" min="0" value="${esc(hasOdo(v)?v.odometer:'')}" placeholder="填了才開始計算保養，例：12500"></label>
+      <label id="brandCustomWrap" hidden>自訂廠牌<input id="f_brand" value="${esc(v.brand)}" placeholder="自己輸入廠牌"></label>
+      <label id="modelCustomWrap" hidden>自訂車款<input id="f_model" value="${esc(v.model)}" placeholder="自己輸入車款"></label>
     </div>
     <label>照片（選填，本機會壓縮）<input id="f_photo" type="file" accept="image/*"></label>
     <div id="photoPrev">${photo?'<img class="photoPreview" decoding="async" src="'+photo+'" alt="車輛照片">':''}</div>
