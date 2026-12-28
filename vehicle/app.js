@@ -25,7 +25,7 @@ function powertrainOf(v){
     return 'scooter';
   }
   if((m&&m.type==='電動車')||/tesla|特斯拉/i.test(v.brand||'')||/\bEV\b|電動/i.test(v.model||''))return 'electric';
-  if(/hybrid|e:HEV|油電|PHEV/i.test(v.model||''))return 'hybrid';
+  if(/hybrid|e:HEV|e-Power|油電|PHEV|Prius|CT200h/i.test(v.model||''))return 'hybrid';
   return 'gas';
 }
 function factorySchedule(v){
@@ -72,6 +72,175 @@ function computeDue(last,interval,currentOdo,todayStr){
    公路使用養護安全管理費（原汽車燃料使用費，2026 改名）：自用汽車及機車每年 7/1-7/31；
    營業汽車分季 3/1-3/31、6/1-6/30、9/1-9/30、12/1-12/31（交通部公路局）。
    純電動車目前免徵公路養管費。金額依排氣量級距預估，以繳款書為準。 */
+/* 汽車排氣量對照（台灣販售熱門車款常見規格，2026-12-28 整理）：
+   vehicles.js 汽車清單無 cc 欄位，依廠牌＋車款關鍵字帶入常見排氣量；
+   同車款有多種動力時取台灣常見規格，使用者可在表單手動修正（稅費以行照為準）。
+   格式：[廠牌關鍵字, 車款 regex, cc, 動力(可省略=汽油)]，由上而下先比對到先用。 */
+const CAR_CC_RULES=[
+ ['Toyota',/Prius c/,1497,'hybrid'],['Toyota',/Prius PHEV/,1987,'hybrid'],
+ ['Toyota',/Prius（XW20）/,1497,'hybrid'],['Toyota',/Prius/,1798,'hybrid'],
+ ['Toyota',/Corolla Cross/,1798],['Toyota',/Corolla Sport/,1987],['Toyota',/Corolla Altis/,1798],
+ ['Toyota',/Yaris Cross/,1496],['Toyota',/GR Yaris/,1618],['Toyota',/Yaris/,1496],
+ ['Toyota',/Vios（1代）/,1497],['Toyota',/Vios/,1496],
+ ['Toyota',/Camry（XV40）/,2362],['Toyota',/Camry（XV50）/,1998],['Toyota',/Camry/,2487,'hybrid'],
+ ['Toyota',/RAV4（XA30）/,2362],['Toyota',/RAV4/,1987],
+ ['Toyota',/Crown/,2487,'hybrid'],['Toyota',/Land Cruiser/,3346,'diesel'],
+ ['Toyota',/GR86/,2387],['Toyota',/86（ZN6）/,1998],
+ ['Toyota',/Sienna（XL30）/,3456],['Toyota',/Sienna/,2487,'hybrid'],
+ ['Toyota',/Alphard（AH30）/,3456],['Toyota',/Alphard/,2487,'hybrid'],
+ ['Toyota',/Town Ace/,1496],['Toyota',/Hilux/,2755,'diesel'],
+ ['Toyota',/Wish/,1987],['Toyota',/Innova/,1998],['Toyota',/Previa/,2362],['Toyota',/Sienta/,1798],
+ ['Honda',/Civic Type R/,1996],['Honda',/Civic（8代）/,1799],['Honda',/Civic（9代）/,1798],
+ ['Honda',/Civic/,1993,'hybrid'],['Honda',/Prelude/,1993,'hybrid'],['Honda',/ZR-V/,1993,'hybrid'],
+ ['Honda',/CR-V（2代）/,1998],['Honda',/CR-V（3代）/,1997],['Honda',/CR-V（4代）/,2354],['Honda',/CR-V/,1498],
+ ['Honda',/HR-V（1代/,1799],['Honda',/HR-V/,1498],['Honda',/Fit/,1498],['Honda',/City/,1497],
+ ['Honda',/Accord（7代）/,1998],['Honda',/Accord（8代）/,2354],['Honda',/Accord（9代）/,2356],['Honda',/Accord/,1498],
+ ['Honda',/Odyssey/,2356],['Honda',/CR-Z/,1497,'hybrid'],['Honda',/Insight/,1339,'hybrid'],
+ ['Nissan',/Grand Livina/,1797],['Nissan',/Livina/,1598],['Nissan',/Sentra 180/,1769],
+ ['Nissan',/Bluebird Sylphy/,1997],['Nissan',/Super Sentra/,1798],['Nissan',/Sentra/,1598],
+ ['Nissan',/Kicks/,1498],['Nissan',/Qashqai/,1332],['Nissan',/X-Trail（T30）/,1998],
+ ['Nissan',/X-Trail（T32）/,2488],['Nissan',/X-Trail/,1497,'hybrid'],
+ ['Nissan',/Tiida（1代/,1797],['Nissan',/Tiida/,1598],['Nissan',/March（K11）/,1275],['Nissan',/March/,1198],
+ ['Nissan',/Teana（J31）/,2349],['Nissan',/Teana/,2488],['Nissan',/Murano/,3498],
+ ['Nissan',/Juke/,1618],['Nissan',/Altima/,1997],['Nissan',/Serena/,1998],['Nissan',/370Z/,3696],
+ ['Mazda',/CX-60/,2488],['Mazda',/CX-90/,3283],['Mazda',/CX-9（TB）/,3721],['Mazda',/CX-9/,2488],
+ ['Mazda',/CX-7/,2261],['Mazda',/Mazda8/,2261],['Mazda',/RX-8/,1308],
+ ['Mazda',/Mazda2/,1496],['Mazda',/Mazda5/,1999],['Mazda',/Tribute/,2261],
+ ['Mazda',/Mazda3|Mazda6|CX-3|CX-30|CX-5|MX-5/,1998],
+ ['Mitsubishi',/Eclipse Cross/,1499],['Mitsubishi',/Colt Plus/,1499],['Mitsubishi',/XForce/,1499],
+ ['Mitsubishi',/J Space/,1499],['Mitsubishi',/Lancer Virage/,1834],['Mitsubishi',/Lancer/,1798],
+ ['Mitsubishi',/Outlander（1代）/,2378],['Mitsubishi',/Outlander/,2359],
+ ['Mitsubishi',/Zinger/,2378],['Mitsubishi',/Delica（舊款）/,2351],['Mitsubishi',/Delica/,2378],
+ ['Mitsubishi',/Savrin/,1997],['Mitsubishi',/Grunder/,2378],['Mitsubishi',/ASX/,1998],
+ ['Mitsubishi',/Pajero/,3200,'diesel'],
+ ['Ford',/Tourneo Connect/,1498,'diesel'],['Ford',/Tourneo Custom/,1995,'diesel'],
+ ['Ford',/Ranger（T6）/,3198,'diesel'],['Ford',/Ranger/,1996,'diesel'],
+ ['Ford',/Territory/,1499],['Ford',/Mustang/,2261],['Ford',/Focus（MK2）|Focus（MK3）/,1999],
+ ['Ford',/Focus/,1497],['Ford',/Fiesta/,1499],['Ford',/Mondeo（MK4）/,2261],['Ford',/Mondeo/,1999],
+ ['Ford',/Kuga（MK2）/,1498],['Ford',/Kuga/,1499],['Ford',/Escape/,2261],['Ford',/i-Max/,1999],
+ ['Ford',/EcoSport/,1498],['Ford',/Explorer/,2261],['Ford',/Tierra/,1598],
+ ['Hyundai',/Kona Hybrid/,1580,'hybrid'],['Hyundai',/Kona/,1591],['Hyundai',/Venue/,1598],
+ ['Hyundai',/Mufasa/,1999],['Hyundai',/Tucson L/,1598],['Hyundai',/Tucson（JM）/,1991],
+ ['Hyundai',/ix35/,1998],['Hyundai',/Tucson/,1591],['Hyundai',/Santa Fe（CM）/,2188,'diesel'],
+ ['Hyundai',/Santa Fe（DM）|Santa Fe（TM）/,2199,'diesel'],['Hyundai',/Santa Fe/,1598,'hybrid'],
+ ['Hyundai',/Palisade/,3470],['Hyundai',/Custin/,1497],['Hyundai',/Staria/,2199,'diesel'],
+ ['Hyundai',/Starex/,2497,'diesel'],['Hyundai',/Elantra（XD）/,1795],['Hyundai',/Elantra（AD）/,1999],
+ ['Hyundai',/Elantra/,1797],['Hyundai',/Sonata/,1998],['Hyundai',/i30（PD）/,1353],
+ ['Hyundai',/i30/,1591],['Hyundai',/i10/,1086],['Hyundai',/Verna/,1591],['Hyundai',/Veloster/,1591],
+ ['Kia',/Picanto（SA）/,1086],['Kia',/Picanto（TA）/,1248],['Kia',/Picanto/,1197],
+ ['Kia',/Stonic/,998],['Kia',/Sportage（KM）/,1991],['Kia',/Sportage（SL）/,1998],
+ ['Kia',/Sportage（QL）/,1995],['Kia',/Sportage/,1598],
+ ['Kia',/Sorento（BL）/,2497,'diesel'],['Kia',/Sorento/,2199,'diesel'],
+ ['Kia',/Carnival（YP）/,2199,'diesel'],['Kia',/Carnival/,2151,'diesel'],
+ ['Kia',/Rio/,1396],['Kia',/Cerato（LD）/,1599],['Kia',/Forte|Cerato/,1591],
+ ['Kia',/Carens（UN）/,1991],['Kia',/Carens/,1999],['Kia',/Optima/,1998],
+ ['Kia',/Soul（AM）/,1591],['Kia',/Soul/,1999],
+ ['MG',/ZS/,1498],['MG',/HS/,1490],['MG',/G50/,1490],
+ ['Luxgen',/URX/,1798],['Luxgen',/U6/,1798],['Luxgen',/S5/,1798],
+ ['Luxgen',/S3|U5/,1556],['Luxgen',/M7|U7|V7|CEO/,2198],
+ ['Suzuki',/Swift（ZC11）/,1490],['Suzuki',/Swift（ZC72）/,1372],['Suzuki',/Swift（ZC33）/,998],
+ ['Suzuki',/Swift/,1197],['Suzuki',/Jimny（JB43）/,1328],['Suzuki',/Jimny/,1462],
+ ['Suzuki',/S-Cross|Vitara/,1373],['Suzuki',/Grand Vitara/,2393],['Suzuki',/SX4（舊款）/,1586],
+ ['Suzuki',/Carry/,1493],['Suzuki',/Solio/,1328],['Suzuki',/Alto/,996],
+ ['Suzuki',/Ignis/,1242],['Suzuki',/Baleno/,998],['Suzuki',/Liana/,1586],
+ ['Subaru',/WRX（VA）/,1998],['Subaru',/WRX/,2387],['Subaru',/BRZ（ZC6）/,1998],['Subaru',/BRZ/,2387],
+ ['Subaru',/Crosstrek/,1995],['Subaru',/Forester（SG）|Forester（SH）/,1994],
+ ['Subaru',/Forester（SJ）/,1998],['Subaru',/Forester/,1995],
+ ['Subaru',/Impreza（GD）/,1994],['Subaru',/Impreza（GH/,1498],['Subaru',/Impreza（GP/,1599],
+ ['Subaru',/Impreza/,1995],['Subaru',/Legacy（BL/,1994],['Subaru',/Legacy/,2498],
+ ['Subaru',/XV/,1995],['Subaru',/Outback（BT）/,2387],['Subaru',/Outback/,2498],
+ ['Subaru',/Levorg/,1599],['Subaru',/Tribeca/,3630],
+ ['Škoda',/Fabia（2代）/,1197],['Škoda',/Fabia|Scala|Kamiq/,999],
+ ['Škoda',/Octavia（2代）/,1598],['Škoda',/Octavia（3代）/,1395],['Škoda',/Octavia/,1498],
+ ['Škoda',/Superb（2代）/,1798],['Škoda',/Superb/,1984],['Škoda',/Karoq/,1498],
+ ['Škoda',/Kodiaq（1代）/,1984],['Škoda',/Kodiaq/,1498],['Škoda',/Yeti|Rapid/,1197],
+ ['Volkswagen',/Golf（5代）/,1595],['Volkswagen',/Golf（6代）/,1390],['Volkswagen',/Golf（7代）/,1395],
+ ['Volkswagen',/Golf/,1498],['Volkswagen',/Passat（B6）/,1984],['Volkswagen',/Passat（B7）/,1798],
+ ['Volkswagen',/Passat/,1984],['Volkswagen',/T-Cross/,999],['Volkswagen',/T-Roc/,1498],
+ ['Volkswagen',/Tiguan（1代）/,1984],['Volkswagen',/Tiguan（2代）/,1395],['Volkswagen',/Tiguan/,1498],
+ ['Volkswagen',/Touran（1代）/,1390],['Volkswagen',/Touran/,1498],['Volkswagen',/Polo/,1390],
+ ['Volkswagen',/Sharan|Beetle|Scirocco/,1390],['Volkswagen',/Touareg/,2967,'diesel'],
+ ['Volvo',/S40/,1999],['Volvo',/S60（1代）/,1984],['Volvo',/S80/,2495],
+ ['Volvo',/XC70/,3192],['Volvo',/XC90（1代）/,2521],['Volvo',/XC60（1代）/,1999],
+ ['Volvo',/V60|V40|S60|XC40|XC60|XC90/,1969],
+ ['Lexus',/LBX/,1490,'hybrid'],['Lexus',/UX/,1987,'hybrid'],['Lexus',/CT200h/,1798,'hybrid'],
+ ['Lexus',/IS（XE20）/,2499],['Lexus',/IS/,1998],['Lexus',/ES（XV40）/,3456],
+ ['Lexus',/ES（XV60）/,2494],['Lexus',/ES/,2487,'hybrid'],['Lexus',/GS（S190）/,2994],
+ ['Lexus',/GS/,1998],['Lexus',/LS/,4608],['Lexus',/RX（AL10）/,3456],['Lexus',/RX（AL20）/,1998],
+ ['Lexus',/RX/,2393],['Lexus',/NX（AZ10）/,1998],['Lexus',/NX/,2487,'hybrid'],['Lexus',/LM/,2487,'hybrid'],
+ ['BMW',/M2|M3|M4/,2993],['BMW',/M5/,4395],['BMW',/1 Series|2 Series Gran|2 Series Active|X1|X2/,1499],
+ ['BMW',/3 Series|4 Series|2 Series Coupé/,1998],['BMW',/5 Series/,1998],
+ ['BMW',/7 Series|X5|X6|X7/,2998],['BMW',/X3/,1998],
+ ['BMW',/1系列（E87）/,1995],['BMW',/1系列（F20）/,1598],['BMW',/3系列（E90）/,1995],
+ ['BMW',/3系列（F30）/,1997],['BMW',/5系列（E60）/,2497],['BMW',/5系列（F10）/,1997],
+ ['BMW',/5系列（G30）/,1998],['BMW',/7系列/,2979],['BMW',/X1（E84）/,1995],
+ ['BMW',/X1（F48）/,1499],['BMW',/X3（F25）/,1997],['BMW',/X5（E70）/,2979],
+ ['BMW',/X5（F15）|X6（F16）/,2993],['BMW',/Z4/,1997],
+ ['Mercedes-Benz',/Mercedes-AMG|Mercedes-Maybach SL|G-Class/,3982],
+ ['Mercedes-Benz',/S-Class|GLS/,2999],['Mercedes-Benz',/C-Class|E-Class|GLC|GLE|CLE/,1999],
+ ['Mercedes-Benz',/A-Class Hatchback|CLA|GLA|GLB/,1332],
+ ['Mercedes-Benz',/V-Klasse|Vito/,1950,'diesel'],
+ ['Mercedes-Benz',/A-Class（W176）|B-Class|GLA（X156）|CLA（C117）|SLK/,1595],
+ ['Mercedes-Benz',/C-Class（W204）|E-Class（W211）|E-Class（W212）/,1796],
+ ['Mercedes-Benz',/C-Class（W205）|E-Class（W213）|GLC（X253）/,1991],
+ ['Mercedes-Benz',/S-Class（W221）|ML-Class/,3498],['Mercedes-Benz',/S-Class（W222）/,2996],
+ ['Mercedes-Benz',/GLK/,2143,'diesel'],
+ ['Audi',/RS 3/,2480],['Audi',/RS 5/,2894],['Audi',/S5|SQ5|Q8|A8/,2995],
+ ['Audi',/A3 Sportback/,1498],['Audi',/A5|A6|Q5/,1984],['Audi',/Q2/,999],['Audi',/Q3/,1498],
+ ['Audi',/A3（8P）/,1798],['Audi',/A3（8V）/,1395],['Audi',/A4（B7）/,1984],
+ ['Audi',/A4（B8）/,1798],['Audi',/A4（B9）/,1984],['Audi',/A6（C6）/,2773],
+ ['Audi',/A6（C7）/,1984],['Audi',/Q7/,2967,'diesel'],['Audi',/TT/,1984],
+ ['Mini',/Cooper（R56）|Clubman（R55）|Countryman（R60）/,1598],['Mini',/Cooper|Countryman|Clubman/,1499],
+ ['Peugeot',/207|208（1代）|308（T7）|2008（1代）|3008（1代）|5008（1代）|508|RCZ/,1598],
+ ['Peugeot',/208|2008|408|3008|5008|308/,1199],
+ ['Citroën',/Berlingo/,1499,'diesel'],['Citroën',/C5 Aircross/,1199],
+ ['Citroën',/C3 Picasso|C4 Picasso|Grand C4 Picasso/,1598],
+ ['Opel',/Combo/,1499,'diesel'],['Opel',/Astra（H）|Zafira/,1796],['Opel',/Vectra/,2198],
+ ['Opel',/Astra|Mokka|Grandland/,1199],
+ ['Land Rover',/Discovery 3/,2720,'diesel'],['Land Rover',/Discovery 4|Range Rover Sport（L320）/,2993,'diesel'],
+ ['Land Rover',/Freelander/,2179,'diesel'],['Land Rover',/Range Rover（L322）/,4398],
+ ['Land Rover',/Range Rover（L405）/,2995],['Land Rover',/Discovery|Range Rover Sport|Range Rover$/,2997],
+ ['Land Rover',/Evoque|Discovery Sport|Velar|Defender/,1997],
+ ['Alfa Romeo',/Giulia|Stelvio/,1995],['Alfa Romeo',/Junior/,1199],
+ ['Alfa Romeo',/147|GT|Brera|Spider/,1970],['Alfa Romeo',/159/,2198],
+ ['Infiniti',/QX60|FX35|QX70|EX35/,3498],['Infiniti',/G37|M37/,3696],
+ ['Infiniti',/Q50|Q60|QX30/,1991],['Infiniti',/Q30/,1595],
+ ['Jeep',/Wrangler（JK）/,3778],['Jeep',/Wrangler/,1995],['Jeep',/Grand Cherokee/,3701],
+ ['Jaguar',/XF（X250）/,2993,'diesel'],['Jaguar',/XJ/,2995],['Jaguar',/XF|XE|F-Pace|E-Pace|F-Type/,1997],
+ ['Porsche',/718/,1988],['Porsche',/911（997）/,3614],['Porsche',/911/,2981],
+ ['Porsche',/Panamera（970）/,3605],['Porsche',/Panamera/,2894],['Porsche',/Macan/,1984],
+ ['Porsche',/Cayenne（957）|Cayenne（958）/,3598],['Porsche',/Cayenne/,2995],
+ ['Porsche',/Boxster|Cayman/,2893],
+ ['Aston Martin',/V8 Vantage/,4280],['Aston Martin',/DB9|Rapide|Vanquish（2代）/,5935],
+ ['Aston Martin',/Vanquish/,5204],['Aston Martin',/Vantage|DB12|DB11|DBX/,3982],
+ ['Bentley',/Mulsanne/,6752],['Bentley',/Continental GT（1代）|Continental GT（2代）|Flying Spur（1代）/,5998],
+ ['Bentley',/Flying Spur|Bentayga|Continental GT/,3996],
+ ['Ferrari',/296|F80/,2992,'hybrid'],['Ferrari',/849/,3990,'hybrid'],
+ ['Ferrari',/12Cilindri|Purosangue|812/,6496],['Ferrari',/FF|GTC4Lusso|F12/,6262],
+ ['Ferrari',/F430/,4308],['Ferrari',/458/,4497],['Ferrari',/488/,3902],
+ ['Ferrari',/California T|Amalfi/,3855],['Ferrari',/California/,4297],
+ ['Lamborghini',/Temerario/,3995,'hybrid'],['Lamborghini',/Revuelto|Aventador/,6498],
+ ['Lamborghini',/Murciélago/,6496],['Lamborghini',/Urus/,3996],['Lamborghini',/Gallardo|Huracán/,5204],
+ ['Lotus',/Emira/,1991],['Lotus',/Elise/,1798],['Lotus',/Exige|Evora/,3456],
+ ['Maserati',/Quattroporte（5代）/,4244],['Maserati',/GranTurismo（1代）|GranCabrio（1代）/,4691],
+ ['Maserati',/Quattroporte|Ghibli|Levante/,2979],['Maserati',/Grecale/,1995],
+ ['Maserati',/GranTurismo|GranCabrio|MCPura/,2992],
+ ['McLaren',/Artura/,2993,'hybrid'],['McLaren',/MP4|650S|570S/,3799],['McLaren',/GTS|750S|720S/,3994],
+ ['Rolls-Royce',/Ghost（1代）|Wraith|Dawn/,6592],['Rolls-Royce',/Ghost|Phantom|Cullinan/,6749],
+];
+function carCcRule(brand,model){
+  if(!brand||!model)return null;
+  for(const r of CAR_CC_RULES){if(brand.includes(r[0])&&r[1].test(model))return{cc:r[2],fuel:r[3]||'gas'};}
+  return null;
+}
+/* 車款動力推斷：電動（清單標示）＞油電關鍵字＞對照表柴油/油電＞汽油 */
+function modelFuelOf(type,brand,modelObj){
+  if(!modelObj)return 'gas';
+  if(modelObj.cc==='電動'||modelObj.type==='電動機車'||modelObj.type==='電動車')return 'electric';
+  if(/hybrid|e:HEV|e-Power|PHEV|油電/i.test(modelObj.name||''))return 'hybrid';
+  if(type==='car'){const r=carCcRule(brand,modelObj.name);if(r)return r.fuel;}
+  return 'gas';
+}
 function catalogModel(v){
   const brands=((typeof window!=='undefined'&&window.VEHICLE_CATALOG)&&window.VEHICLE_CATALOG[v.type])||[];
   const b=brands.find(x=>x.brand===v.brand);
@@ -80,7 +249,9 @@ function catalogModel(v){
 function vehicleCc(v){
   if(v.cc!=null&&v.cc!=='')return Number(v.cc)||null;
   const m=catalogModel(v);
-  return m&&typeof m.cc==='number'?m.cc:null;
+  if(m&&typeof m.cc==='number')return m.cc;
+  if(v.type==='car'&&!(m&&(m.type==='電動車'))){const r=carCcRule(v.brand,v.model);if(r)return r.cc;}
+  return null;
 }
 function isElectricVehicle(v){
   if(v.fuel==='electric')return true;
@@ -395,7 +566,7 @@ function vehicleForm(existing){
         <option value="diesel" ${initFuel==='diesel'?'selected':''}>柴油</option>
         <option value="hybrid" ${initFuel==='hybrid'?'selected':''}>油電混合</option>
         <option value="electric" ${initFuel==='electric'?'selected':''}>純電動</option></select></label>
-      <label>排氣量 cc（選填，算稅費金額）<input id="f_cc" type="number" inputmode="numeric" min="0" value="${esc(v.cc??vehicleCc(v)??'')}" placeholder="例：125 / 1798"></label>
+      <label>排氣量 cc（選填，算稅費金額）<input id="f_cc" type="number" inputmode="numeric" min="0" value="${esc(v.cc??vehicleCc(v)??'')}" placeholder="例：125 / 1798"><small class="hint" id="f_ccHint"></small></label>
       <label>目前公里數 km（選填）<input id="f_odo" type="number" inputmode="decimal" min="0" value="${esc(hasOdo(v)?v.odometer:'')}" placeholder="填了才開始計算保養，例：12500"></label>
     </div>
     <label>照片（選填，本機會壓縮）<input id="f_photo" type="file" accept="image/*"></label>
@@ -424,7 +595,8 @@ function vehicleForm(existing){
     modelSelEl.disabled=custom;
     if(custom||!b){modelSelEl.innerHTML='<option value="__custom">自訂輸入</option>';$('#modelCustomWrap').hidden=false;return;}
     const opt=m=>{
-      const label=m.name+(m.cc&&m.cc!=='電動'?'（'+m.cc+'cc）':m.cc==='電動'?'（電動）':'')+(m.years?' '+m.years:'');
+      const ccShow=typeof m.cc==='number'?m.cc:(val('f_type')==='car'&&m.type!=='電動車'?(carCcRule(brandSelEl.value,m.name)||{}).cc:null);
+      const label=m.name+(ccShow?'（'+ccShow+'cc）':(m.cc==='電動'||m.type==='電動車'||m.type==='電動機車')?'（電動）':'')+(m.years?' '+m.years:'');
       return '<option value="'+esc(m.name)+'"'+(m.name===keepModel?' selected':'')+'>'+esc(label)+'</option>';};
     const section=(title,list)=>{
       if(!list.length)return'';
@@ -453,18 +625,32 @@ function vehicleForm(existing){
       if(v.model&&!b.models.some(m=>m.name===v.model)){modelSelEl.value='__custom';$('#modelCustomWrap').hidden=false;}}
     else fillBrands('','');
   })();
-  $('#f_type').onchange=()=>fillBrands('','');
-  brandSelEl.onchange=()=>fillModels('');
-  modelSelEl.onchange=()=>{
+  /* 類型/廠牌/車款切換連動：cc 與動力跟著更新，不留舊車殘值。
+     只有使用者主動切換時才覆寫；開啟編輯表單不動已存的 cc/動力。 */
+  const ccEl=$('#f_cc'),fuelEl=$('#f_fuel'),ccHintEl=$('#f_ccHint');
+  function setCcHint(t){if(ccHintEl)ccHintEl.textContent=t;}
+  function syncFromModel(){
     $('#modelCustomWrap').hidden=modelSelEl.value!=='__custom';
-    const brands=catalogBrands(val('f_type'));
-    const b=brands.find(x=>x.brand===brandSelEl.value);
-    const m=b&&b.models.find(x=>x.name===modelSelEl.value);
-    if(m){
-      if(typeof m.cc==='number')$('#f_cc').value=m.cc;
-      if(m.cc==='電動'||m.type==='電動機車'||m.type==='電動車'){$('#f_fuel').value='electric';$('#f_cc').value='';}
+    if(brandSelEl.value==='__custom'||modelSelEl.value==='__custom'){
+      ccEl.value='';setCcHint('自訂車款：請手動填排氣量（看行照），動力也請自行確認');return;
     }
+    const type=val('f_type');
+    const b=catalogBrands(type).find(x=>x.brand===brandSelEl.value);
+    const m=b&&b.models.find(x=>x.name===modelSelEl.value);
+    if(!m){ccEl.value='';fuelEl.value='gas';setCcHint('選好車款後自動帶入排氣量');return;}
+    fuelEl.value=modelFuelOf(type,brandSelEl.value,m);
+    if(fuelEl.value==='electric'){ccEl.value='';setCcHint('電動車免排氣量，稅費自動免徵');return;}
+    const cc=typeof m.cc==='number'?m.cc:(type==='car'?(carCcRule(brandSelEl.value,m.name)||{}).cc:null);
+    if(cc!=null){ccEl.value=cc;setCcHint('已自動帶入常見規格 '+cc+'cc，可依行照修改');}
+    else{ccEl.value='';setCcHint('查不到此車款排氣量，請手動填（看行照）');}
+  }
+  $('#f_type').onchange=()=>{
+    fillBrands('','');
+    $('#f_brand').value='';$('#f_model').value='';
+    ccEl.value='';fuelEl.value='gas';setCcHint('選好廠牌車款後自動帶入排氣量');
   };
+  brandSelEl.onchange=()=>{fillModels('');syncFromModel();};
+  modelSelEl.onchange=syncFromModel;
   $('#f_photo').onchange=e=>{
     const file=e.target.files[0]; if(!file)return;
     const img=new Image(),url=URL.createObjectURL(file);
