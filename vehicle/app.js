@@ -817,12 +817,14 @@ function render(){
       sub:'到期 '+d.date+(d.note?'｜'+d.note:'')};
   }).sort((a,b)=>String(a.sortDate).localeCompare(String(b.sortDate)));
   $('#docList').innerHTML=docViews.length?docViews.map(d=>`
-    <div class="item ${d.status}"><div class="grow"><b>🪪 ${esc(d.type==='自訂項目'?(d.custom||'自訂項目'):d.type)}${d.auto?' <span class="badge ok">自動</span>':''}</b>
-    <div class="sub">${esc(d.sub)}</div></div>
-    <span class="badge ${d.status}">${esc(d.badge)}</span>
+    <div class="item docItem ${d.status}">
+    <div class="docHead"><b>🪪 ${esc(d.type==='自訂項目'?(d.custom||'自訂項目'):d.type)}${d.auto?' <span class="badge ok">自動</span>':''}</b>
+    <span class="badge ${d.status}">${esc(d.badge)}</span></div>
+    <div class="sub docSub">${esc(d.sub)}</div>
+    <div class="docActions">
     ${d.auto&&d.periodKey?'<button class="primary" data-pay-doc="'+d.id+'" data-period="'+esc(d.periodKey)+'" type="button">'+(d.kind==='inspection'?'已驗':'已繳')+'</button>':''}
     <button class="iconBtn" data-edit-doc="${d.id}" aria-label="編輯">✏️</button>
-    <button class="iconBtn" data-del-doc="${d.id}" aria-label="刪除">🗑</button></div>`).join('')
+    <button class="iconBtn" data-del-doc="${d.id}" aria-label="刪除">🗑</button></div></div>`).join('')
     :'<p class="hint">還沒有證件提醒。稅費與驗車會自動建立，保險點右上新增到期日。</p>';
 
   renderStats();bindDynamic();

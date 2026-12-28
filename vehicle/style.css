@@ -64,3 +64,11 @@ label{display:block;font-size:13px;font-weight:700;color:#40504c;margin:12px 0 5
 .quickFuel label{display:flex;flex-direction:column;gap:4px;font-size:.85em}
 .quickFuel input,.quickFuel select{min-width:0;width:100%}
 .quickFuel button{grid-column:1/-1}
+/* 證件提醒卡片：上下結構，避免按鈕擠壓說明文字（2026-12-28 真機截圖修正） */
+.docItem{flex-direction:column;align-items:stretch;gap:6px}
+.docHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.docHead b{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.docHead .badge{flex:none;margin-left:auto}
+.docSub{width:100%;line-height:1.55}
+.docActions{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:2px}
+.docActions .primary{min-width:76px}
