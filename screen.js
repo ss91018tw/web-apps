@@ -112,56 +112,9 @@
   }
 
 
-  /* 導覽列選中動畫（2026-12-28）：注入滑動膠囊，切換分頁時以
-     transform 平滑滑到新位置（FLIP 概念，300ms ease，樣式在 screen.css）。
-     相容 on/active/is-active；MutationObserver 監看 class 變化，
-     旋轉/縮放時無動畫重新定位。reduced-motion 直接定位不滑動。 */
-  function initNavAnim() {
-    var nav = document.querySelector('.bottom-nav, #bottomNav');
-    if (!nav || nav.querySelector('.nav-slide-pill')) return;
-    var pill = document.createElement('span');
-    pill.className = 'nav-slide-pill';
-    pill.setAttribute('aria-hidden', 'true');
-    nav.insertBefore(pill, nav.firstChild);
-    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    function selected() {
-      return nav.querySelector('button.on, button.active, .tab.active, .nav-btn.is-active, .nav-item.active');
-    }
-    function place(animate) {
-      var btn = selected();
-      if (!btn) { nav.classList.remove('nav-anim'); return; }
-      var w = Math.min(108, btn.offsetWidth * 0.88);
-      var x = btn.offsetLeft + (btn.offsetWidth - w) / 2;
-      if (!animate || reduced.matches) pill.style.transition = 'none';
-      pill.style.width = w + 'px';
-      pill.style.transform = 'translateX(' + x + 'px)';
-      nav.classList.add('nav-anim');
-      if (!animate || reduced.matches) {
-        void pill.offsetWidth;
-        pill.style.transition = '';
-      }
-    }
-    place(false);
-    var mo = new MutationObserver(function () { place(true); });
-    mo.observe(nav, { attributes: true, attributeFilter: ['class'], subtree: true });
-    nav.addEventListener('click', function () {
-      requestAnimationFrame(function () { place(true); });
-    });
-    window.addEventListener('resize', function () { place(false); }, { passive: true });
-    window.addEventListener('orientationchange', function () {
-      setTimeout(function () { place(false); }, 60);
-    }, { passive: true });
-
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(function () { place(false); });
-    }
-  }
 
   detect();
   injectGlassFilter();
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initNavAnim);
-  } else { initNavAnim(); }
   if (!document.body) {
     document.addEventListener('DOMContentLoaded', injectGlassFilter);
   }
