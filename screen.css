@@ -382,13 +382,16 @@ h1,h2,.brand-moon,.hero h1,.result-name,.stick-number{text-shadow:none!important
   .bottom-nav button,.bottom-nav .tab,#bottomNav button{transition:none!important}
   .bottom-nav button:active,#bottomNav button:active{transform:none}
 }
-/* 導覽列跟手拖動：拖動時膠囊即時跟手，放開吸附最近分頁 */
-.bottom-nav,#bottomNav{touch-action:none}
-.bottom-nav.dragging .nav-slide-pill,#bottomNav.dragging .nav-slide-pill{transition:none!important}
-
-/* 導覽列拖動修復（2026-12-28）：按鈕本身也要 touch-action:none，
-   否則觸控起點在按鈕上 manipulation 讓瀏覽器接管捲動、pointercancel */
-.bottom-nav,#bottomNav,.bottom-nav button,.bottom-nav .tab,.bottom-nav .nav-btn,.bottom-nav .nav-item,#bottomNav button{touch-action:none!important;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+/* 緊急修復（2026-12-28）：停用導覽列拖動攔截，恢復點擊優先。
+   不使用 touch-action:none / pointer capture / click 抑制；
+   點擊切換＋膠囊滑動動畫保留，觸控維持瀏覽器預設 manipulation。 */
+.bottom-nav,#bottomNav,.bottom-nav button,.bottom-nav .tab,.bottom-nav .nav-btn,.bottom-nav .nav-item,#bottomNav button{
+  touch-action:manipulation!important;
+  -webkit-tap-highlight-color:transparent;
+}
+.notify-panel-bg{pointer-events:none}
+.notify-panel-bg.open{pointer-events:auto}
+.notify-bell{pointer-events:auto}
 
 /* 全頁點擊修復（2026-12-28）：注入元素永不遮擋 */
 .nav-slide-pill{pointer-events:none!important}

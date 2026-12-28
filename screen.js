@@ -142,7 +142,7 @@
       }
     }
     place(false);
-    var mo = new MutationObserver(function () { if (!nav.classList.contains('dragging')) place(true); });
+    var mo = new MutationObserver(function () { place(true); });
     mo.observe(nav, { attributes: true, attributeFilter: ['class'], subtree: true });
     nav.addEventListener('click', function () {
       requestAnimationFrame(function () { place(true); });
@@ -152,89 +152,6 @@
       setTimeout(function () { place(false); }, 60);
     }, { passive: true });
 
-    /* 跟手拖動（2026-12-28「滑動」「華來華去跟著手」）：
-       手指按住導覽列左右拖，膠囊即時跟手；放開吸附最近分頁並切換。
-       點擊維持滑動動畫；拖動後抑制 click 避免誤觸。 */
-    var drag = null, suppressClick = false;
-    function items() {
-      return Array.prototype.slice.call(
-        nav.querySelectorAll('button, .tab, .nav-btn, .nav-item'));
-    }
-    function pillX() {
-      var m = /translateX\((-?[\d.]+)px\)/.exec(pill.style.transform || '');
-      return m ? parseFloat(m[1]) : 0;
-    }
-    nav.addEventListener('pointerdown', function (e) {
-      suppressClick = false;
-      drag = { startX: e.clientX, pillStart: pillX(), moved: false, id: e.pointerId, x: pillX() };
-      try { nav.setPointerCapture(e.pointerId); } catch (err) {}
-    });
-    nav.addEventListener('pointermove', function (e) {
-      if (!drag || e.pointerId !== drag.id) return;
-      var dx = e.clientX - drag.startX;
-      if (!drag.moved && Math.abs(dx) < 3) return;
-      if (e.cancelable) e.preventDefault();
-      drag.moved = true;
-      nav.classList.add('dragging');
-      var list = items();
-      if (!list.length) return;
-      var w = pill.offsetWidth;
-      var first = list[0], last = list[list.length - 1];
-      var minX = first.offsetLeft + (first.offsetWidth - w) / 2;
-      var maxX = last.offsetLeft + (last.offsetWidth - w) / 2;
-      var x = Math.max(minX, Math.min(maxX, drag.pillStart + dx));
-      pill.style.transform = 'translateX(' + x + 'px)';
-      drag.x = x;
-    });
-    function endDrag(e) {
-      if (!drag || e.pointerId !== drag.id) return;
-      var wasDrag = drag.moved;
-      var x = drag.x;
-      drag = null;
-      nav.classList.remove('dragging');
-      try { nav.releasePointerCapture(e.pointerId); } catch (err) {}
-      if (!wasDrag) return;
-      suppressClick = true;
-      setTimeout(function () { suppressClick = false; }, 350);
-      var list = items(), w = pill.offsetWidth, best = null, bestD = 1e9;
-      list.forEach(function (btn) {
-        var cx = btn.offsetLeft + (btn.offsetWidth - w) / 2;
-        var d = Math.abs(cx - x);
-        if (d < bestD) { bestD = d; best = btn; }
-      });
-      if (best) {
-        if (best === selected()) place(true);
-        else best.click();
-      }
-    }
-    if (!window.PointerEvent) {
-      nav.addEventListener('touchstart', function (e) {
-        var t = e.changedTouches[0];
-        drag = { startX: t.clientX, pillStart: pillX(), moved: false, id: t.identifier, x: pillX() };
-      }, { passive: true });
-      nav.addEventListener('touchmove', function (e) {
-        if (!drag) return;
-        var t = e.changedTouches[0];
-        var dx = t.clientX - drag.startX;
-        if (!drag.moved && Math.abs(dx) < 3) return;
-        drag.moved = true; nav.classList.add('dragging');
-        if (e.cancelable) e.preventDefault();
-        var list = items(); if (!list.length) return;
-        var w = pill.offsetWidth, first = list[0], last = list[list.length - 1];
-        var minX = first.offsetLeft + (first.offsetWidth - w) / 2;
-        var maxX = last.offsetLeft + (last.offsetWidth - w) / 2;
-        drag.x = Math.max(minX, Math.min(maxX, drag.pillStart + dx));
-        pill.style.transform = 'translateX(' + drag.x + 'px)';
-      }, { passive: false });
-      nav.addEventListener('touchend', function (e) {
-        endDrag({ pointerId: drag ? drag.id : null });
-      });
-    }
-    nav.addEventListener('pointerup', endDrag);
-    nav.addEventListener('pointercancel', endDrag);
-    nav.addEventListener('click', function (e) {
-      if (suppressClick) { e.preventDefault(); e.stopPropagation(); }
-    }, true);
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () { place(false); });
     }
