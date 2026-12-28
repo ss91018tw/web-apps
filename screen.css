@@ -390,3 +390,89 @@ h1,h2,.brand-moon,.hero h1,.result-name,.stick-number{text-shadow:none!important
     grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))!important;
   }
 }
+
+/* 介面顏色與高光精緻化（2026-12-28「介面顏色與高光太醜了」）
+   原則：降飽和、柔高光、細邊框；深色不死黑、淺色乾淨；
+   高光 inset 透明度 .35–.85 → .12–.18，saturate 1.5–1.7 → 1.15–1.25，
+   brightness 幾乎歸零，specular 漸層 .55 → .16。文字對比維持。 */
+/* 導覽列：柔毛玻璃＋細邊緣線 */
+.bottom-nav,#bottomNav{
+  backdrop-filter:blur(18px) saturate(1.25) brightness(1.01)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.25) brightness(1.01)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.04),0 4px 18px rgba(0,0,0,.10)!important;
+  border:1px solid rgba(128,128,140,.18)!important;
+}
+@supports (backdrop-filter:url("#liquid-glass")){
+  .bottom-nav,#bottomNav{
+    backdrop-filter:url("#liquid-glass") blur(12px) saturate(1.25) brightness(1.01)!important;
+  }
+}
+/* 選中膠囊：主題色降飽和、高光柔化 */
+:root{--nav-selected-bg:#d99a3d}
+html[data-app="delivery"]{--nav-selected-bg:#e0a13e}
+html[data-app="huahua"]{--nav-selected-bg:#dd7a3c}
+html[data-app="tarot"]{--nav-selected-bg:#c2a15c}
+html[data-app="qian"]{--nav-selected-bg:#a03d30}
+html[data-app="bazi"]{--nav-selected-bg:var(--accent,#9a4636)}
+html[data-app="vehicle"]{--nav-selected-bg:#2e7d74}
+.bottom-nav button.on::before,.bottom-nav button.active::before,.bottom-nav .tab.active::before,
+.bottom-nav .nav-btn.is-active::before,.bottom-nav .nav-item.active::before,#bottomNav button.on::before{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.05);
+}
+@media (hover:hover) and (pointer:fine){
+  .bottom-nav button:hover,.bottom-nav .tab:hover,#bottomNav button:hover{filter:brightness(1.03)}
+}
+/* 主要卡片：specular 漸層與高光柔化、邊框細化 */
+.card,a.card,
+html[data-app="tarot"] .panel,
+html[data-app="tarot"] .modal-card,
+html[data-app="qian"] .paper,
+html[data-app="huahua"] .modal,
+html[data-app="vehicle"] .sheet{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 45%,rgba(255,255,255,0));
+  backdrop-filter:blur(10px) saturate(1.15) brightness(1.01);
+  -webkit-backdrop-filter:blur(10px) saturate(1.15) brightness(1.01);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.03);
+}
+html[data-app="tarot"] .topbar,
+html[data-app="qian"] .topbar,
+html[data-app="vehicle"] .top{
+  backdrop-filter:blur(16px) saturate(1.2) brightness(1.01);
+  -webkit-backdrop-filter:blur(16px) saturate(1.2) brightness(1.01);
+}
+/* 各 App 配色微調：深色抬亮不死黑、刺眼色降飽和 */
+html[data-app="home"] body{background-color:#1b1728}
+html[data-app="home"] .c1{border-color:rgba(224,161,62,.32)} html[data-app="home"] .c1 .tag{background:#e0a13e}
+html[data-app="home"] .c2{border-color:rgba(232,150,170,.32)} html[data-app="home"] .c2 .tag{background:#e8b4c2}
+html[data-app="home"] .c3{border-color:rgba(165,145,230,.34)} html[data-app="home"] .c3 .tag{background:#b3a4e0}
+html[data-app="home"] .c4{border-color:rgba(210,110,95,.34)} html[data-app="home"] .c4 .tag{background:#dda08f}
+html[data-app="home"] .c5{border-color:rgba(110,190,180,.34)} html[data-app="home"] .c5 .tag{background:#93ccc2}
+html[data-app="home"] .c6{border-color:rgba(140,195,140,.34)} html[data-app="home"] .c6 .tag{background:#a8d29b}
+html[data-app="delivery"]{
+  --bg:#121a29;--card:#1a2438;--card2:#212f47;--muted:#a7b6cf;
+  --accent:#e0a13e;--good:#3da873;--bad:#d95f5f;--edge:#d99a3d;--border:#2e3d59;
+}
+html[data-app="huahua"]{
+  --accent:#e58a4e;--accent2:#e07a9a;--gold:#e3a93e;--good:#5da887;--bad:#d97a5c;
+}
+html[data-app="tarot"]{
+  --bg:#1d1733;--bg2:#261e42;--panel:#2a2149;--panel2:#332a57;
+  --gold:#c2a15c;--gold2:#e2c98d;--muted:#bcb0d4;--line:rgba(194,161,92,.34);--danger:#d98a8a;
+}
+html[data-app="qian"]{
+  --red-900:#571410;--red-800:#651a14;--red-700:#7d241c;--red-600:#93302a;--red-500:#b04a3e;
+  --gold:#c99a4a;--gold-light:#e6c98a;--gold-pale:#eed9a8;
+}
+html[data-app="qian"] body{background-color:#621a14}
+html[data-app="bazi"][data-theme="paper"]{
+  --shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.03);
+}
+html[data-app="bazi"][data-theme="dark"]{
+  --bg:#191624;--bg2:#211d31;--card:#262138;--card2:#2e2942;--line:#403a55;
+  --shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.04);
+  --input:#1e1a2e;
+}
+@media (prefers-color-scheme:dark){
+  html[data-app="vehicle"] body{background-color:#151d1b}
+  html[data-app="vehicle"] .sheet{background:rgba(30,40,37,.9)}
+}
