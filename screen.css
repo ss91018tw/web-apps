@@ -125,10 +125,10 @@ main,.wrap{box-sizing:border-box;min-width:0}
    平板／桌面（高>=500px）維持上方 1024px。
    本區塊放在平板規則之後，確保 844×390 等手機橫向不被 >=700px 規則拉寬。 */
 @media (orientation:landscape) and (max-height:499px){
-  :root{--screen-content-max:720px;--screen-nav-max:calc(var(--nav-base-width,430px) - 24px)}
+  :root{--screen-content-max:1024px;--screen-nav-max:calc(var(--nav-base-width,430px) - 24px)}
   main,.wrap,footer,body>h1,body>.sub,body>.view{
-    width:min(720px,100%)!important;
-    max-width:720px!important;
+    width:min(1024px,100%)!important;
+    max-width:1024px!important;
     margin-left:auto!important;
     margin-right:auto!important;
   }
@@ -137,12 +137,12 @@ main,.wrap{box-sizing:border-box;min-width:0}
     max-width:min(calc(var(--nav-base-width,430px) - 24px),calc(100vw - 24px))!important;
   }
   /* 頂欄底色可維持全寬，品牌／標題內容對齊 720px 內容區 */
-  .topbar .brand{max-width:720px!important}
+  .topbar .brand{max-width:1024px!important}
   .topbar,body>header.top{
-    padding-left:max(16px,var(--screen-safe-left),calc((100vw - 720px)/2 + 16px))!important;
-    padding-right:max(16px,var(--screen-safe-right),calc((100vw - 720px)/2 + 16px))!important;
+    padding-left:max(16px,var(--screen-safe-left),calc((100vw - 1024px)/2 + 16px))!important;
+    padding-right:max(16px,var(--screen-safe-right),calc((100vw - 1024px)/2 + 16px))!important;
   }
-  .notify-bell{right:max(14px,calc((100vw - 720px)/2 + 14px))!important}
+  .notify-bell{right:max(14px,calc((100vw - 1024px)/2 + 14px))!important}
 }
 /* 選中特效：置中長膠囊高亮（不填滿欄寬、兩端半圓、非圓角矩形）。
    按鈕本身透明，膠囊由 ::before 繪製，寬度上限 108px、高度扣 4px，
@@ -353,3 +353,40 @@ h1,h2,.brand-moon,.hero h1,.result-name,.stick-number{text-shadow:none!important
 .notify-panel-bg{pointer-events:none}
 .notify-panel-bg.open{pointer-events:auto}
 .notify-bell{pointer-events:auto}
+
+/* 花花橫向擠壓修復（2026-12-28 截圖）：main/footer 是 .wrap grid 內的
+   子元素，卻被上方橫向規則 width:min(720px,100%)＋margin auto 強制，
+   grid item 因此 shrink-to-fit，右欄被擠成直條、動作文字直排。
+   巢狀 main/footer（huahua、bazi）改回填滿欄寬；左場景 45%、右操作 55%。 */
+@media (orientation:landscape) and (max-height:499px){
+  html[data-app="huahua"] main,
+  html[data-app="huahua"] footer,
+  html[data-app="bazi"] main,
+  html[data-app="bazi"] footer{
+    width:auto!important;
+    max-width:none!important;
+    margin-left:0!important;
+    margin-right:0!important;
+  }
+  html[data-app="huahua"] main{padding:0!important}
+  html[data-app="huahua"] .wrap{
+    grid-template-columns:minmax(0,45fr) minmax(0,55fr)!important;
+    padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important;
+  }
+  html[data-app="huahua"] .scene{min-width:0}
+  html[data-app="huahua"] .card{min-width:0}
+  html[data-app="huahua"] #actions{
+    grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr))!important;
+  }
+  html[data-app="huahua"] .act{min-width:0;white-space:normal;word-break:keep-all}
+  html[data-app="huahua"] footer{
+    position:relative;z-index:1;background:#fff6e3;padding:8px 0 4px;
+  }
+}
+/* 圖卡依容器寬自動 2／3 欄（2026-12-28 補充）：通用雙欄卡片組
+   每欄至少 250px，手機橫向 2 欄、平板／桌面 3 欄，不擠直條 */
+@media (orientation:landscape) and (min-width:560px), (min-width:700px){
+  .grid2{
+    grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))!important;
+  }
+}
