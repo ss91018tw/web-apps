@@ -79,7 +79,8 @@ textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px}
 .btn:active{transform:scale(.98)}
 
 /* 每日指引 */
-.daily{display:flex;gap:16px;align-items:center}
+.daily{display:flex;gap:16px;align-items:flex-start}
+.daily .tcard{align-self:flex-start;margin-top:0}
 .daily .tcard,.reading .tcard,.modal-card .head .tcard{width:118px}
 .daily .txt{flex:1;min-width:0}
 .daily h2{font-size:17px}
