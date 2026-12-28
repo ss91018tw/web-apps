@@ -853,3 +853,49 @@ html[data-app="vehicle"][data-settings-theme="dark"] #toast{background:#e8efed;c
 html[data-app="vehicle"] .item.none{opacity:1}
 html[data-app="tarot"] .face.front .roman,html[data-app="tarot"] .face.front .cen{color:#755a24}
 html[data-app="qian"][data-settings-theme="light"] .lib-count{color:#6e3b1e!important}
+
+/* ===== 全部按鈕與輸入框膠囊型（2026-12-28，不含接單試算）=====
+   與導覽列相同 border-radius:999px；只改形狀與左右內距，
+   不改底色/字色，文字對比維持上一輪達標值。
+   例外（圖形/牌面本身，非一般按鈕）：塔羅牌庫牌面 .lib-item、
+   抽籤籤筒 .tube、花花猜拳/翻牌遊戲方格，維持原形。
+   checkbox/radio/range/color/hidden 維持原生，不套膠囊。 */
+html[data-app]:not([data-app="delivery"]):not([data-app="home"]) button:not(.lib-item):not(.tube),
+html[data-app]:not([data-app="delivery"]):not([data-app="home"]) a.btn,
+html[data-app]:not([data-app="delivery"]):not([data-app="home"]) a.mini-btn,
+html[data-app]:not([data-app="delivery"]):not([data-app="home"]) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
+html[data-app]:not([data-app="delivery"]):not([data-app="home"]) select,
+html[data-app]:not([data-app="delivery"]):not([data-app="home"]) textarea{
+  border-radius:999px!important}
+html[data-app]:not([data-app="delivery"]):not([data-app="home"]) .mem button,
+html[data-app]:not([data-app="delivery"]):not([data-app="home"]) .rps button{
+  border-radius:16px!important}
+html[data-app]:not([data-app="delivery"]):not([data-app="home"]) .rps button{
+  border-radius:22px!important}
+/* 輸入框/搜尋框左右內距配合膠囊弧度，文字不貼邊 */
+html[data-app]:not([data-app="delivery"]):not([data-app="home"]) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="hidden"]):not([type="file"]){
+  padding-left:18px!important;padding-right:18px!important}
+/* 下拉右側留箭頭空間 */
+html[data-app]:not([data-app="delivery"]):not([data-app="home"]) select{
+  padding-left:18px!important;padding-right:38px!important}
+/* 多行文字框膠囊弧度較大，內距加大避免文字被弧邊切到 */
+html[data-app]:not([data-app="delivery"]):not([data-app="home"]) textarea{
+  padding:16px 22px!important}
+/* 檔案選擇框與其按鈕一併膠囊 */
+html[data-app]:not([data-app="delivery"]):not([data-app="home"]) input[type="file"]{
+  padding:10px 16px!important}
+html[data-app]:not([data-app="delivery"]):not([data-app="home"]) input[type="file"]::file-selector-button{
+  border-radius:999px;padding:6px 14px;margin-right:10px;cursor:pointer}
+/* 卡片型按鈕（動作/地點/籤系/牌陣/籤支列）左右內距配合弧度 */
+html[data-app]:not([data-app="delivery"]):not([data-app="home"]) .act,
+html[data-app]:not([data-app="delivery"]):not([data-app="home"]) .loc,
+html[data-app]:not([data-app="delivery"]):not([data-app="home"]) .system-card,
+html[data-app]:not([data-app="delivery"]):not([data-app="home"]) .spread,
+html[data-app]:not([data-app="delivery"]):not([data-app="home"]) .stick-item{
+  padding-left:20px!important;padding-right:20px!important}
+/* 分段控制容器一併膠囊，內鈕內縮如導覽列 */
+html[data-app]:not([data-app="delivery"]):not([data-app="home"]) .seg,
+html[data-app]:not([data-app="delivery"]):not([data-app="home"]) .subtabs,
+html[data-app]:not([data-app="delivery"]):not([data-app="home"]) .settings-subtabs{
+  border-radius:999px!important}
+html[data-app="bazi"] .seg{padding:4px!important}
