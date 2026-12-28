@@ -74,7 +74,12 @@
   <section id="view-temples" class="view" hidden>
     <div class="page-head">
       <h1>附近廟宇</h1>
-      <p>收錄 78 間與四套籤相關的廟宇。<br>定位後依距離排序；不定位也可選縣市或搜尋。</p>
+      <p>神明分類依台灣前八大信仰（內政部登記廟數）：王爺、土地公、釋迦牟尼佛、媽祖、觀音、玄天上帝、關聖帝君、保生大帝，其餘歸其他。收錄 113 間廟宇，定位後依距離排序。</p>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">神明介紹</h2>
+      <p class="hint">點開看前八大信仰神明的來歷、職掌、聖誕與代表廟宇。</p>
+      <div id="deity-list"></div>
     </div>
     <div class="card">
       <button id="btn-locate" class="btn btn-primary btn-big" type="button">📍 用我的位置排序</button>
@@ -82,7 +87,7 @@
       <label class="temple-field">縣市
         <select id="temple-county"><option value="">全部縣市</option></select>
       </label>
-      <div id="temple-systems" class="chip-row" role="radiogroup" aria-label="依籤系篩選廟宇"></div>
+      <div id="temple-systems" class="chip-row" role="radiogroup" aria-label="依神明篩選廟宇"></div>
       <input class="search-input" id="temple-search" type="search" inputmode="search"
         placeholder="搜尋廟名／主祀神明／地址" aria-label="搜尋廟宇" style="margin-top:12px">
     </div>

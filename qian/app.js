@@ -687,22 +687,124 @@ function initApp() {
   });
 
 
-  /* ---------- 附近廟宇（沿用 APK 版 78 間素材；定位僅本機計算） ---------- */
-  var TEMPLE_SYSTEMS = [
+  /* ---------- 附近廟宇與神明介紹 ----------
+     神明分類依台灣前八大信仰：以內政部寺廟登記開放資料（2026-12-08 下載，12,433 間）
+     主祀神明廟數為信仰人口的代理指標（無逐神明信徒普查）：王爺 1,563、土地公 1,411、
+     釋迦牟尼佛 1,086、媽祖 1,041、觀世音菩薩 1,039、玄天上帝 776、關聖帝君 533、保生大帝 271。
+     其餘神明歸「其他」。定位僅本機計算。 */
+  var TEMPLE_CATS = [
     { key: '', label: '全部' },
-    { key: 'guanyin', label: '觀音' },
+    { key: 'wangye', label: '王爺' },
+    { key: 'tudigong', label: '土地公' },
+    { key: 'buddha', label: '釋迦牟尼佛' },
     { key: 'mazu', label: '媽祖' },
-    { key: 'guandi', label: '關帝' },
+    { key: 'guanyin', label: '觀音' },
+    { key: 'xuantian', label: '玄天上帝' },
+    { key: 'guandi', label: '關聖帝君' },
     { key: 'baosheng', label: '保生大帝' },
     { key: 'other', label: '其他' }
   ];
-  var templeState = { system: '', county: '', query: '', pos: null, located: false };
+  var DEITIES = [
+    { key: 'wangye', name: '王爺（千歲）', rank: '第 1 大・登記廟數 1,563 間', draw: '',
+      story: '王爺是代天巡狩的神明總稱，相傳玉皇大帝派祂們下凡巡察人間、驅除瘟疫。早期移民渡海時，王船漂到台灣西南沿海被迎回供奉，王爺信仰因此在南部最興盛。姓氏眾多，如五府千歲（李、池、吳、朱、范）、五年千歲、溫府千歲等。',
+      duty: '代天巡狩、驅瘟除疫、保境安民', birthday: '各府不同（如李府四月廿六、池府六月十八、吳府九月十五）',
+      pray: '平安、消災解厄、地方安寧', offering: '三牲、水果、壽桃、清茶；迎王祭典期間依廟方習俗',
+      temples: '南鯤鯓代天府、麻豆代天府、東港東隆宮、馬鳴山鎮安宮' },
+    { key: 'tudigong', name: '土地公（福德正神）', rank: '第 2 大・登記廟數 1,411 間', draw: '',
+      story: '土地公是管一小塊土地的守護神，層次最低卻最親近百姓，田頭田尾、街頭巷尾都有祂的小祠。商家初二、十六做牙拜土地公，也把祂當財神拜。',
+      duty: '守護鄉里與土地、招財、保平安', birthday: '農曆二月初二（頭牙）、八月十五（中秋福德正神千秋）',
+      pray: '求財、事業、生意興隆、搬家入厝平安', offering: '麻糬、花生、甜品、米酒、水果（喜歡甜食）',
+      temples: '竹山紫南宮、中和烘爐地南山福德宮、車城福安宮、宜蘭四結福德廟' },
+    { key: 'buddha', name: '釋迦牟尼佛', rank: '第 3 大・登記廟數 1,086 間', draw: '',
+      story: '佛教創始人，古印度迦毗羅衛國太子悉達多，出家修行後在菩提樹下悟道成佛。台灣佛教寺院多主祀釋迦牟尼佛，四大道場佛光山、法鼓山、中台山、慈濟影響深遠。',
+      duty: '教化眾生、離苦得樂', birthday: '農曆四月初八（佛誕節、浴佛節）',
+      pray: '平安健康、心靈平靜、消災延壽', offering: '鮮花、水果、清茶、素食（佛寺不供葷食與酒）',
+      temples: '佛光山寺、法鼓山、中台禪寺、臺南開元寺' },
+    { key: 'mazu', name: '媽祖（天上聖母）', rank: '第 4 大・登記廟數 1,041 間', draw: 'mazu',
+      story: '媽祖原名林默娘，宋代福建莆田人，相傳能預知天氣、救助海難，羽化後被奉為海神。漢人渡海來台靠媽祖保佑，後來職能擴大成全能的母親形象，三月瘋媽祖遶境進香是世界級宗教盛事。',
+      duty: '護航海、保平安、消災解厄', birthday: '農曆三月廿三',
+      pray: '出入平安、闔家順利、事業、求子', offering: '水果、鮮花、壽桃、清茶、化妝品（粉面媽祖習俗）',
+      temples: '北港朝天宮、大甲鎮瀾宮、白沙屯拱天宮、鹿港天后宮' },
+    { key: 'guanyin', name: '觀世音菩薩（觀音）', rank: '第 5 大・登記廟數 1,039 間', draw: 'guanyin',
+      story: '觀世音菩薩聞聲救苦，是大乘佛教最受歡迎的菩薩，跨越佛道與民間信仰，家家戶戶神明廳常見。台灣許多龍山寺、觀音亭都主祀觀音。',
+      duty: '救苦救難、慈悲濟世', birthday: '農曆二月十九（誕辰）、六月十九（得道）、九月十九（出家），稱觀音三誕',
+      pray: '平安、消災、求子、健康', offering: '鮮花、水果、清茶、素食（多數觀音廟茹素）',
+      temples: '艋舺龍山寺、林口竹林山觀音寺、鹿港龍山寺、清水紫雲巖' },
+    { key: 'xuantian', name: '玄天上帝（上帝公）', rank: '第 6 大・登記廟數 776 間', draw: '',
+      story: '玄天上帝又稱真武大帝、北極玄天上帝，是北方之神，腳踏龜蛇、手持七星劍。相傳原為淨樂國太子，修道成神。明鄭時期隨軍民來台，是台灣重要信仰，南投松柏嶺受天宮為進香中心。',
+      duty: '鎮宅除煞、消災解厄、護國佑民', birthday: '農曆三月初三（聖誕）、九月初九（成道飛昇）',
+      pray: '除煞、鎮宅、平安、事業', offering: '三牲、水果、壽桃、清茶',
+      temples: '松柏嶺受天宮、下營北極殿、左營元帝廟、臺南北極殿' },
+    { key: 'guandi', name: '關聖帝君（關公）', rank: '第 7 大・登記廟數 533 間', draw: 'guandi',
+      story: '關聖帝君就是三國名將關羽，以忠義聞名，歷代加封至帝君。商界敬祂守信義當武財神，軍警敬祂忠勇，讀書人敬祂讀春秋，形象跨越儒釋道。',
+      duty: '忠義、守信、武財神、驅邪', birthday: '農曆六月廿四（聖誕）；另有正月十三飛昇、五月十三等說法，各廟不同',
+      pray: '生意、求財、考試、平安、官司', offering: '五果、清茶、壽麵、壽桃（部分廟宇茹素，如行天宮）',
+      temples: '臺北行天宮、臺南祀典武廟、台中南天宮' },
+    { key: 'baosheng', name: '保生大帝（大道公）', rank: '第 8 大・登記廟數 271 間', draw: 'baosheng',
+      story: '保生大帝本名吳夲，宋代福建名醫，醫術高明、救人無數，羽化後被奉為醫神，俗稱大道公、吳真人。泉州移民把信仰帶來台灣，臺南與台北大龍峒最興盛。',
+      duty: '醫藥、健康、消災', birthday: '農曆三月十五',
+      pray: '健康、求藥籤、家人平安', offering: '水果、鮮花、壽桃、清茶',
+      temples: '大龍峒保安宮、學甲慈濟宮、臺南祀典興濟宮' }
+  ];
+  var OTHER_DEITIES = [
+    ['中壇元帥（三太子）', '哪吒太子，保佑孩童、鎮宅，廟會陣頭常見。'],
+    ['瑤池金母（王母娘娘）', '道教女神之首，掌長生與婚姻。'],
+    ['三山國王', '廣東客家移民守護神，宜蘭、屏東、彰化較多。'],
+    ['清水祖師', '宋代高僧，福建安溪移民信仰，消災祈雨。'],
+    ['玉皇大帝（天公）', '天界最高神，農曆正月初九天公生。'],
+    ['神農大帝（五穀王）', '農業與醫藥之神，保佑五穀豐登。'],
+    ['三官大帝', '天官賜福、地官赦罪、水官解厄。'],
+    ['城隍爺', '地方陰陽兩界的司法神，管善惡賞罰。'],
+    ['開漳聖王', '唐朝陳元光，漳州移民守護神。'],
+    ['地藏王菩薩', '救度地獄眾生，孝親與超度。'],
+    ['廣澤尊王', '福建南安少年神，保佑平安。'],
+    ['天官武財神', '趙公明，掌財富，商家常拜。']
+  ];
+  var templeState = { cat: '', county: '', query: '', pos: null, located: false };
   function templeDistanceKm(a, b) {
     var R = 6371, rad = Math.PI / 180;
     var dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
     var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
       Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
     return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  function renderDeities() {
+    var box = $('deity-list');
+    if (!box) return;
+    box.innerHTML = DEITIES.map(function (d) {
+      var draw = d.draw && DATA[d.draw]
+        ? '<button type="button" class="btn btn-quiet" data-deity-draw="' + d.draw + '">用' + esc(DATA[d.draw].name) + '求籤</button>' : '';
+      return '<details class="deity-card"><summary><strong>' + esc(d.name) + '</strong>' +
+        '<span class="deity-rank">' + esc(d.rank) + '</span></summary>' +
+        '<p>' + esc(d.story) + '</p>' +
+        '<p><b>職掌：</b>' + esc(d.duty) + '<br><b>聖誕：</b>' + esc(d.birthday) +
+        '<br><b>適合求：</b>' + esc(d.pray) + '<br><b>常見供品：</b>' + esc(d.offering) +
+        '<br><b>代表廟宇：</b>' + esc(d.temples) + '</p>' +
+        '<div class="record-actions">' +
+        '<button type="button" class="btn btn-quiet" data-deity-temples="' + d.key + '">看' + esc(d.name.split('（')[0]) + '的廟宇</button>' +
+        draw + '</div></details>';
+    }).join('') +
+    '<details class="deity-card"><summary><strong>其他神明</strong>' +
+    '<span class="deity-rank">不在前八大，廟宇篩選歸「其他」</span></summary>' +
+    OTHER_DEITIES.map(function (o) {
+      return '<p><b>' + esc(o[0]) + '：</b>' + esc(o[1]) + '</p>';
+    }).join('') +
+    '<div class="record-actions"><button type="button" class="btn btn-quiet" data-deity-temples="other">看其他神明的廟宇</button></div></details>';
+    box.querySelectorAll('[data-deity-temples]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        templeState.cat = b.getAttribute('data-deity-temples');
+        renderTemples();
+        var el = $('temple-count');
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+    box.querySelectorAll('[data-deity-draw]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        sel.system = b.getAttribute('data-deity-draw');
+        renderHome();
+        show('home');
+      });
+    });
   }
   function renderTemples() {
     var temples = window.QIAN_TEMPLES || [];
@@ -716,20 +818,20 @@ function initApp() {
         countySel.appendChild(o);
       });
     }
-    $('temple-systems').innerHTML = TEMPLE_SYSTEMS.map(function (x) {
-      return '<button type="button" class="chip' + (templeState.system === x.key ? ' is-selected' : '') +
-        '" data-temple-system="' + x.key + '" role="radio" aria-checked="' + (templeState.system === x.key) + '">' + x.label + '</button>';
+    $('temple-systems').innerHTML = TEMPLE_CATS.map(function (x) {
+      return '<button type="button" class="chip' + (templeState.cat === x.key ? ' is-selected' : '') +
+        '" data-temple-cat="' + x.key + '" role="radio" aria-checked="' + (templeState.cat === x.key) + '">' + x.label + '</button>';
     }).join('');
-    $('temple-systems').querySelectorAll('[data-temple-system]').forEach(function (b) {
+    $('temple-systems').querySelectorAll('[data-temple-cat]').forEach(function (b) {
       b.addEventListener('click', function () {
-        templeState.system = b.getAttribute('data-temple-system');
+        templeState.cat = b.getAttribute('data-temple-cat');
         renderTemples();
       });
     });
 
     var q = templeState.query.trim();
     var list = temples.filter(function (t) {
-      if (templeState.system && t.system !== templeState.system) return false;
+      if (templeState.cat && t.cat !== templeState.cat) return false;
       if (templeState.county && t.county !== templeState.county) return false;
       if (q && (t.name + ' ' + t.deity + ' ' + t.address + ' ' + t.county).indexOf(q) === -1) return false;
       return true;
@@ -749,16 +851,15 @@ function initApp() {
     }
     $('temple-list').innerHTML = list.map(function (x) {
       var t = x.t;
-      var sysLabel = (TEMPLE_SYSTEMS.filter(function (y) { return y.key === t.system; })[0] || {}).label || t.deity;
       var dist = x.dist == null ? '' :
         '<span class="grade-badge">' + (x.dist < 1 ? Math.round(x.dist * 1000) + ' 公尺' : x.dist.toFixed(1) + ' 公里') + '</span>';
-      var drawBtn = DATA[t.system]
+      var drawBtn = (DATA[t.system] && t.cat === t.system)
         ? '<button type="button" class="btn btn-quiet" data-temple-draw="' + t.system + '">用' + esc(DATA[t.system].name) + '求籤</button>'
         : '<span class="hint" style="margin:0">此廟主祀與本站四套籤無直接對應</span>';
       var mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t.name + ' ' + t.address);
       return '<div class="record-item"><div class="record-top">' +
         '<span class="record-title">' + esc(t.name) + '</span>' +
-        '<span class="grade-badge">' + esc(t.deity) + '・' + esc(sysLabel) + '</span>' + dist + '</div>' +
+        '<span class="grade-badge">' + esc(t.deity) + '</span>' + dist + '</div>' +
         '<div class="record-date">' + esc(t.county) + '・' + esc(t.address) + '</div>' +
         (t.intro ? '<p class="record-q">' + esc(t.intro) + '</p>' : '') +
         '<div class="record-actions">' + drawBtn +
@@ -813,6 +914,7 @@ function initApp() {
   /* ---------- 啟動 ---------- */
   renderHome();
   renderLibrary();
+  renderDeities();
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js').catch(function () { /* 離線快取失敗不影響使用 */ });

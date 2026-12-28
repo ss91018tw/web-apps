@@ -320,3 +320,9 @@ textarea:focus{outline:3px solid rgba(217,164,65,.55);border-color:var(--gold)}
   border:2px solid #e3c07a;border-radius:12px;background:#fffdf4;padding:12px}
 .temple-map{text-decoration:none;display:inline-block}
 .fulfilled-stamp.is-vow{top:auto;bottom:12px;transform:rotate(-8deg);color:#8a5f14;border-color:#b98a2e}
+
+/* 神明介紹 */
+.deity-card{border:1px solid rgba(212,175,55,.45);border-radius:14px;padding:10px 14px;margin:10px 0;background:rgba(255,248,230,.06)}
+.deity-card summary{cursor:pointer;font-size:1.05rem;padding:4px 0}
+.deity-rank{display:block;font-size:.82rem;opacity:.75;margin-top:2px}
+.deity-card p{line-height:1.65;margin:8px 0}
