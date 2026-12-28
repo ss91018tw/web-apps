@@ -210,7 +210,7 @@ h1{font-size:19px}
 /* 懸浮膠囊導覽列（2026-12-28 重新設計）：不貼螢幕、左右留邊、圓角外框、毛玻璃 */
 .bottom-nav{position:fixed;left:50%;right:auto;transform:translateX(-50%);
   width:min(1024px,calc(100% - 24px));max-width:1024px;margin:0;
-  bottom:calc(10px + env(safe-area-inset-bottom,0px));height:auto;
+  bottom:calc(4px + env(safe-area-inset-bottom,0px));height:auto;
   padding:6px;border-radius:999px;overflow:visible;
   backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
   background:rgba(255,253,247,.78);border:1px solid rgba(240,180,90,.6);
@@ -224,7 +224,7 @@ box-shadow:0 6px 16px rgba(255,140,66,.4),inset 0 1px 0 rgba(255,255,255,.55)}
 .wrap{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 #toast{bottom:calc(96px + env(safe-area-inset-bottom))}
 @media (orientation:landscape) and (max-height:500px){
-  .bottom-nav{bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:5px;border-radius:22px}
+  .bottom-nav{bottom:calc(3px + env(safe-area-inset-bottom,0px));padding:5px;border-radius:999px}
   .bottom-nav button{min-height:48px;border-radius:17px}
   .wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
   #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -1082,5 +1082,7 @@ if('serviceWorker' in navigator){
  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
 }
 </script>
+<script>window.NOTIFY_CONFIG={app:'huahua',name:'電子雞花花',accent:'#ff8c42',desc:'花花餓了、生病與每日任務提醒'};</script>
+<script src="../notify.js" defer></script>
 </body>
 </html>

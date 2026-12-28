@@ -423,7 +423,7 @@ textarea:focus{outline:3px solid rgba(217,164,65,.55);border-color:var(--gold)}
 /* 懸浮膠囊導覽列（2026-12-28 重新設計）：不貼螢幕、左右留邊、圓角外框、毛玻璃 */
 .bottom-nav{position:fixed;left:50%;right:auto;transform:translateX(-50%);
   width:min(1024px,calc(100% - 24px));max-width:1024px;margin:0;
-  bottom:calc(10px + env(safe-area-inset-bottom,0px));height:auto;
+  bottom:calc(4px + env(safe-area-inset-bottom,0px));height:auto;
   padding:6px;border-radius:999px;overflow:visible;
   backdrop-filter:blur(12px) saturate(1.5);-webkit-backdrop-filter:blur(12px) saturate(1.5)}
 .bottom-nav{display:flex;gap:4px;align-items:stretch;
@@ -436,7 +436,7 @@ textarea:focus{outline:3px solid rgba(217,164,65,.55);border-color:var(--gold)}
   box-shadow:0 6px 16px rgba(198,47,34,.45),inset 0 0 0 1px rgba(246,221,154,.55),inset 0 1px 0 rgba(255,255,255,.25)}
 main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 @media (orientation:landscape) and (max-height:500px){
-  .bottom-nav{bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:5px;border-radius:22px}
+  .bottom-nav{bottom:calc(3px + env(safe-area-inset-bottom,0px));padding:5px;border-radius:999px}
   .nav-btn{min-height:48px;border-radius:17px}
 }
 @media (orientation:landscape) and (max-height:500px){

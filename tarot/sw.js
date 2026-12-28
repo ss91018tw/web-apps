@@ -1,6 +1,7 @@
+importScripts('../notify-sw.js'); /* 通知：push/點擊/背景檢查 */
 /* Service Worker: network-first so updates show immediately, cache fallback for offline. */
-var CACHE = 'tarot-public-v13';
-var ASSETS = ['./', './index.html', './style.css', './cards.js', './app.js', './manifest.json', './icon.svg'];
+var CACHE = 'tarot-public-v15';
+var ASSETS = ['./', './index.html', './style.css', './cards.js', './app.js', './manifest.json', './icon.svg','../notify.js','../notify-sw.js'];
 /* art/*.jpg 不預快取（26 張約 1.6MB）：看過的牌由 fetch handler 寫入快取，離線仍可看 */
 self.addEventListener('install', function (event) {
   event.waitUntil(caches.open(CACHE).then(function (cache) { return cache.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
