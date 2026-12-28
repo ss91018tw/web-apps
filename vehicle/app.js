@@ -117,14 +117,17 @@ const val=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
 const numVal=id=>{const v=val(id);return v===''?null:Number(v);};
 
 /* --- 車輛 --- */
+function catalogBrands(type){return (window.VEHICLE_CATALOG&&window.VEHICLE_CATALOG[type])||[];}
 function vehicleForm(existing){
   const v=existing||{type:'moto',brand:'',model:'',nickname:'',plate:'',year:'',odometer:'',photo:''};
   let photo=v.photo||'';
   openModal(existing?'編輯車輛':'新增車輛',`
     <label>類型<select id="f_type"><option value="moto" ${v.type==='moto'?'selected':''}>🛵 機車</option><option value="car" ${v.type==='car'?'selected':''}>🚗 汽車</option></select></label>
     <div class="formGrid">
-      <label>品牌<input id="f_brand" value="${esc(v.brand)}" placeholder="例：Yamaha / Toyota"></label>
-      <label>型號<input id="f_model" value="${esc(v.model)}" placeholder="例：勁戰 / Corolla"></label>
+      <label>廠牌<select id="f_brandSel"></select></label>
+      <label>車款<select id="f_modelSel"></select></label>
+      <label id="brandCustomWrap" hidden>自訂廠牌<input id="f_brand" value="${esc(v.brand)}" placeholder="自己輸入廠牌"></label>
+      <label id="modelCustomWrap" hidden>自訂車款<input id="f_model" value="${esc(v.model)}" placeholder="自己輸入車款"></label>
       <label>暱稱（選填）<input id="f_nick" value="${esc(v.nickname)}" placeholder="例：小藍"></label>
       <label>車牌（選填）<input id="f_plate" value="${esc(v.plate)}" placeholder="選填"></label>
       <label>年份<input id="f_year" type="number" inputmode="numeric" value="${esc(v.year)}" placeholder="例：2022"></label>
@@ -135,13 +138,54 @@ function vehicleForm(existing){
     ${photo?'<button type="button" class="danger" id="photoDel">移除照片</button>':''}
     ${existing?'<div class="actions"><button type="button" class="danger" id="vDel">刪除這台車（含其紀錄）</button></div>':''}
   `,()=>{
-    const data={type:val('f_type'),brand:val('f_brand'),model:val('f_model'),nickname:val('f_nick'),plate:val('f_plate'),
+    const brandSel=val('f_brandSel'),modelSel=val('f_modelSel');
+    const data={type:val('f_type'),
+      brand:brandSel==='__custom'?val('f_brand'):brandSel,
+      model:(brandSel==='__custom'||modelSel==='__custom')?val('f_model'):modelSel,
+      nickname:val('f_nick'),plate:val('f_plate'),
       year:val('f_year'),odometer:numVal('f_odo')??0,photo};
     if(!data.brand&&!data.model&&!data.nickname){toast('請至少填品牌、型號或暱稱');return false;}
     if(existing){Object.assign(existing,data);if(!existing.intervals)existing.intervals=defaultIntervals(existing.type);}
     else{const nv={id:uid(),...data,intervals:defaultIntervals(data.type)};state.vehicles.push(nv);state.selectedVehicleId=nv.id;}
     save();render();toast('已儲存車輛');
   });
+  /* 廠牌→車款連動下拉（台灣在售清單，見 vehicles.js） */
+  const brandSelEl=$('#f_brandSel'),modelSelEl=$('#f_modelSel');
+  function fillModels(keepModel){
+    const brands=catalogBrands(val('f_type'));
+    const b=brands.find(x=>x.brand===brandSelEl.value);
+    const custom=brandSelEl.value==='__custom';
+    $('#brandCustomWrap').hidden=!custom;
+    modelSelEl.disabled=custom;
+    if(custom||!b){modelSelEl.innerHTML='<option value="__custom">自訂輸入</option>';$('#modelCustomWrap').hidden=false;return;}
+    const groups={};
+    b.models.forEach(m=>{const g=m.type||'其他';(groups[g]=groups[g]||[]).push(m);});
+    modelSelEl.innerHTML='<option value="">請選擇車款</option>'+Object.keys(groups).map(g=>
+      '<optgroup label="'+esc(g)+'">'+groups[g].map(m=>{
+        const label=m.name+(m.cc&&m.cc!=='電動'?'（'+m.cc+'cc）':m.cc==='電動'?'（電動）':'');
+        return '<option value="'+esc(m.name)+'"'+(m.name===keepModel?' selected':'')+'>'+esc(label)+'</option>';}).join('')+'</optgroup>').join('')
+      +'<option value="__custom">✏️ 自訂輸入（清單沒有）</option>';
+    $('#modelCustomWrap').hidden=modelSelEl.value!=='__custom';
+  }
+  function fillBrands(keepBrand,keepModel){
+    const brands=catalogBrands(val('f_type'));
+    brandSelEl.innerHTML='<option value="">請選擇廠牌</option>'
+      +brands.map(b=>'<option value="'+esc(b.brand)+'"'+(b.brand===keepBrand?' selected':'')+'>'+esc(b.brand)+'（'+b.models.length+' 款）</option>').join('')
+      +'<option value="__custom"'+(keepBrand==='__custom'?' selected':'')+'>✏️ 自訂輸入（清單沒有）</option>';
+    fillModels(keepModel);
+  }
+  /* 編輯舊車：能對上清單就選清單，對不上走自訂並保留原值 */
+  (function initCatalog(){
+    const brands=catalogBrands(v.type);
+    const b=brands.find(x=>x.brand===v.brand)||brands.find(x=>v.brand&&x.brand.toLowerCase().includes(String(v.brand).toLowerCase()));
+    if(existing&&(v.brand||v.model)&&!b){fillBrands('__custom','');}
+    else if(b){fillBrands(b.brand,b.models.some(m=>m.name===v.model)?v.model:(v.model?'__custom':''));
+      if(v.model&&!b.models.some(m=>m.name===v.model)){modelSelEl.value='__custom';$('#modelCustomWrap').hidden=false;}}
+    else fillBrands('','');
+  })();
+  $('#f_type').onchange=()=>fillBrands('','');
+  brandSelEl.onchange=()=>fillModels('');
+  modelSelEl.onchange=()=>{$('#modelCustomWrap').hidden=modelSelEl.value!=='__custom';};
   $('#f_photo').onchange=e=>{
     const file=e.target.files[0]; if(!file)return;
     const img=new Image(),url=URL.createObjectURL(file);
