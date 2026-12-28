@@ -1,5 +1,5 @@
 "use strict";
-const CACHE = "bazi-ziwei-v2";
+const CACHE = "bazi-ziwei-v3";
 const ASSETS = ["./", "index.html", "core.js", "manifest.json", "icon.svg"];
 
 self.addEventListener("install", (event) => {

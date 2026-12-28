@@ -83,6 +83,8 @@
       '<div class="txt"><h2>每日指引</h2><div class="date">' + esc(key) + '（台北時間）・同日不變</div>' +
       '<div class="name">' + esc(card.name) + (reversed ? '・逆位' : '・正位') + '</div>' +
       '<p>' + esc(reversed ? card.reversed : card.upright) + '</p>' +
+      '<p class="hint">' + esc(elementLine(card)) + '・關鍵字：' + esc(card.keywords) + '</p>' +
+      '<p class="hint">陰影提醒：' + esc(reversed ? card.upright : card.reversed) + '</p>' +
       '<p class="hint">鏡面自問：' + esc(card.jung) + '</p></div>';
   }
 
@@ -280,12 +282,112 @@
     }).join('');
   }
 
+
+  /* ---------- 詳細解讀（金框面板） ----------
+     全部由牌組既有資料（關鍵字／正逆位／主題／榮格自問）＋牌陣結構推導，
+     不杜撰逐張牌面圖像；元素依花色、數字階段依牌序。 */
+  var SUIT_ELEMENT = { wands: '火（行動・熱情）', cups: '水（情感・直覺）', swords: '風（思考・溝通）', pentacles: '土（現實・資源）' };
+  var RANK_STAGE = {
+    'A': '新種子，機會剛萌芽', '2': '抉擇與平衡', '3': '初步成果與合作', '4': '穩定與守成',
+    '5': '衝突與調整', '6': '和諧與給予', '7': '評估與堅持', '8': '專注與加速',
+    '9': '接近完成', '10': '圓滿與負荷', '侍': '學習與訊息', '騎': '行動與追求',
+    '后': '滋養與掌握', '王': '領導與成就'
+  };
+  var POSITION_MEANING = {
+    '指引': '此刻最值得留意的一件事', '過去': '事情怎麼走到今天', '現在': '此刻的狀態與課題',
+    '未來': '照目前走向發展的趨勢（不是定局）', '現況': '問題的核心狀態', '挑戰': '橫在眼前的阻力或考驗',
+    '根源・潛意識': '深層原因與沒說出口的感受', '近期過去': '剛發生的影響', '意識目標・最佳結果': '你意識中想要的最好結果',
+    '近期未來': '接下來短期內的走向', '自我認知': '你如何看待自己在這件事裡的位置',
+    '外在環境': '他人與環境的影響', '希望與恐懼': '你最希望、也最害怕發生的事', '最終結果': '整體走向的落點'
+  };
+  function elementLine(card) {
+    if (card.arcana === 'major') return '大阿爾克那・' + card.roman + '——人生課題層級';
+    return card.suitName + '・' + (SUIT_ELEMENT[card.suit] || '') + '・' + (RANK_STAGE[card.roman] || '');
+  }
+  function keyCardIndex(drawn, spreadKey) {
+    if (drawn.length === 1) return 0;
+    if (spreadKey === 'celtic') return 9; // 最終結果
+    if (spreadKey === 'three') return 1;  // 現在
+    var mi = drawn.findIndex(function (d) { return byId[d.id].arcana === 'major'; });
+    return mi >= 0 ? mi : 0;
+  }
+  function detailHTML(drawn, spreadKey, topic) {
+    var positions = SPREADS[spreadKey].positions;
+    var n = drawn.length;
+    var majors = drawn.filter(function (d) { return byId[d.id].arcana === 'major'; });
+    var revs = drawn.filter(function (d) { return d.reversed; });
+    var ups = drawn.filter(function (d) { return !d.reversed; });
+    var suitCount = {};
+    drawn.forEach(function (d) { var c = byId[d.id]; if (c.suit) suitCount[c.suitName] = (suitCount[c.suitName] || 0) + 1; });
+    var suitLine = Object.keys(suitCount).map(function (k) { return k + ' ' + suitCount[k] + ' 張'; }).join('、') || '無小阿爾克那';
+    var ki = keyCardIndex(drawn, spreadKey);
+    var key = byId[drawn[ki].id];
+    var keyRev = drawn[ki].reversed;
+    var nameOf = function (d) { return byId[d.id].name + (d.reversed ? '逆位' : '正位'); };
+
+    var h = '<div class="detail-panel"><h3>詳細解讀</h3>';
+    h += '<h4>主線故事與關鍵牌</h4><p>這次的主線落在「' + esc(positions[ki]) + '」的' + esc(nameOf(drawn[ki])) +
+      '（' + esc(key.keywords) + '）：' + esc(keyRev ? key.reversed : key.upright) + '</p>' +
+      '<p>' + esc(topicHint(key, topic)) + '</p>';
+
+    h += '<h4>牌面意象・元素與數字</h4><ul>' + drawn.map(function (d, i) {
+      var c = byId[d.id];
+      return '<li><b>' + (i + 1) + '・' + esc(positions[i]) + ' ' + esc(nameOf(d)) + '</b>：' +
+        esc(elementLine(c)) + '；關鍵字「' + esc(c.keywords) + '」。</li>';
+    }).join('') + '</ul>';
+
+    h += '<h4>正逆位三層</h4>';
+    if (revs.length) {
+      h += revs.map(function (d) {
+        var c = byId[d.id];
+        return '<p><b>' + esc(c.name) + '逆位</b>——受阻層：' + esc(c.reversed) +
+          ' 內在層：這股能量可能先在心裡打轉、還沒表現出來；時機層：也可能是太早、太晚或用力過猛，先調整節奏再推進。</p>';
+      }).join('');
+    } else {
+      h += '<p>全部正位：能量順暢、外顯流動，順風時把好運存成實力，別把順遂當理所當然。</p>';
+    }
+    if (ups.length && revs.length) {
+      h += '<p>正位牌（' + ups.map(nameOf).join('、') + '）是目前順流、可借力的部分。</p>';
+    }
+
+    h += '<h4>陰影面</h4><p>這組牌的盲點提醒：' + esc(keyRev ? key.upright : key.reversed) + '</p>';
+
+    h += '<h4>位置效應</h4><ul>' + drawn.map(function (d, i) {
+      return '<li><b>' + esc(positions[i]) + '</b>（' + esc(POSITION_MEANING[positions[i]] || '') + '）：' +
+        esc(nameOf(d)) + '——' + esc(d.reversed ? byId[d.id].reversed : byId[d.id].upright) + '</li>';
+    }).join('') + '</ul>';
+
+    h += '<h4>牌與牌關係</h4><p>大阿爾克那 ' + majors.length + ' / ' + n + ' 張' +
+      (majors.length >= Math.ceil(n / 2) ? '，課題層級偏重，決定前值得多想一層' : majors.length === 0 ? '，局面多半在日常行動裡可調整' : '，課題與日常交織') +
+      '；花色分布：' + esc(suitLine) + '；逆位 ' + revs.length + ' / ' + n + ' 張' +
+      (revs.length >= Math.ceil(n / 2) && n > 1 ? '，內在卡點偏多，先疏通再推進' : '') + '。</p>';
+
+    h += '<h4>風險與機會</h4><p>機會：' + (ups.length ? esc(ups.map(nameOf).join('、')) + '所指的方向順流可借力。' : '眼下順流之處不多，機會藏在先把卡點解開之後。') +
+      ' 風險：' + (revs.length ? esc(revs.map(nameOf).join('、')) + '提醒的受阻與盲點，硬推容易事倍功半。' : '全正位時最大的風險是鬆懈與過度自信。') + '</p>';
+
+    h += '<h4>分層行動</h4><ul>' +
+      '<li><b>今天</b>：把「' + esc(key.keywords.split('、')[0]) + '」寫成一件 30 分鐘內能完成的小事，先動手。</li>' +
+      '<li><b>這週</b>：針對「' + esc(positions[ki]) + '」的位置，安排一次具體對話或查證，別只在心裡推演。</li>' +
+      '<li><b>這個月</b>：回頭看這次紀錄，檢查走向是否如牌面所示，再決定下一步要加碼還是收手。</li></ul>';
+
+    var mirrors = [key.jung].concat(revs.filter(function (d) { return d.id !== key.id; })
+      .slice(0, 2).map(function (d) { return byId[d.id].jung; }));
+    h += '<h4>鏡面問題</h4><ul>' + mirrors.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul>';
+
+    h += '<h4>判讀依據</h4><p class="basis">牌陣：' + esc(SPREADS[spreadKey].label) + '（' + n + ' 張）；主題：' +
+      esc(topicLabel(topic)) + '；大阿爾克那 ' + majors.length + ' 張、逆位 ' + revs.length + ' 張；花色：' +
+      esc(suitLine) + '；關鍵牌取「' + esc(positions[ki]) + '」位置。以上解讀由牌義資料與牌陣結構推導，是反思鏡面、不是判決。</p>';
+    h += '</div>';
+    return h;
+  }
+
   function showResult(save) {
     var q = $('question').value.trim();
     $('resultPanel').classList.remove('hidden');
     $('resultMeta').textContent = topicLabel(state.topic) + '・' + SPREADS[state.spread].label + '牌陣' +
       (q ? '・問題：「' + q + '」' : '・（未填問題）');
     $('summary').innerHTML = summaryHTML(state.drawn, state.topic);
+    $('detailPanel').innerHTML = detailHTML(state.drawn, state.spread, state.topic);
     $('readingList').innerHTML = readingHTML(state.drawn, state.spread, state.topic);
     if (save && !state.saved) {
       saveRecord({
@@ -347,6 +449,7 @@
         if (!r || !box) return;
         if (!box.classList.contains('hidden')) { box.classList.add('hidden'); b.textContent = '查看解讀'; return; }
         box.innerHTML = '<div class="summary">' + summaryHTML(r.cards, r.topic) + '</div>' +
+          detailHTML(r.cards, r.spread, r.topic) +
           readingHTML(r.cards, r.spread, r.topic);
         box.classList.remove('hidden');
         b.textContent = '收起解讀';
@@ -394,7 +497,7 @@
     $('modalBody').innerHTML =
       '<div class="head">' + cardHTML(card, false, true) +
       '<div><h3>' + esc(card.name) + '</h3><p class="hint">' + esc(card.en) + '・' + esc(card.suitName) +
-      '<br>' + esc(card.keywords) + '</p></div></div>' +
+      '<br>' + esc(card.keywords) + '<br>' + esc(elementLine(card)) + '</p></div></div>' +
       '<p><b>正位：</b>' + esc(card.upright) + '</p>' +
       '<p><b>逆位：</b>' + esc(card.reversed) + '</p>' +
       '<p>' + esc(card.love) + '</p><p>' + esc(card.career) + '</p><p>' + esc(card.finance) + '</p>' +

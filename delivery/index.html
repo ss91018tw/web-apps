@@ -70,17 +70,34 @@
   h2{font-size:18px; margin:0 0 8px;}
   .stats{display:flex; gap:10px;}
   .stats .metric{flex:1;}
+  .view[hidden]{display:none;}
+  /* 試算分頁內的距離方式切換（次要切換，不進底部導覽列） */
+  .seg{display:flex; background:var(--card2); border:2px solid var(--border);
+    border-radius:12px; padding:4px; gap:4px; margin-bottom:4px;}
+  .seg-btn{flex:1; padding:12px 8px; font-size:16px; font-weight:700; border:none;
+    border-radius:9px; background:transparent; color:var(--muted); cursor:pointer; font-family:inherit;}
+  .seg-btn.active{background:var(--accent); color:#1a1200;}
+  .bar-row{display:flex; align-items:center; gap:10px; margin:8px 0; font-size:14px;}
+  .bar-row .bar-day{width:44px; flex:none; color:var(--muted);}
+  .bar-row .bar-track{flex:1; height:18px; background:var(--card2); border-radius:9px; overflow:hidden;}
+  .bar-row .bar-fill{height:100%; background:var(--accent); border-radius:9px; min-width:0;}
+  .bar-row .bar-val{width:64px; flex:none; text-align:right; font-weight:700;}
 </style>
 </head>
 <body>
 <h1>🛵 外送接單試算</h1>
 <div class="sub">輸入訂單，馬上看每公里 / 每分鐘報酬值不值得接</div>
 
+<section class="view" id="view-calc">
 <div class="card">
   <label for="amount">訂單金額（元）</label>
   <input id="amount" type="text" inputmode="decimal" placeholder="例如 120" autocomplete="off">
 
-  <label>距離計算方式（用畫面底部導覽列切換）</label>
+  <label>距離計算方式</label>
+  <div class="seg" role="group" aria-label="距離計算方式">
+    <button type="button" class="seg-btn active" id="tabAddress" aria-pressed="true">📍 地址自動算</button>
+    <button type="button" class="seg-btn" id="tabManual" aria-pressed="false">✏️ 手動輸入</button>
+  </div>
 
   <div id="addressBox">
     <label for="fromAddr">取餐點（店家地址或地標）</label>
@@ -131,32 +148,57 @@
   </div>
   <div class="note" id="resultNote"></div>
 </div>
+<div class="note">資料只存在這支手機（localStorage），不會上傳。地址查詢使用 Nominatim / OSRM 公共服務，請勿連續快速查詢。</div>
+</section>
 
+<section class="view" id="view-stats" hidden>
 <div class="card">
-  <h2>本週統計</h2>
+  <h2>本週統計（最近 7 天）</h2>
   <div class="stats">
     <div class="metric"><div class="v" id="statCount">0</div><div class="k">試算單數</div></div>
     <div class="metric"><div class="v" id="statAvg">-</div><div class="k">平均每公里報酬</div></div>
     <div class="metric"><div class="v" id="statGood">0</div><div class="k">建議接單數</div></div>
   </div>
+  <div class="note" id="statWeekNote"></div>
 </div>
 
 <div class="card">
-  <h2>最近試算</h2>
+  <h2>最近 7 天每日試算</h2>
+  <div id="statBars"><div class="note">還沒有紀錄。</div></div>
+</div>
+
+<div class="card">
+  <h2>全部統計</h2>
+  <div class="grid">
+    <div class="metric"><div class="v" id="statAllCount">0</div><div class="k">累計試算單數</div></div>
+    <div class="metric"><div class="v" id="statAllAmount">-</div><div class="k">累計訂單金額（元）</div></div>
+    <div class="metric"><div class="v" id="statAllAvg">-</div><div class="k">平均每公里報酬（元）</div></div>
+    <div class="metric"><div class="v" id="statAllHourly">-</div><div class="k">平均時薪換算（元/小時）</div></div>
+  </div>
+  <div class="note" id="statVerdicts"></div>
+</div>
+</section>
+
+<section class="view" id="view-history" hidden>
+<div class="card">
+  <h2>試算紀錄</h2>
   <div id="history"><div class="note">還沒有紀錄，試算第一單吧。</div></div>
   <button type="button" class="ghost-btn" id="clearHistory">清除全部紀錄</button>
 </div>
+</section>
 
-<div class="note">資料只存在這支手機（localStorage），不會上傳。地址查詢使用 Nominatim / OSRM 公共服務，請勿連續快速查詢。</div>
-
-<nav class="bottom-nav" aria-label="距離計算方式">
-  <button type="button" class="nav-item active" id="tabAddress" aria-pressed="true">
-    <span class="nav-icon" aria-hidden="true">📍</span>
-    <span class="nav-label">地址自動算</span>
+<nav class="bottom-nav" aria-label="主要功能">
+  <button type="button" class="nav-item active" data-view="calc" aria-current="page">
+    <span class="nav-icon" aria-hidden="true">🛵</span>
+    <span class="nav-label">試算</span>
   </button>
-  <button type="button" class="nav-item" id="tabManual" aria-pressed="false">
-    <span class="nav-icon" aria-hidden="true">✏️</span>
-    <span class="nav-label">手動輸入</span>
+  <button type="button" class="nav-item" data-view="history">
+    <span class="nav-icon" aria-hidden="true">🧾</span>
+    <span class="nav-label">紀錄</span>
+  </button>
+  <button type="button" class="nav-item" data-view="stats">
+    <span class="nav-icon" aria-hidden="true">📊</span>
+    <span class="nav-label">統計</span>
   </button>
 </nav>
 

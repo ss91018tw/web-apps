@@ -156,7 +156,7 @@ function initApp() {
   }
 
   /* ---------- 畫面切換 ---------- */
-  var VIEWS = ['home', 'flow', 'library', 'detail', 'records', 'etiquette'];
+  var VIEWS = ['home', 'flow', 'library', 'detail', 'temples', 'records', 'etiquette'];
   function show(name) {
     VIEWS.forEach(function (v) { $('view-' + v).hidden = v !== name; });
     var navName = name === 'flow' ? 'home' : name === 'detail' ? detailBack : name;
@@ -173,6 +173,7 @@ function initApp() {
       var target = b.getAttribute('data-nav');
       if (target === 'records') renderRecords();
       if (target === 'library') renderLibrary();
+      if (target === 'temples') renderTemples();
       show(target);
     });
   });
@@ -554,6 +555,7 @@ function initApp() {
       if (!s) return '';
       return '<div class="record-item">' +
         (r.fulfilled ? '<div class="fulfilled-stamp">已應驗</div>' : '') +
+        (r.vow ? '<div class="fulfilled-stamp is-vow">已還願</div>' : '') +
         '<div class="record-top"><span class="record-title">' + esc(s.name) + '・第 ' + r.number + ' 籤</span>' +
         '<span class="grade-badge">' + esc(r.topic || '綜合') + '</span></div>' +
         '<div class="record-date">' + esc(fmtDate(r.ts)) + '</div>' +
@@ -562,6 +564,8 @@ function initApp() {
         '<button type="button" class="btn btn-quiet" data-open="' + r.id + '">看籤紙</button>' +
         '<button type="button" class="btn btn-quiet" data-fulfill="' + r.id + '">' +
         (r.fulfilled ? '取消應驗標記' : '標記已應驗') + '</button>' +
+        '<button type="button" class="btn btn-quiet" data-vow="' + r.id + '">' +
+        (r.vow ? '取消還願標記' : '標記已還願') + '</button>' +
         '<button type="button" class="btn btn-danger" data-del="' + r.id + '">刪除</button>' +
         '</div></div>';
     }).join('');
@@ -582,6 +586,13 @@ function initApp() {
         var arr2 = loadRecords();
         arr2.forEach(function (x) { if (x.id === b.getAttribute('data-fulfill')) x.fulfilled = !x.fulfilled; });
         saveRecords(arr2); renderRecords();
+      });
+    });
+    $('records-list').querySelectorAll('[data-vow]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var arr3 = loadRecords();
+        arr3.forEach(function (x) { if (x.id === b.getAttribute('data-vow')) x.vow = !x.vow; });
+        saveRecords(arr3); renderRecords();
       });
     });
     $('records-list').querySelectorAll('[data-del]').forEach(function (b) {
@@ -673,6 +684,119 @@ function initApp() {
       show('library');
       window.scrollTo(0, lib.scroll || 0);
     }
+  });
+
+
+  /* ---------- 附近廟宇（沿用 APK 版 78 間素材；定位僅本機計算） ---------- */
+  var TEMPLE_SYSTEMS = [
+    { key: '', label: '全部' },
+    { key: 'guanyin', label: '觀音' },
+    { key: 'mazu', label: '媽祖' },
+    { key: 'guandi', label: '關帝' },
+    { key: 'baosheng', label: '保生大帝' },
+    { key: 'other', label: '其他' }
+  ];
+  var templeState = { system: '', county: '', query: '', pos: null, located: false };
+  function templeDistanceKm(a, b) {
+    var R = 6371, rad = Math.PI / 180;
+    var dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  function renderTemples() {
+    var temples = window.QIAN_TEMPLES || [];
+    var countySel = $('temple-county');
+    if (countySel.options.length <= 1) {
+      var counties = [];
+      temples.forEach(function (t) { if (counties.indexOf(t.county) === -1) counties.push(t.county); });
+      counties.sort();
+      counties.forEach(function (c) {
+        var o = document.createElement('option'); o.value = c; o.textContent = c;
+        countySel.appendChild(o);
+      });
+    }
+    $('temple-systems').innerHTML = TEMPLE_SYSTEMS.map(function (x) {
+      return '<button type="button" class="chip' + (templeState.system === x.key ? ' is-selected' : '') +
+        '" data-temple-system="' + x.key + '" role="radio" aria-checked="' + (templeState.system === x.key) + '">' + x.label + '</button>';
+    }).join('');
+    $('temple-systems').querySelectorAll('[data-temple-system]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        templeState.system = b.getAttribute('data-temple-system');
+        renderTemples();
+      });
+    });
+
+    var q = templeState.query.trim();
+    var list = temples.filter(function (t) {
+      if (templeState.system && t.system !== templeState.system) return false;
+      if (templeState.county && t.county !== templeState.county) return false;
+      if (q && (t.name + ' ' + t.deity + ' ' + t.address + ' ' + t.county).indexOf(q) === -1) return false;
+      return true;
+    }).map(function (t) {
+      return { t: t, dist: templeState.pos ? templeDistanceKm(templeState.pos, t) : null };
+    });
+    if (templeState.pos) list.sort(function (a, b) { return a.dist - b.dist; });
+    else list.sort(function (a, b) {
+      return a.t.county.localeCompare(b.t.county, 'zh-Hant') || a.t.name.localeCompare(b.t.name, 'zh-Hant');
+    });
+
+    $('temple-count').textContent = '顯示 ' + list.length + '／' + temples.length + ' 間' +
+      (templeState.pos ? '，已依距離由近到遠排序' : '，尚未定位（依縣市排序）');
+    if (!list.length) {
+      $('temple-list').innerHTML = '<p class="empty-note">找不到符合的廟宇，換個縣市或關鍵字試試。</p>';
+      return;
+    }
+    $('temple-list').innerHTML = list.map(function (x) {
+      var t = x.t;
+      var sysLabel = (TEMPLE_SYSTEMS.filter(function (y) { return y.key === t.system; })[0] || {}).label || t.deity;
+      var dist = x.dist == null ? '' :
+        '<span class="grade-badge">' + (x.dist < 1 ? Math.round(x.dist * 1000) + ' 公尺' : x.dist.toFixed(1) + ' 公里') + '</span>';
+      var drawBtn = DATA[t.system]
+        ? '<button type="button" class="btn btn-quiet" data-temple-draw="' + t.system + '">用' + esc(DATA[t.system].name) + '求籤</button>'
+        : '<span class="hint" style="margin:0">此廟主祀與本站四套籤無直接對應</span>';
+      var mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t.name + ' ' + t.address);
+      return '<div class="record-item"><div class="record-top">' +
+        '<span class="record-title">' + esc(t.name) + '</span>' +
+        '<span class="grade-badge">' + esc(t.deity) + '・' + esc(sysLabel) + '</span>' + dist + '</div>' +
+        '<div class="record-date">' + esc(t.county) + '・' + esc(t.address) + '</div>' +
+        (t.intro ? '<p class="record-q">' + esc(t.intro) + '</p>' : '') +
+        '<div class="record-actions">' + drawBtn +
+        '<a class="btn btn-quiet temple-map" href="' + mapUrl + '" target="_blank" rel="noopener noreferrer">地圖導航</a>' +
+        (t.source ? '<a class="btn btn-quiet temple-map" href="' + esc(t.source) + '" target="_blank" rel="noopener noreferrer">資料來源</a>' : '') +
+        '</div></div>';
+    }).join('');
+    $('temple-list').querySelectorAll('[data-temple-draw]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        sel.system = b.getAttribute('data-temple-draw');
+        renderHome();
+        show('home');
+      });
+    });
+  }
+  $('temple-county').addEventListener('change', function (e) {
+    templeState.county = e.target.value;
+    renderTemples();
+  });
+  $('temple-search').addEventListener('input', function (e) {
+    templeState.query = e.target.value;
+    renderTemples();
+  });
+  $('btn-locate').addEventListener('click', function () {
+    var note = $('locate-note');
+    if (!navigator.geolocation) {
+      note.textContent = '這台裝置不支援定位，請改選縣市或搜尋。';
+      return;
+    }
+    note.textContent = '定位中…（只在本機計算距離，不上傳）';
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      templeState.pos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      templeState.located = true;
+      note.textContent = '已定位，依距離由近到遠排序。位置只存在這一頁的記憶體，關閉即消失。';
+      renderTemples();
+    }, function () {
+      note.textContent = '定位未成功（可能未授權），請改選縣市或搜尋廟名。';
+    }, { timeout: 10000, maximumAge: 300000 });
   });
 
   /* ---------- 禮儀頁筊象圖 ---------- */

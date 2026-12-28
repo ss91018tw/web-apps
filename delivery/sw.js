@@ -1,5 +1,5 @@
 // 外送接單試算 service worker：快取靜態檔案，離線也能開（手動模式可用）
-var CACHE = "delivery-calc-v3";
+var CACHE = "delivery-calc-v4";
 var ASSETS = ["./", "index.html", "app.js", "manifest.json", "icon.svg"];
 
 self.addEventListener("install", function (e) {

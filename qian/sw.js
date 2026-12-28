@@ -1,11 +1,12 @@
 'use strict';
-var CACHE = 'qian-v3';
+var CACHE = 'qian-v4';
 var ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
   './data.js',
+  './temples.js',
   './manifest.json',
   './icon.svg'
 ];

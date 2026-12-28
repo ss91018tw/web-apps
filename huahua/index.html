@@ -82,10 +82,10 @@ h1{font-size:22px;margin:0;letter-spacing:.02em}
 .claim:disabled{background:#e8ddd0;color:#a08b7a}
 /* 底部導覽列：固定貼齊畫面底部，60px + iPhone 安全區 */
 .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,253,247,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(120,80,30,.14);padding-bottom:env(safe-area-inset-bottom)}
-.bottom-nav-inner{max-width:480px;margin:0 auto;height:60px;display:grid;grid-template-columns:repeat(4,1fr)}
-.bottom-nav button{background:transparent;border-radius:0;padding:7px 0 5px;min-height:56px;font-weight:900;font-size:12px;line-height:1.2;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;-webkit-tap-highlight-color:transparent}
-.bottom-nav button svg{width:24px;height:24px;flex:none}
-.bottom-nav button .nav-ic{display:grid;place-items:center;width:52px;height:30px;border-radius:999px;transition:background .18s ease}
+.bottom-nav-inner{max-width:480px;margin:0 auto;height:60px;display:grid;grid-template-columns:repeat(8,1fr)}
+.bottom-nav button{background:transparent;border-radius:0;padding:7px 0 5px;min-height:56px;font-weight:900;font-size:11px;line-height:1.15;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;-webkit-tap-highlight-color:transparent}
+.bottom-nav button svg{width:20px;height:20px;flex:none}
+.bottom-nav button .nav-ic{display:grid;place-items:center;width:38px;height:26px;border-radius:999px;transition:background .18s ease}
 .bottom-nav button.on{color:#d96a1e}
 .bottom-nav button.on .nav-ic{background:linear-gradient(135deg,#ffb703,#ff8c42);color:#fff;box-shadow:0 4px 12px rgba(255,140,66,.35)}
 .bottom-nav button:focus-visible{outline:3px solid rgba(255,140,66,.55);outline-offset:-3px}
@@ -117,6 +117,27 @@ input[type=text]{font:inherit;padding:11px 14px;border:1.5px solid var(--line);b
 .modal h3{margin:0 0 10px;font-size:18px}.modal p{color:var(--muted);line-height:1.65;font-size:14px}
 .modal .row{display:flex;gap:10px;justify-content:center;margin-top:18px}
 footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-height:1.7}
+textarea{font:inherit;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;width:100%;background:#fff;color:var(--ink);min-height:84px;resize:vertical;word-break:break-all;font-size:12px}
+.row-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.adv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.loc{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:14px;text-align:left;color:var(--ink)}
+.loc b{font-size:16px;display:block}.loc span{font-size:12px;color:var(--muted);line-height:1.5;display:block;margin-top:4px}
+.loc:disabled{opacity:.45}
+.log-item{padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.55}
+.log-item:last-child{border-bottom:none}.log-item small{color:var(--muted);display:block}
+.code-box{background:#fff7e6;border:1.5px dashed #f0cf9a;border-radius:16px;padding:14px;text-align:center;font-size:22px;font-weight:900;letter-spacing:.12em}
+.friend{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.friend:last-child{border-bottom:none}.friend .finfo{flex:1;min-width:120px}.friend b{font-size:15px}.friend span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.mini-btn{background:#fff3d6;border:1.5px solid var(--line);color:var(--ink);font-weight:800;border-radius:999px;padding:8px 13px;font-size:13px}
+.mini-btn:disabled{opacity:.4}
+.photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.photo-card{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:8px}
+.photo-card img{width:100%;border-radius:12px;display:block;aspect-ratio:1;object-fit:cover}
+.photo-card .pcap{font-size:12px;color:var(--muted);margin:8px 2px;line-height:1.5}
+.photo-card .row-btns{margin-top:6px}.photo-card a.mini-btn{text-decoration:none}
+.dex{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.dex div{background:#fff7e6;border:1.5px solid var(--line);border-radius:14px;padding:10px 2px;font-size:13px;font-weight:800}
+.dex div.locked{opacity:.38}
 @media (max-width:380px){.grid{grid-template-columns:repeat(4,1fr);gap:7px}.act{font-size:13px}.pet{width:185px;height:185px}}
 </style>
 </head>
@@ -140,18 +161,23 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-
 
 <div id="alertBox"></div>
 
+<main>
+<section class="panel" id="panel-tasks">
+<div class="card"><h2>每日登入獎勵</h2><div id="loginInfo"></div>
+<p style="margin:12px 0 0"><button class="big-btn" id="loginClaim">領取登入獎勵</button></p></div>
+<div class="card"><h2>每日任務</h2><div id="quests"></div><p class="hint">每天午夜重置，完成後記得領金幣。</p></div>
+<div class="card"><h2>成就</h2><div id="achievements"></div><p class="hint">達成後領取一次性金幣獎勵。</p></div>
+</section>
+
+<section class="panel on" id="panel-life">
 <section class="card">
 <h2 id="statsTitle">花花的狀態</h2>
 <div id="stats"></div>
 <div class="stat"><span>經驗</span><div class="bar"><i id="expBar" style="background:linear-gradient(90deg,#b388ff,#ff6b9d)"></i></div><span class="num" id="expNum">0</span></div>
 </section>
-
-<main>
-<section class="panel on" id="panel-care">
 <div class="card"><h2>照顧花花</h2><div class="grid" id="actions"></div>
 <h3>食物背包（點一下餵食）</h3><div class="chips" id="foodBag"></div>
 <p class="hint" id="careHint"></p></div>
-<div class="card"><h2>每日任務</h2><div id="quests"></div><p class="hint">每天午夜重置，完成後記得領金幣。</p></div>
 </section>
 
 <section class="panel" id="panel-play">
@@ -180,11 +206,50 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-
 <h3>裝飾換裝</h3><div id="shopAcc"></div></div>
 </section>
 
-<section class="panel" id="panel-status">
+<section class="panel" id="panel-adventure">
+<div class="card"><h2>冒險地圖</h2>
+<p class="hint">選一個地點出發探險，會消耗精力，隨機遇到事件，帶回金幣、食物或材料。精力太低時先回生活分頁睡覺。</p>
+<div id="advInfo"></div>
+<h3>選擇目的地</h3><div class="adv-grid" id="advLocs"></div></div>
+<div class="card"><h2>冒險紀錄</h2><div id="advLog"></div></div>
+</section>
+
+<section class="panel" id="panel-friends">
+<div class="card"><h2>我的好友碼</h2>
+<div class="code-box" id="myCode">----</div>
+<div class="row-btns"><button class="big-btn" id="copyCode">複製好友碼</button></div>
+<p class="hint">把好友碼分享給朋友，對方在自己的裝置輸入後，就能把你加進他的好友清單。</p></div>
+<div class="card"><h2>加入好友</h2>
+<input type="text" id="friendNameInput" maxlength="12" placeholder="好友名字（可留空）">
+<p style="margin:10px 0 0"><input type="text" id="friendCodeInput" maxlength="12" placeholder="輸入好友碼，例如 HH-ABC234" style="text-transform:uppercase"></p>
+<div class="row-btns"><button class="big-btn" id="addFriend">加入好友清單</button></div>
+<p class="hint">說明：公開版沒有後端伺服器，好友清單、拜訪與送禮都只記錄在這台裝置（本機模擬），不會真的連線到對方的裝置，也不會傳送任何資料。</p></div>
+<div class="card"><h2>好友清單</h2><div id="friendList"></div></div>
+</section>
+
+<section class="panel" id="panel-album">
+<div class="card"><h2>幫花花拍照</h2>
+<p class="hint">把花花目前的造型與裝飾拍成相片卡，存在這台裝置（最多 12 張），也可以下載成圖片。</p>
+<div class="row-btns"><button class="big-btn" id="takePhoto">拍照</button></div></div>
+<div class="card"><h2>相簿</h2><div class="photo-grid" id="photoGrid"></div></div>
+<div class="card"><h2>圖鑑</h2><h3>成長階段</h3><div class="dex" id="stageDex"></div>
+<h3>收藏</h3><div id="collectionInfo"></div></div>
+</section>
+
+<section class="panel" id="panel-settings">
 <div class="card"><h2>成長檔案</h2><div id="profile"></div></div>
 <div class="card"><h2>幫花花改名</h2>
 <input type="text" id="nameInput" maxlength="8" placeholder="輸入新名字（最多 8 字）">
 <p style="margin:12px 0 0"><button class="big-btn" id="nameSave">儲存名字</button></p></div>
+<div class="card"><h2>音效</h2><div id="soundInfo"></div>
+<div class="row-btns"><button class="ghost-btn" id="soundToggle">切換音效</button></div></div>
+<div class="card"><h2>存檔備份碼</h2>
+<p class="hint">匯出會產生一串備份碼，複製保存或貼到另一台裝置匯入，即可還原花花。匯入會覆蓋目前存檔。</p>
+<textarea id="backupText" placeholder="備份碼會出現在這裡；匯入時把備份碼貼到這裡"></textarea>
+<div class="row-btns"><button class="big-btn" id="exportBtn">匯出備份碼</button>
+<button class="ghost-btn" id="importBtn">匯入備份碼</button>
+<button class="danger" id="importConfirm" hidden>確認覆蓋匯入</button></div>
+<p class="hint" id="backupMsg"></p></div>
 <div class="card"><h2>存檔</h2>
 <p class="hint">資料只存在這台裝置的瀏覽器（localStorage），沒有帳號、沒有後端。花花永遠不會死：照顧不佳只會生病、蛀牙或鬧脾氣，看醫生、刷牙、陪玩就能恢復。</p>
 <button class="danger" id="resetBtn">重置存檔（重新孵蛋）</button></div>
@@ -195,10 +260,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-
 
 <nav id="tabs" class="bottom-nav" aria-label="主要分頁">
 <div class="bottom-nav-inner">
-<button type="button" data-tab="care" class="on" aria-current="page" aria-label="照顧"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21z"/></svg></span><span>照顧</span></button>
-<button type="button" data-tab="play" aria-label="玩樂"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="18" height="11" rx="5"/><path d="M8 11v4M6 13h4"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/><circle cx="18.5" cy="14" r=".6" fill="currentColor"/></svg></span><span>玩樂</span></button>
-<button type="button" data-tab="shop" aria-label="商店"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9l1.5-4h13L20 9M4 9h16v2a3 3 0 0 1-6 0 3 3 0 0 1-4 0 3 3 0 0 1-6 0zM6 14v6h12v-6"/></svg></span><span>商店</span></button>
-<button type="button" data-tab="status" aria-label="狀態"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span><span>狀態</span></button>
+<button type="button" data-tab="tasks" aria-label="任務"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12l2 2 4-4M9 18h6"/></svg></span><span>任務</span></button>
+<button type="button" data-tab="life" class="on" aria-current="page" aria-label="生活"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21z"/></svg></span><span>生活</span></button>
+<button type="button" data-tab="play" aria-label="玩樂"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="11" rx="5"/><path d="M8 11v4M6 13h4"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/><circle cx="18.5" cy="14" r=".6" fill="currentColor"/></svg></span><span>玩樂</span></button>
+<button type="button" data-tab="adventure" aria-label="冒險"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><span>冒險</span></button>
+<button type="button" data-tab="shop" aria-label="商店"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-4h13L20 9M4 9h16v2a3 3 0 0 1-6 0 3 3 0 0 1-4 0 3 3 0 0 1-6 0zM6 14v6h12v-6"/></svg></span><span>商店</span></button>
+<button type="button" data-tab="friends" aria-label="好友"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.2a3.5 3.5 0 0 1 0 5.6M18.5 14.8c1.7.8 2.5 2.4 2.5 5.2"/></svg></span><span>好友</span></button>
+<button type="button" data-tab="album" aria-label="相簿"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M3 17l5-4 4 3 4-4 5 5"/></svg></span><span>相簿</span></button>
+<button type="button" data-tab="settings" aria-label="設定"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span><span>設定</span></button>
 </div>
 </nav>
 <div id="toast"></div>
@@ -248,19 +317,25 @@ const STAGES = [
  {id:'adult',name:'花冠雞',minExp:220}
 ];
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function genFriendCode(){const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let r='HH-';for(let i=0;i<6;i++)r+=c[Math.floor(Math.random()*c.length)];return r;}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
 function defaultState(){
  return {name:'花花',bornAt:Date.now(),lastSeen:Date.now(),coins:120,exp:0,
   stats:{hunger:80,happiness:80,clean:85,energy:85,health:90},
   sleeping:false,sick:false,toothache:false,snackCount:0,
   inventory:{millet:3,apple:1},toys:[],accs:[],equipped:{head:null,bow:null,scarf:null,glasses:null},
   quests:{date:todayStr(),progress:{feed:0,game:0,clean:0},claimed:[]},
-  lastLoginDay:todayStr(),totalFeeds:0,totalGames:0};
+  lastLoginDay:todayStr(),totalFeeds:0,totalGames:0,soundOn:true,loginStreak:1,loginReward:null,achievementsClaimed:[],totalQuests:0,totalAdventures:0,materials:0,advLog:[],friendCode:null,friends:[],totalVisits:0,totalGifts:0,photos:[]};
 }
 let S;
 try{const raw=localStorage.getItem(KEY);S=raw?Object.assign(defaultState(),JSON.parse(raw)):defaultState();
  S.stats=Object.assign(defaultState().stats,S.stats||{});
  S.equipped=Object.assign(defaultState().equipped,S.equipped||{});
  S.inventory=S.inventory||{};S.toys=S.toys||[];S.accs=S.accs||[];
+ S.achievementsClaimed=S.achievementsClaimed||[];S.advLog=S.advLog||[];
+ S.friends=S.friends||[];S.photos=S.photos||[];
+ if(!S.loginReward)S.loginReward={date:S.lastLoginDay||todayStr(),claimed:S.lastLoginDay===todayStr()};
+ if(!S.friendCode)S.friendCode=genFriendCode();
 }catch(e){S=defaultState();}
 function save(){S.lastSeen=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -296,8 +371,14 @@ function updateConditions(){
 function ensureDaily(){
  const t=todayStr();
  if(!S.quests||S.quests.date!==t)S.quests={date:t,progress:{feed:0,game:0,clean:0},claimed:[]};
- if(S.lastLoginDay!==t){S.lastLoginDay=t;S.coins+=20;setTimeout(()=>toast('每日登入獎勵 +20 金幣'),600);}
+ if(S.lastLoginDay!==t){
+  const diff=Math.round((new Date(t)-new Date(S.lastLoginDay||t))/86400000);
+  S.loginStreak=diff===1?(S.loginStreak||1)+1:1;
+  S.lastLoginDay=t;S.loginReward={date:t,claimed:false};
+ }
+ if(!S.loginReward||S.loginReward.date!==t)S.loginReward={date:t,claimed:false};
 }
+function loginRewardCoins(){return 20+Math.min((S.loginStreak||1)-1,6)*5;}
 function questProgress(id){ensureDaily();S.quests.progress[id]=(S.quests.progress[id]||0)+1;}
 function addExp(n){
  const before=stage().id;S.exp+=n;const after=stage();
@@ -358,7 +439,9 @@ function itemIcon(color,kind){
 /* ===== 畫面 ===== */
 const $=id=>document.getElementById(id);
 let toastTimer=null;
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600);}
+let audioCtx=null;
+function beep(){if(!S.soundOn)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.08,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.18);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.2);}catch(e){}}
+function toast(msg){beep();const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600);}
 function say(msg){$('bubble').textContent=msg;}
 function hop(){const p=$('pet');p.classList.remove('happy');void p.offsetWidth;p.classList.add('happy');setTimeout(()=>p.classList.remove('happy'),1800);}
 const MOOD_TEXT={happy:'今天也元氣滿滿！',hungry:'肚子咕咕叫，想吃東西…',dirty:'身上黏黏的，想洗澡。',sleepy:'眼皮好重，想睡覺…',sleep:'呼…呼…睡得好香。',sick:'不太舒服，想看醫生…',tantrum:'哼！陪我玩啦！'};
@@ -384,7 +467,7 @@ function render(){
  if(S.toothache)alerts.push(['warn',S.name+'蛀牙了！刷牙或看醫生可以治療，少吃一點甜點。']);
  if(mood()==='tantrum'&&stage().id!=='egg')alerts.push(['warn',S.name+'在鬧脾氣，陪玩、摸摸或餵點好吃的就會好。']);
  $('alertBox').innerHTML=alerts.map(a=>'<div class="alert '+a[0]+'">'+a[1]+'</div>').join('');
- renderActions();renderFoodBag();renderQuests();renderShop();renderProfile();
+ renderActions();renderFoodBag();renderQuests();renderShop();renderProfile();renderTasks();renderAdventure();renderFriends();renderAlbum();renderSettings();
  save();
 }
 const ICONS={
@@ -428,7 +511,7 @@ function renderQuests(){
  document.querySelectorAll('[data-quest]').forEach(b=>b.onclick=()=>{
   const q=QUESTS.find(x=>x.id===b.dataset.quest);
   if(!q||S.quests.claimed.includes(q.id))return;
-  S.quests.claimed.push(q.id);S.coins+=q.reward;say('任務完成，謝謝你！');toast('領取 '+q.reward+' 金幣');hop();render();
+  S.quests.claimed.push(q.id);S.coins+=q.reward;S.totalQuests=(S.totalQuests||0)+1;say('任務完成，謝謝你！');toast('領取 '+q.reward+' 金幣');hop();render();
  });
 }
 function shopRow(item,kind,btnHtml){
@@ -475,7 +558,7 @@ function renderProfile(){
   ['下一階段',next?next.name+'（還差 '+(next.minExp-S.exp)+' 經驗）':'已是最高階段'],
   ['累計餵食',S.totalFeeds+' 次'],['累計小遊戲',S.totalGames+' 次'],
   ['擁有玩具',S.toys.length+' 件'],['擁有裝飾',S.accs.length+' 件']];
- $('profile').innerHTML=rows.map(r=>'<div class="kv"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('');
+ $('profile').innerHTML=rows.map(r=>'<div class="kv"><span>'+r[0]+'</span><b>'+esc(r[1])+'</b></div>').join('');
 }
 /* ===== 照顧動作 ===== */
 function feed(id){
@@ -644,6 +727,213 @@ $('memStart').onclick=()=>{
   }
  });
 };
+
+/* ===== 任務：登入獎勵與成就 ===== */
+const ACHIEVEMENTS=[
+ {id:'feed10',name:'餵食達人',desc:'累計餵食 10 次',target:10,reward:50,get:()=>S.totalFeeds},
+ {id:'game10',name:'遊戲高手',desc:'累計玩小遊戲 10 次',target:10,reward:60,get:()=>S.totalGames},
+ {id:'quest5',name:'任務好手',desc:'累計領取每日任務 5 次',target:5,reward:60,get:()=>S.totalQuests||0},
+ {id:'adv5',name:'小小冒險家',desc:'完成冒險 5 次',target:5,reward:80,get:()=>S.totalAdventures||0},
+ {id:'adult',name:'長大成人',desc:'進化成花冠雞',target:220,reward:100,get:()=>S.exp},
+ {id:'acc3',name:'時尚達人',desc:'擁有 3 件裝飾',target:3,reward:60,get:()=>S.accs.length},
+ {id:'photo3',name:'攝影師',desc:'拍下 3 張相片',target:3,reward:50,get:()=>S.photos.length},
+ {id:'friend3',name:'交友廣闊',desc:'好友清單有 3 位好友',target:3,reward:60,get:()=>S.friends.length},
+ {id:'streak3',name:'天天報到',desc:'連續登入 3 天',target:3,reward:50,get:()=>S.loginStreak||1}
+];
+function renderTasks(){
+ ensureDaily();
+ const claimed=S.loginReward&&S.loginReward.claimed;
+ $('loginInfo').innerHTML='<div class="kv"><span>連續登入</span><b>'+(S.loginStreak||1)+' 天</b></div>'
+  +'<div class="kv"><span>今日獎勵</span><b>'+loginRewardCoins()+' 金幣</b></div>'
+  +'<div class="kv"><span>狀態</span><b>'+(claimed?'今日已領取':'尚未領取')+'</b></div>';
+ $('loginClaim').disabled=!!claimed;
+ $('loginClaim').textContent=claimed?'今日已領取':'領取 '+loginRewardCoins()+' 金幣';
+ $('achievements').innerHTML=ACHIEVEMENTS.map(a=>{
+  const p=Math.min(a.get(),a.target),done=p>=a.target,got=S.achievementsClaimed.includes(a.id);
+  return '<div class="quest"><div class="qinfo"><b>'+a.name+'</b><span>'+a.desc+'・進度 '+p+' / '+a.target+'・獎勵 '+a.reward+' 金幣</span></div>'
+  +'<button class="claim" data-ach="'+a.id+'" '+((!done||got)?'disabled':'')+'>'+(got?'已領取':done?'領取':'未達成')+'</button></div>';
+ }).join('');
+ document.querySelectorAll('[data-ach]').forEach(b=>b.onclick=()=>{
+  const a=ACHIEVEMENTS.find(x=>x.id===b.dataset.ach);
+  if(!a||S.achievementsClaimed.includes(a.id)||a.get()<a.target)return;
+  S.achievementsClaimed.push(a.id);S.coins+=a.reward;
+  say('成就達成：'+a.name+'！');toast('成就「'+a.name+'」+'+a.reward+' 金幣');hop();render();
+ });
+}
+$('loginClaim').onclick=()=>{
+ ensureDaily();
+ if(S.loginReward.claimed)return;
+ S.loginReward.claimed=true;const c=loginRewardCoins();S.coins+=c;
+ say('今天也一起加油！');toast('登入獎勵 +'+c+' 金幣（連續 '+(S.loginStreak||1)+' 天）');hop();render();
+};
+/* ===== 冒險 ===== */
+const ADV_LOCS=[
+ {id:'meadow',name:'陽光草原',energy:10,min:12,max:28,desc:'輕鬆散步，撿撿小東西',events:['在草叢裡找到閃亮的金幣','追著蝴蝶跑了一圈','發現一株四葉草']},
+ {id:'forest',name:'蘑菇森林',energy:15,min:20,max:42,desc:'樹影下藏著寶物',events:['跟松鼠交換了寶物','在樹洞裡發現金幣袋','採到香香的野菇']},
+ {id:'beach',name:'貝殼海邊',energy:18,min:26,max:52,desc:'海浪帶來禮物',events:['撿到漂亮的貝殼賣了好價錢','幫海龜翻身得到謝禮','在沙灘挖到寶箱']},
+ {id:'hill',name:'星星山丘',energy:22,min:36,max:70,desc:'爬得高，看得遠，獎勵也多',events:['在山頂看到流星，許了願','找到古代金幣','幫迷路的旅人指路得到謝禮']}
+];
+function renderAdventure(){
+ $('advInfo').innerHTML='<div class="kv"><span>目前精力</span><b>'+Math.round(S.stats.energy)+' / 100</b></div>'
+  +'<div class="kv"><span>完成冒險</span><b>'+(S.totalAdventures||0)+' 次</b></div>'
+  +'<div class="kv"><span>收集材料</span><b>'+(S.materials||0)+' 個</b></div>';
+ const egg=stage().id==='egg';
+ $('advLocs').innerHTML=ADV_LOCS.map(l=>{
+  const dis=egg||S.sleeping||S.stats.energy<l.energy;
+  return '<button class="loc" data-adv="'+l.id+'" '+(dis?'disabled':'')+'><b>'+l.name+'</b><span>'+l.desc+'</span><span>消耗精力 '+l.energy+'・獎勵約 '+l.min+'～'+l.max+' 金幣</span></button>';
+ }).join('')+(egg?'<p class="hint">先把花花孵出來再去冒險吧。</p>':S.sleeping?'<p class="hint">'+esc(S.name)+'睡著了，起床後再出發。</p>':'');
+ document.querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>goAdventure(b.dataset.adv));
+ $('advLog').innerHTML=(S.advLog&&S.advLog.length)?S.advLog.map(e=>'<div class="log-item">'+esc(e.text)+'<small>'+esc(e.when)+'</small></div>').join('')
+  :'<p class="hint">還沒有冒險紀錄，選一個地點出發吧！</p>';
+}
+function goAdventure(id){
+ const l=ADV_LOCS.find(x=>x.id===id);
+ if(!l||stage().id==='egg'||S.sleeping)return;
+ if(S.stats.energy<l.energy){toast('精力不足，先睡覺回復');return;}
+ S.stats.energy=clamp(S.stats.energy-l.energy,5,100);
+ S.stats.hunger=clamp(S.stats.hunger-6,5,100);
+ S.stats.clean=clamp(S.stats.clean-5,5,100);
+ S.stats.happiness=clamp(S.stats.happiness+8,5,100);
+ const coins=l.min+Math.floor(Math.random()*(l.max-l.min+1));
+ const ev=l.events[Math.floor(Math.random()*l.events.length)];
+ let extra='';
+ const roll=Math.random();
+ if(roll<0.35){const f=FOODS[Math.floor(Math.random()*FOODS.length)];S.inventory[f.id]=(S.inventory[f.id]||0)+1;extra='，還帶回了'+f.name+'×1';}
+ else if(roll<0.65){S.materials=(S.materials||0)+1;extra='，還收集到材料×1';}
+ S.coins+=coins;S.totalAdventures=(S.totalAdventures||0)+1;
+ const text='到'+l.name+'探險：'+ev+'，獲得 '+coins+' 金幣'+extra+'。';
+ S.advLog=S.advLog||[];S.advLog.unshift({text:text,when:new Date().toLocaleString('zh-TW')});
+ S.advLog=S.advLog.slice(0,8);
+ say('冒險回來了，好好玩！');toast(l.name+'冒險 +'+coins+' 金幣');hop();addExp(8);render();
+}
+/* ===== 好友（本機模擬） ===== */
+function affinityLabel(n){return n>=60?'摯友':n>=30?'好朋友':n>=10?'朋友':'新朋友';}
+function renderFriends(){
+ $('myCode').textContent=S.friendCode||'----';
+ $('friendList').innerHTML=(S.friends&&S.friends.length)?S.friends.map((f,i)=>{
+  const visited=f.lastVisit===todayStr();
+  return '<div class="friend"><div class="finfo"><b>'+esc(f.name)+'</b><span>'+esc(f.code)+'・好感度 '+(f.affinity||0)+'（'+affinityLabel(f.affinity||0)+'）</span></div>'
+  +'<button class="mini-btn" data-visit="'+i+'" '+(visited?'disabled':'')+'>'+(visited?'今日已拜訪':'拜訪')+'</button>'
+  +'<button class="mini-btn" data-gift="'+i+'" '+(S.coins<20?'disabled':'')+'>送禮 20 金幣</button>'
+  +'<button class="mini-btn" data-unfriend="'+i+'">移除</button></div>';
+ }).join(''):'<p class="hint">還沒有好友，輸入朋友的好友碼加入吧。</p>';
+ document.querySelectorAll('[data-visit]').forEach(b=>b.onclick=()=>{
+  const f=S.friends[+b.dataset.visit];if(!f||f.lastVisit===todayStr())return;
+  f.lastVisit=todayStr();f.affinity=(f.affinity||0)+6;S.totalVisits=(S.totalVisits||0)+1;
+  S.stats.happiness=clamp(S.stats.happiness+8,5,100);
+  say('去找'+f.name+'玩，好開心！（本機紀錄）');toast('拜訪 '+f.name+'，心情 +8');hop();addExp(3);render();
+ });
+ document.querySelectorAll('[data-gift]').forEach(b=>b.onclick=()=>{
+  const f=S.friends[+b.dataset.gift];if(!f||S.coins<20)return;
+  S.coins-=20;f.affinity=(f.affinity||0)+12;S.totalGifts=(S.totalGifts||0)+1;
+  S.stats.happiness=clamp(S.stats.happiness+4,5,100);
+  say('送禮物給'+f.name+'！（本機紀錄）');toast('送禮給 '+f.name+'，好感度 +12');hop();render();
+ });
+ document.querySelectorAll('[data-unfriend]').forEach(b=>b.onclick=()=>{
+  const f=S.friends[+b.dataset.unfriend];if(!f)return;
+  S.friends.splice(+b.dataset.unfriend,1);toast('已移除好友 '+f.name);render();
+ });
+}
+$('copyCode').onclick=()=>{
+ const code=S.friendCode||'';
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(()=>toast('好友碼已複製：'+code)).catch(()=>toast('你的好友碼：'+code));
+ else toast('你的好友碼：'+code);
+};
+$('addFriend').onclick=()=>{
+ const code=$('friendCodeInput').value.trim().toUpperCase();
+ const name=$('friendNameInput').value.trim().slice(0,12);
+ if(!/^HH-[A-Z0-9]{6}$/.test(code)){toast('好友碼格式不對，應為 HH- 加 6 碼');return;}
+ if(code===S.friendCode){toast('這是你自己的好友碼');return;}
+ if(S.friends.some(f=>f.code===code)){toast('這位好友已經在清單裡了');return;}
+ S.friends.push({code:code,name:name||('朋友'+code.slice(-4)),affinity:0,lastVisit:null});
+ $('friendCodeInput').value='';$('friendNameInput').value='';
+ say('交到新朋友了！');toast('已加入好友（本機清單）');hop();render();
+};
+/* ===== 相簿 ===== */
+function renderAlbum(){
+ $('photoGrid').innerHTML=(S.photos&&S.photos.length)?S.photos.map((ph,i)=>
+  '<div class="photo-card"><img src="'+ph.img+'" alt="花花相片"><div class="pcap">'+esc(ph.caption)+'<br>'+esc(ph.when)+'</div>'
+  +'<div class="row-btns"><a class="mini-btn" href="'+ph.img+'" download="huahua-photo-'+(i+1)+'.jpg">下載</a>'
+  +'<button class="mini-btn" data-del-photo="'+i+'">刪除</button></div></div>').join('')
+  :'<p class="hint">還沒有相片，按上方「拍照」幫花花留影。</p>';
+ document.querySelectorAll('[data-del-photo]').forEach(b=>b.onclick=()=>{
+  S.photos.splice(+b.dataset.delPhoto,1);toast('相片已刪除');render();
+ });
+ const cur=STAGES.indexOf(stage());
+ $('stageDex').innerHTML=STAGES.map((st,i)=>'<div class="'+(i<=cur?'':'locked')+'">'+st.name+'<br>'+(i<=cur?'已達成':'經驗 '+st.minExp)+'</div>').join('');
+ $('collectionInfo').innerHTML='<div class="kv"><span>玩具收藏</span><b>'+S.toys.length+' / '+TOYS.length+'</b></div>'
+  +'<div class="kv"><span>裝飾收藏</span><b>'+S.accs.length+' / '+ACCS.length+'</b></div>'
+  +'<div class="kv"><span>冒險材料</span><b>'+(S.materials||0)+' 個</b></div>'
+  +'<div class="kv"><span>相片</span><b>'+S.photos.length+' / 12 張</b></div>';
+}
+$('takePhoto').onclick=()=>{
+ const size=720,cv=document.createElement('canvas');cv.width=size;cv.height=size;
+ const ctx=cv.getContext('2d');
+ const sky=ctx.createLinearGradient(0,0,0,size);
+ if(S.sleeping){sky.addColorStop(0,'#2b3a67');sky.addColorStop(.55,'#4a5a8a');sky.addColorStop(.56,'#3d5a45');sky.addColorStop(1,'#2f4a38');}
+ else{sky.addColorStop(0,'#bfe8ff');sky.addColorStop(.55,'#e6f7ff');sky.addColorStop(.56,'#cdeecb');sky.addColorStop(1,'#a8dd9e');}
+ ctx.fillStyle=sky;ctx.fillRect(0,0,size,size);
+ ctx.fillStyle=S.sleeping?'#eef2ff':'#ffd93d';ctx.beginPath();ctx.arc(600,110,52,0,Math.PI*2);ctx.fill();
+ const svg=chickenSVG().replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="560" height="560" ');
+ const img=new Image();
+ img.onload=()=>{
+  ctx.drawImage(img,80,110,560,560);
+  ctx.fillStyle='rgba(255,253,247,.94)';ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(36,616,648,72,20);else ctx.rect(36,616,648,72);
+  ctx.fill();
+  ctx.fillStyle='#43302b';ctx.font='bold 34px system-ui,sans-serif';ctx.textAlign='center';
+  ctx.fillText(S.name+'・'+stage().name+'・Lv.'+level(),size/2,663);
+  let data;try{data=cv.toDataURL('image/jpeg',.85);}catch(e){toast('拍照失敗，請再試一次');return;}
+  S.photos=S.photos||[];
+  S.photos.unshift({img:data,caption:S.name+'（'+stage().name+'）',when:new Date().toLocaleString('zh-TW')});
+  S.photos=S.photos.slice(0,12);
+  say('茄子！拍得好看嗎？');toast('相片已存進相簿');hop();render();
+ };
+ img.onerror=()=>toast('拍照失敗，請再試一次');
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+};
+/* ===== 設定：音效與備份碼 ===== */
+function renderSettings(){
+ $('soundInfo').innerHTML='<div class="kv"><span>音效</span><b>'+(S.soundOn?'開啟':'關閉')+'</b></div>';
+ $('soundToggle').textContent=S.soundOn?'關閉音效':'開啟音效';
+}
+$('soundToggle').onclick=()=>{S.soundOn=!S.soundOn;toast(S.soundOn?'音效已開啟':'音效已關閉');render();};
+function encodeSave(){return 'HUAHUA1.'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));}
+function decodeSave(text){
+ const t=text.trim();if(!t.startsWith('HUAHUA1.'))throw new Error('prefix');
+ const obj=JSON.parse(decodeURIComponent(escape(atob(t.slice(8)))));
+ if(!obj||typeof obj!=='object'||!obj.stats||typeof obj.coins!=='number')throw new Error('shape');
+ return obj;
+}
+$('exportBtn').onclick=()=>{
+ const code=encodeSave();$('backupText').value=code;$('backupText').select();
+ $('backupMsg').textContent='備份碼已產生（'+code.length+' 字），請複製保存。';
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(()=>toast('備份碼已複製')).catch(()=>{});
+};
+let pendingImport=null;let resetArmed=false;
+$('importBtn').onclick=()=>{
+ try{
+  pendingImport=decodeSave($('backupText').value);
+  $('backupMsg').textContent='備份碼有效：'+(pendingImport.name||'花花')+'、經驗 '+(pendingImport.exp||0)+'、金幣 '+pendingImport.coins+'。按「確認覆蓋匯入」才會覆蓋目前存檔。';
+  $('importConfirm').hidden=false;
+ }catch(e){pendingImport=null;$('importConfirm').hidden=true;$('backupMsg').textContent='備份碼無效，請確認有完整複製（開頭應為 HUAHUA1.）。';}
+};
+$('importConfirm').onclick=()=>{
+ if(!pendingImport)return;
+ const base=defaultState();
+ S=Object.assign(base,pendingImport);
+ S.stats=Object.assign(defaultState().stats,S.stats||{});
+ S.equipped=Object.assign(defaultState().equipped,S.equipped||{});
+ S.inventory=S.inventory||{};S.toys=S.toys||[];S.accs=S.accs||[];
+ S.achievementsClaimed=S.achievementsClaimed||[];S.advLog=S.advLog||[];
+ S.friends=S.friends||[];S.photos=S.photos||[];
+ if(!S.loginReward)S.loginReward={date:todayStr(),claimed:false};
+ if(!S.friendCode)S.friendCode=genFriendCode();
+ pendingImport=null;$('importConfirm').hidden=true;$('backupText').value='';
+ $('backupMsg').textContent='匯入完成，歡迎回來！';
+ ensureDaily();say('我回來了！');toast('存檔匯入完成');render();
+};
+
 /* ===== 改名與重置 ===== */
 $('nameSave').onclick=()=>{
  const v=$('nameInput').value.trim().slice(0,8);
@@ -651,6 +941,7 @@ $('nameSave').onclick=()=>{
  S.name=v;$('nameInput').value='';say('我叫'+v+'，請多指教！');toast('已改名為「'+v+'」');render();
 };
 $('resetBtn').onclick=()=>{
+ resetArmed=false;$('modalOk').textContent='確定重置';
  $('modalTitle').textContent='確定要重置存檔？';
  $('modalText').textContent='目前的'+S.name+'（'+stage().name+'、Lv.'+level()+'、'+S.coins+' 金幣）與所有道具都會消失，重新從一顆蛋開始。這個動作無法復原。';
  $('modalBg').classList.add('on');
@@ -658,6 +949,10 @@ $('resetBtn').onclick=()=>{
 $('modalCancel').onclick=()=>$('modalBg').classList.remove('on');
 $('modalBg').addEventListener('click',e=>{if(e.target===$('modalBg'))$('modalBg').classList.remove('on');});
 $('modalOk').onclick=()=>{
+ if(!resetArmed){resetArmed=true;$('modalTitle').textContent='再次確認：真的要重置？';
+  $('modalText').textContent='這是最後一步。重置後無法復原，建議先到「存檔備份碼」匯出備份。';
+  $('modalOk').textContent='我確定，重置';return;}
+ resetArmed=false;$('modalOk').textContent='確定重置';
  $('modalBg').classList.remove('on');stopCatch(false);
  S=defaultState();try{localStorage.removeItem(KEY);}catch(e){}
  say('你好，我是花花！摸摸我保暖吧。');toast('已重置，重新孵蛋');render();

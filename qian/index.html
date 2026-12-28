@@ -70,6 +70,26 @@
     <div id="detail-content"></div>
   </section>
 
+  <!-- 附近廟宇 -->
+  <section id="view-temples" class="view" hidden>
+    <div class="page-head">
+      <h1>附近廟宇</h1>
+      <p>收錄 78 間與四套籤相關的廟宇。<br>定位後依距離排序；不定位也可選縣市或搜尋。</p>
+    </div>
+    <div class="card">
+      <button id="btn-locate" class="btn btn-primary btn-big" type="button">📍 用我的位置排序</button>
+      <p class="hint" id="locate-note">定位只在這台裝置上計算距離，不會上傳或儲存你的位置。</p>
+      <label class="temple-field">縣市
+        <select id="temple-county"><option value="">全部縣市</option></select>
+      </label>
+      <div id="temple-systems" class="chip-row" role="radiogroup" aria-label="依籤系篩選廟宇"></div>
+      <input class="search-input" id="temple-search" type="search" inputmode="search"
+        placeholder="搜尋廟名／主祀神明／地址" aria-label="搜尋廟宇" style="margin-top:12px">
+    </div>
+    <p class="lib-count" id="temple-count" style="color:#f3d9b0"></p>
+    <div id="temple-list"></div>
+  </section>
+
   <!-- 紀錄 -->
   <section id="view-records" class="view" hidden>
     <div class="page-head">
@@ -124,11 +144,13 @@
 <nav class="bottom-nav" aria-label="主要功能">
   <button type="button" data-nav="home" class="nav-btn is-active" aria-current="page"><span class="nav-ico" aria-hidden="true">籤</span><span class="nav-label">求籤</span></button>
   <button type="button" data-nav="library" class="nav-btn"><span class="nav-ico" aria-hidden="true">庫</span><span class="nav-label">籤詩庫</span></button>
+  <button type="button" data-nav="temples" class="nav-btn"><span class="nav-ico" aria-hidden="true">廟</span><span class="nav-label">廟宇</span></button>
   <button type="button" data-nav="records" class="nav-btn"><span class="nav-ico" aria-hidden="true">錄</span><span class="nav-label">紀錄</span></button>
   <button type="button" data-nav="etiquette" class="nav-btn"><span class="nav-ico" aria-hidden="true">禮</span><span class="nav-label">禮儀</span></button>
 </nav>
 
 <script src="./data.js"></script>
+<script src="./temples.js"></script>
 <script src="./app.js"></script>
 </body>
 </html>

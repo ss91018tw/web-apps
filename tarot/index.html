@@ -54,6 +54,7 @@
       <h2>解讀</h2>
       <p class="result-meta" id="resultMeta"></p>
       <div class="summary" id="summary"></div>
+      <div id="detailPanel"></div>
       <div id="readingList"></div>
       <div class="result-actions">
         <button class="btn primary" id="againBtn">再占卜一次</button>
@@ -82,6 +83,62 @@
       <button class="btn danger hidden" id="clearRecordsBtn">刪除全部紀錄</button>
     </article>
   </section>
+  <!-- 說明指南 -->
+  <section id="view-guide" class="view">
+    <article class="panel prose">
+      <h2>詳細說明</h2>
+      <p class="hint">第一次用塔羅也沒關係：先看「怎麼占卜」，抽完牌再對照「詳細解讀怎麼看」。</p>
+
+      <h3>怎麼占卜</h3>
+      <ol>
+        <li><strong>選主題</strong>：綜合／感情／事業／財務，解讀會優先對照該面向。</li>
+        <li><strong>寫下問題</strong>（可空白）：問得越具體越好，例如「這段關係接下來三個月會怎麼發展？」比「我的感情運如何？」更容易對照。一次專心問一件事。</li>
+        <li><strong>選牌陣</strong>：單張看今日指引；三張看過去・現在・未來的走向；凱爾特十字十張，適合糾結已久、牽涉多方的大問題。</li>
+        <li><strong>洗牌抽牌</strong>：心裡默念問題，點牌背一張張抽，或按「一次抽齊」。</li>
+        <li><strong>逐張翻牌</strong>：先看整體小結，再看金框「詳細解讀」，最後逐張對照位置。點牌陣中的牌，會跳到對應解讀並高亮。</li>
+      </ol>
+
+      <h3>三種牌陣的位置意義</h3>
+      <ul>
+        <li><strong>單張</strong>：指引——此刻最值得留意的一件事。</li>
+        <li><strong>三張</strong>：過去（事情怎麼走到今天）、現在（此刻的狀態與課題）、未來（照目前走向發展的趨勢，不是定局）。</li>
+        <li><strong>凱爾特十字</strong>：現況、挑戰、根源・潛意識、近期過去、意識目標・最佳結果、近期未來、自我認知、外在環境、希望與恐懼、最終結果。</li>
+      </ul>
+
+      <h3>正位與逆位</h3>
+      <p>正位是牌的能量順暢、外顯地流動；逆位不等于「壞」，常見三層讀法：<strong>能量受阻</strong>（卡住、延遲）、<strong>能量內在化</strong>（課題在心裡、還沒表現出來）、<strong>時機未到或過度</strong>（太早、太晚，或用力過猛）。詳細解讀會依每張逆位牌逐層對照。</p>
+
+      <h3>大阿爾克那與四花色</h3>
+      <ul>
+        <li><strong>大阿爾克那（22 張）</strong>：人生課題層級的牌，出現越多，這件事越不只是日常小事。</li>
+        <li><strong>權杖（火）</strong>：行動、熱情、事業衝勁。</li>
+        <li><strong>聖杯（水）</strong>：情感、關係、直覺。</li>
+        <li><strong>寶劍（風）</strong>：思考、溝通、衝突與真相。</li>
+        <li><strong>錢幣（土）</strong>：金錢、工作成果、身體與現實基礎。</li>
+      </ul>
+      <p>某個花色出現特別多次，就是這次牌陣的「底色」；數字則看階段：王牌是新種子、二是抉擇、三是初步成果、四是穩定、五是衝突、六是和諧、七是評估、八是加速、九是接近完成、十是圓滿與負荷，宮廷牌（侍者・騎士・皇后・國王）常代表人物或態度。</p>
+
+      <h3>詳細解讀怎麼看</h3>
+      <ul>
+        <li><strong>主線故事與關鍵牌</strong>：先抓一句話主線，再看最關鍵的那張牌。</li>
+        <li><strong>牌面意象・元素與數字</strong>：每張牌的元素、數字階段與關鍵字。</li>
+        <li><strong>正逆位三層</strong>：逆位逐層對照受阻／內在化／時機；正位看順流之處。</li>
+        <li><strong>陰影面</strong>：這組牌提醒你別忽略的盲點。</li>
+        <li><strong>位置效應與牌與牌關係</strong>：同一張牌放在不同位置意義不同；花色與大牌比例決定底色。</li>
+        <li><strong>風險與機會、分層行動、鏡面問題</strong>：把解讀落回今天／這週／這個月能做的一步。</li>
+        <li><strong>判讀依據</strong>：明列大牌張數、逆位張數與花色分布，讓你知道結論從哪來。</li>
+      </ul>
+
+      <h3>每日指引</h3>
+      <p>占卜分頁上方是當日指引牌：依台北日期固定，同日不變、隔天更新，不會因為重開頁面就換牌。適合當作今天的一面小鏡子，不必和正式占卜互相印證。</p>
+
+      <h3>紀錄與隱私</h3>
+      <p>占卜紀錄只存在這台裝置的瀏覽器（localStorage），不會上傳；清除瀏覽資料會一併刪除。牌庫分頁可搜尋 78 張牌、點牌看完整牌義。</p>
+
+      <h3>界線</h3>
+      <p>塔羅是自我反思的鏡子，不是命運的判決。健康、法律與重大財務決定，請回到現實資訊與專業意見；同一問題短時間內反覆重抽，通常只會越抽越亂。</p>
+    </article>
+  </section>
 </main>
 
 <div class="modal hidden" id="cardModal" role="dialog" aria-modal="true" aria-label="牌義詳情">
@@ -105,6 +162,10 @@
   <button class="tab" data-view="records" role="tab" aria-selected="false">
     <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6h15M4.5 12h15M4.5 18h9"/></svg></span>
     <span class="tab-label">紀錄</span>
+  </button>
+  <button class="tab" data-view="guide" role="tab" aria-selected="false">
+    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7Z"/><path d="M5 18.5V4.5M19 18H6.7A1.7 1.7 0 0 0 5 19.7 1.7 1.7 0 0 0 6.7 21H19Z"/></svg></span>
+    <span class="tab-label">說明</span>
   </button>
 </nav>
 

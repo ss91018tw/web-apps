@@ -205,3 +205,19 @@ textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px}
 .modal-card p{margin:6px 0;font-size:15px}
 footer{text-align:center;color:var(--muted);font-size:13px;position:relative;
   padding:18px 16px calc(92px + env(safe-area-inset-bottom,0px))}
+
+/* 詳細解讀金框面板＋說明指南 */
+.detail-panel{border:2px solid var(--gold);border-radius:14px;padding:16px 18px;margin:0 0 18px;
+  background:linear-gradient(180deg,rgba(212,175,95,.14),rgba(212,175,95,.05));
+  box-shadow:0 0 0 1px rgba(240,212,138,.25),0 10px 26px rgba(0,0,0,.3)}
+.detail-panel h3{margin:0 0 10px;color:var(--gold2);letter-spacing:.18em;font-size:19px}
+.detail-panel h4{margin:16px 0 6px;color:var(--gold);font-size:15.5px;letter-spacing:.08em}
+.detail-panel p,.detail-panel li{font-size:15px;line-height:1.75}
+.detail-panel p{margin:5px 0}
+.detail-panel ul{margin:5px 0;padding-left:1.3em}
+.detail-panel li{margin:4px 0}
+.detail-panel .basis{color:var(--muted);font-size:13.5px}
+.prose h3{margin:20px 0 8px;color:var(--gold);font-size:16px;letter-spacing:.08em}
+.prose p,.prose li{font-size:15px;line-height:1.8}
+.prose ol,.prose ul{margin:6px 0;padding-left:1.35em}
+.prose li{margin:5px 0}
