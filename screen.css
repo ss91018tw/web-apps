@@ -476,3 +476,19 @@ html[data-app="bazi"][data-theme="dark"]{
   html[data-app="vehicle"] body{background-color:#151d1b}
   html[data-app="vehicle"] .sheet{background:rgba(30,40,37,.9)}
 }
+
+/* 橫向卡片展寬（2026-12-28 截圖修正）：手機橫向內容用滿螢幕寬，
+   卡片不擠窄欄，底部留白避開懸浮導覽列 */
+@media (orientation:landscape) and (max-height:499px){
+  main,.wrap,footer,body>.view{
+    width:100%!important;max-width:none!important;
+    padding-left:max(12px,var(--screen-safe-left))!important;
+    padding-right:max(12px,var(--screen-safe-right))!important;
+    padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important;
+  }
+  .card,.panel,.settings-card{max-width:none!important}
+  html[data-app="tarot"] #view-home.active{
+    grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)!important;gap:14px!important;width:100%!important;
+  }
+  html[data-app="tarot"] .daily .tcard{width:104px!important}
+}

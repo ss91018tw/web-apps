@@ -264,8 +264,8 @@ details.faq .inner p:last-child{margin-bottom:0}
   #compatBox{display:grid;gap:16px}
   #compatBox:empty{display:none}
   #page-dingpan.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
-  #page-guide .card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;align-items:start}
-  #page-guide .card>h2,#page-guide .card>.hint{grid-column:1/-1}
+  #page-settings [data-sub-panel="guide"] .card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;align-items:start}
+  #page-settings [data-sub-panel="guide"] .card>h2,#page-settings [data-sub-panel="guide"] .card>.hint{grid-column:1/-1}
   details.faq{margin:0}
   .saved-list li{padding:12px 2px}
 }
@@ -617,7 +617,13 @@ details.faq .inner p:last-child{margin-bottom:0}
   </section>
 </div>
 
-<div class="tab-page" id="page-guide">
+<div class="tab-page" id="page-settings">
+ <div data-subtabs-root>
+  <div class="settings-subtabs" role="tablist" aria-label="說明與設定">
+    <button type="button" data-sub-target="settings" class="on">⚙️ 設定</button>
+    <button type="button" data-sub-target="guide">說明</button>
+  </div>
+  <div data-sub-panel="guide" hidden>
   <section class="card">
     <h2><span class="en">GUIDE</span>說明：先白話，術語放括號</h2>
     <p class="hint">這頁用最白話的方式講清楚這套排盤在看什麼。看不懂沒關係，命盤分頁的白話解讀已經幫你翻譯好了。</p>
@@ -694,6 +700,9 @@ details.faq .inner p:last-child{margin-bottom:0}
       </div>
     </details>
   </section>
+  </div>
+  <div data-sub-panel="settings"><div data-settings-root></div></div>
+ </div>
 </div>
 
 <footer>
@@ -719,9 +728,9 @@ details.faq .inner p:last-child{margin-bottom:0}
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/></svg>
     <span>定盤</span>
   </button>
-  <button type="button" data-tab="guide" aria-selected="false">
+  <button type="button" data-tab="settings" aria-selected="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h13.5v15H5z"/><path d="M5 4.5v15M9 9h6M9 13h6"/></svg>
-    <span>說明</span>
+    <span>設定</span>
   </button>
 </nav>
 <div class="toast" id="toast" role="status"></div>
@@ -1214,7 +1223,7 @@ renderSaved();
 
 
 /* ---------- 分頁切換 ---------- */
-const TABS = ["chart", "fortune", "compat", "dingpan", "guide"];
+const TABS = ["chart", "fortune", "compat", "dingpan", "settings"];
 function showTab(name) {
   if (!TABS.includes(name)) name = "chart";
   TABS.forEach((t) => $("page-" + t).classList.toggle("active", t === name));
@@ -1549,5 +1558,7 @@ if ("serviceWorker" in navigator) {
 </script>
 <script>window.NOTIFY_CONFIG={app:'bazi',name:'八字紫微命盤',accent:'#8c2f22',desc:'每日運勢提醒',daily:{label:'每日運勢提醒',title:'☯️ 今日運勢',body:'打開命盤看看今天的流日運勢'}};</script>
 <script src="../notify.js" defer></script>
+<script>window.SETTINGS_CONFIG={app:'bazi',name:'八字紫微命盤',version:'1.0',accent:'#a67c2e',dataPrefixes:['bazi-']};</script>
+<script src="../settings.js" defer></script>
 </body>
 </html>

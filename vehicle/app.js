@@ -1397,7 +1397,7 @@ function render(){
     <button class="iconBtn" data-del-doc="${d.id}" aria-label="刪除">🗑</button></div></div>`).join('')
     :'<p class="hint">還沒有證件提醒。稅費與驗車會自動建立，保險點右上新增到期日。</p>';
   }
-  if(currentView==='stats')renderStats();
+  if(currentView==='overview')renderStats();
   bindDynamic();
 }
 function renderStats(){

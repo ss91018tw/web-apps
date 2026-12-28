@@ -141,6 +141,7 @@
       <p>塔羅是自我反思的鏡子，不是命運的判決。健康、法律與重大財務決定，請回到現實資訊與專業意見；同一問題短時間內反覆重抽，通常只會越抽越亂。</p>
     </article>
   </section>
+  <section id="view-settings" class="view"><div data-settings-root></div></section>
 </main>
 
 <div class="modal hidden" id="cardModal" role="dialog" aria-modal="true" aria-label="牌義詳情">
@@ -169,6 +170,10 @@
     <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7Z"/><path d="M5 18.5V4.5M19 18H6.7A1.7 1.7 0 0 0 5 19.7 1.7 1.7 0 0 0 6.7 21H19Z"/></svg></span>
     <span class="tab-label">說明</span>
   </button>
+  <button class="tab" data-view="settings" role="tab" aria-selected="false">
+    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></span>
+    <span class="tab-label">設定</span>
+  </button>
 </nav>
 
 <script src="./cards.js"></script>
@@ -182,5 +187,7 @@ if ('serviceWorker' in navigator) {
 </script>
 <script>window.NOTIFY_CONFIG={app:'tarot',name:'塔羅占卜',accent:'#8b5cf6',desc:'每日指引提醒',daily:{label:'每日指引提醒',title:'🔮 今日塔羅指引',body:'抽一張牌，看看今天的指引'}};</script>
 <script src="../notify.js" defer></script>
+<script>window.SETTINGS_CONFIG={app:'tarot',name:'塔羅占卜',version:'1.0',accent:'#8b5cf6',dataPrefixes:['tarot-']};</script>
+<script src="../settings.js" defer></script>
 </body>
 </html>

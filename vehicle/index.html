@@ -25,6 +25,7 @@
     <h2>新增你的第一台車</h2>
     <p>先建立車輛檔案，之後就能記錄保養、加油與到期提醒。<br>不用註冊，資料只存在這台裝置。</p>
     <button class="primary big" id="btnFirstVehicle" type="button">＋ 新增車輛</button>
+    <div data-settings-root style="margin-top:18px;text-align:left"></div>
   </section>
 
   <div id="mainUI" hidden>
@@ -36,6 +37,12 @@
     <section id="vehicleCard" class="card"></section>
 
     <section data-view="overview" class="view">
+     <div data-subtabs-root>
+      <div class="settings-subtabs" role="tablist" aria-label="總覽與統計">
+        <button type="button" data-sub-target="overview" class="on">總覽</button>
+        <button type="button" data-sub-target="stats">統計</button>
+      </div>
+      <div data-sub-panel="overview">
       <div class="row between"><h2>到期提醒</h2><button id="btnIntervals" class="ghost" type="button">設定間隔</button></div>
       <p class="hint">依最近一筆紀錄＋間隔計算。黃色＝快到期，紅色＝已逾期。</p>
       <div id="dueList"></div>
@@ -44,6 +51,21 @@
         <div class="card stat"><span>本月花費</span><strong id="ovMonth">—</strong></div>
       </div>
       <h2>最近紀錄</h2><div id="recentList"></div>
+      </div>
+    <div data-sub-panel="stats" hidden>
+      <h2>費用統計</h2>
+      <div class="row wrap">
+        <div class="seg" role="group" aria-label="統計方式">
+          <button type="button" data-stat-mode="month" class="on">每月</button>
+          <button type="button" data-stat-mode="year">每年</button>
+        </div>
+        <label id="yearWrap">年份 <select id="statYear"></select></label>
+        <label>車輛 <select id="statVehicle"><option value="all">全部車輛</option></select></label>
+      </div>
+      <div class="card"><div id="chart"></div><p id="chartTotal" class="hint"></p>
+      <p class="legend"><i class="dot teal"></i>保養 <i class="dot amber"></i>加油</p></div>
+    </div>
+     </div>
     </section>
 
     <section data-view="records" class="view" hidden>
@@ -59,25 +81,13 @@
       <div id="fuelList"></div>
     </section>
 
-    <section data-view="stats" class="view" hidden>
-      <h2>費用統計</h2>
-      <div class="row wrap">
-        <div class="seg" role="group" aria-label="統計方式">
-          <button type="button" data-stat-mode="month" class="on">每月</button>
-          <button type="button" data-stat-mode="year">每年</button>
-        </div>
-        <label id="yearWrap">年份 <select id="statYear"></select></label>
-        <label>車輛 <select id="statVehicle"><option value="all">全部車輛</option></select></label>
-      </div>
-      <div class="card"><div id="chart"></div><p id="chartTotal" class="hint"></p>
-      <p class="legend"><i class="dot teal"></i>保養 <i class="dot amber"></i>加油</p></div>
-    </section>
-
     <section data-view="docs" class="view" hidden>
       <div class="row between"><h2>證件提醒</h2><button class="primary" data-add="doc" type="button">＋ 新增</button></div>
       <p class="hint">牌照稅（4 月）、公路養管費（7 月，營業車分季）、驗車依台灣固定時間自動提醒，標記已繳後自動進下一期；保險手動新增到期日。30 天內黃色，逾期紅色。</p>
       <div id="docList"></div>
     </section>
+
+    <section data-view="settings" class="view" hidden><div data-settings-root></div></section>
   </div>
 </main>
 
@@ -85,8 +95,8 @@
   <button type="button" data-nav="overview" class="on" aria-current="page"><span aria-hidden="true">🏠</span><small>總覽</small></button>
   <button type="button" data-nav="records"><span aria-hidden="true">🔧</span><small>保養</small></button>
   <button type="button" data-nav="fuel"><span aria-hidden="true">⛽</span><small>加油</small></button>
-  <button type="button" data-nav="stats"><span aria-hidden="true">📊</span><small>統計</small></button>
   <button type="button" data-nav="docs"><span aria-hidden="true">🪪</span><small>證件</small></button>
+  <button type="button" data-nav="settings"><span aria-hidden="true">⚙️</span><small>設定</small></button>
 </nav>
 
 <div id="modalWrap" hidden><div class="backdrop" data-close></div>
@@ -104,5 +114,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 </script>
 <script>window.NOTIFY_CONFIG={app:'vehicle',name:'車輛保養',accent:'#0f766e',desc:'稅費、驗車、保養與保險到期提醒',dailyDefault:false,daily:{label:'每日車輛檢查提醒',title:'🚗 車輛提醒檢查',body:'打開車輛保養，確認稅費、驗車與保養到期狀態'}};</script>
 <script src="../notify.js" defer></script>
+<script>window.SETTINGS_CONFIG={app:'vehicle',name:'機車汽車保養',version:'1.0',accent:'#0f766e',dataPrefixes:['vehicleApp']};</script>
+<script src="../settings.js" defer></script>
 </body>
 </html>

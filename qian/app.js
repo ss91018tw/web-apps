@@ -164,7 +164,7 @@ function initApp() {
   }
 
   /* ---------- 畫面切換 ---------- */
-  var VIEWS = ['home', 'flow', 'library', 'detail', 'temples', 'records', 'etiquette'];
+  var VIEWS = ['home', 'flow', 'library', 'detail', 'temples', 'records', 'settings'];
   function show(name) {
     VIEWS.forEach(function (v) { $('view-' + v).hidden = v !== name; });
     var navName = name === 'flow' ? 'home' : name === 'detail' ? detailBack : name;

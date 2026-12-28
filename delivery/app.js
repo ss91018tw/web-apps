@@ -328,7 +328,7 @@ $("clearHistory").addEventListener("click", function () {
 // ---- 底部導覽列分頁切換（試算／紀錄／統計）----
 function showView(name) {
   currentView = name;
-  ["calc", "history", "stats"].forEach(function (v) {
+  ["calc", "history", "stats", "settings"].forEach(function (v) {
     $("view-" + v).hidden = v !== name;
   });
   document.querySelectorAll(".nav-item[data-view]").forEach(function (b) {
@@ -337,7 +337,7 @@ function showView(name) {
     if (on) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
   });
-  if (name !== "calc") renderHistory(); // 切到紀錄/統計時刷新數字
+  if (name === "history" || name === "stats") renderHistory(); // 切到紀錄/統計時刷新數字
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 document.querySelectorAll(".nav-item[data-view]").forEach(function (b) {

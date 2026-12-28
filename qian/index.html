@@ -108,7 +108,13 @@
   </section>
 
   <!-- 禮儀 -->
-  <section id="view-etiquette" class="view" hidden>
+  <section id="view-settings" class="view" hidden>
+   <div data-subtabs-root>
+    <div class="settings-subtabs" role="tablist" aria-label="禮儀與設定">
+      <button type="button" data-sub-target="settings" class="on">⚙️ 設定</button>
+      <button type="button" data-sub-target="etiquette">禮儀</button>
+    </div>
+    <div data-sub-panel="etiquette" hidden>
     <div class="page-head">
       <h1>求籤禮儀</h1>
       <p>台灣廟宇常見的求籤步驟與規矩，簡述如下。</p>
@@ -146,6 +152,9 @@
         <li><strong>心誠則靈：</strong>線上抽籤重在誠心與靜心，形式從簡，敬意不減。</li>
       </ul>
     </div>
+    </div>
+    <div data-sub-panel="settings"><div data-settings-root></div></div>
+   </div>
   </section>
 </main>
 
@@ -154,7 +163,7 @@
   <button type="button" data-nav="library" class="nav-btn"><span class="nav-ico" aria-hidden="true">庫</span><span class="nav-label">籤詩庫</span></button>
   <button type="button" data-nav="temples" class="nav-btn"><span class="nav-ico" aria-hidden="true">廟</span><span class="nav-label">廟宇</span></button>
   <button type="button" data-nav="records" class="nav-btn"><span class="nav-ico" aria-hidden="true">錄</span><span class="nav-label">紀錄</span></button>
-  <button type="button" data-nav="etiquette" class="nav-btn"><span class="nav-ico" aria-hidden="true">禮</span><span class="nav-label">禮儀</span></button>
+  <button type="button" data-nav="settings" class="nav-btn"><span class="nav-ico" aria-hidden="true">⚙</span><span class="nav-label">設定</span></button>
 </nav>
 
 <script src="./data.js"></script>
@@ -162,5 +171,7 @@
 <script src="./app.js"></script>
 <script>window.NOTIFY_CONFIG={app:'qian',name:'中式抽籤',accent:'#c62f22',desc:'每日一籤提醒',daily:{label:'每日一籤提醒',title:'🏮 今日一籤',body:'向神明請示，抽一支今日籤詩'}};</script>
 <script src="../notify.js" defer></script>
+<script>window.SETTINGS_CONFIG={app:'qian',name:'中式抽籤',version:'1.0',accent:'#a03d30',dataPrefixes:['qian_','qian-']};</script>
+<script src="../settings.js" defer></script>
 </body>
 </html>

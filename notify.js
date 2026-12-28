@@ -310,35 +310,40 @@
     '.notify-bell.on .dot{display:block}' +
     '.notify-panel-bg{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:none;place-items:end center}' +
     '.notify-panel-bg.open{display:grid}' +
-    '.notify-panel{background:#fff;color:#1c1c1e;width:min(480px,94vw);max-height:86dvh;overflow:auto;' +
+    '.notify-panel{color:inherit;width:100%;' +
     'border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));' +
     'font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}' +
     '@media(min-width:700px){.notify-panel-bg{place-items:center}.notify-panel{border-radius:22px}}' +
     '.notify-panel h3{margin:0 0 4px;font-size:19px}.notify-panel p{margin:8px 0;font-size:14px;line-height:1.55;color:#444}' +
-    '.notify-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #eee}' +
+    '.notify-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid rgba(128,128,128,.25)}' +
     '.notify-row b{font-size:15px}.notify-row small{display:block;color:#777;font-size:12.5px;margin-top:2px;line-height:1.45}' +
     '.notify-switch{flex:none;width:52px;height:30px;border-radius:999px;border:none;background:#d1d1d6;cursor:pointer;position:relative;transition:background .18s}' +
     '.notify-switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:left .18s}' +
     '.notify-switch.on{background:' + (cfg.accent || '#ffb020') + '}.notify-switch.on::after{left:25px}' +
     '.notify-btn{border:none;border-radius:999px;padding:10px 18px;font-size:14.5px;font-weight:700;cursor:pointer;' +
     'background:' + (cfg.accent || '#ffb020') + ';color:#fff}' +
-    '.notify-btn.ghost{background:#f0f0f3;color:#1c1c1e}' +
+    '.notify-btn.ghost{background:rgba(128,128,128,.18);color:inherit}' +
     '.notify-panel input[type=time]{font-size:16px;padding:6px 10px;border:1px solid #ccc;border-radius:10px}' +
     '.notify-status{font-weight:700}';
   document.head.appendChild(style);
 
-  var bell = document.createElement('button');
-  bell.type = 'button';
-  bell.className = 'notify-bell';
-  bell.setAttribute('aria-label', cfg.name + '通知設定');
-  bell.innerHTML = '🔔<span class="dot"></span>';
-  document.body.appendChild(bell);
-
-  var bg = document.createElement('div');
-  bg.className = 'notify-panel-bg';
-  bg.innerHTML = '<div class="notify-panel" role="dialog" aria-label="通知設定"></div>';
-  document.body.appendChild(bg);
-  var panel = bg.querySelector('.notify-panel');
+  /* 鈴鐺已整合進設定頁（2026-12-28）：App 不再顯示懸浮鈴鐺，
+     通知開關/時間/測試由 settings.js 呼叫 AppNotify.renderInto 渲染；
+     首頁沒有設定分頁，保留鈴鐺。 */
+  var bell = null, bg = null, panel = null;
+  if (cfg.app === 'home') {
+    bell = document.createElement('button');
+    bell.type = 'button';
+    bell.className = 'notify-bell';
+    bell.setAttribute('aria-label', cfg.name + '通知設定');
+    bell.innerHTML = '🔔<span class="dot"></span>';
+    document.body.appendChild(bell);
+    bg = document.createElement('div');
+    bg.className = 'notify-panel-bg';
+    bg.innerHTML = '<div class="notify-panel" role="dialog" aria-label="通知設定"></div>';
+    document.body.appendChild(bg);
+    panel = bg.querySelector('.notify-panel');
+  }
 
   function statusText() {
     if (!supported()) return isIOS() && !isStandalone()
@@ -351,7 +356,8 @@
   }
 
   function renderPanel() {
-    bell.classList.toggle('on', settings.enabled && permission() === 'granted');
+    if (bell) bell.classList.toggle('on', settings.enabled && permission() === 'granted');
+    if (!panel) return;
     var upcoming = collectReminders(Date.now()).filter(function (r) { return r.at > Date.now(); })
       .sort(function (a, b) { return a.at - b.at; }).slice(0, 5);
     var html = '<h3>🔔 ' + cfg.name + '通知</h3>' +
@@ -360,11 +366,11 @@
       html += '<p>📱 iPhone 使用方式：Safari 分享 →「加入主畫面」，之後從主畫面圖示開啟 App，再來這裡開啟通知。</p>';
     }
     html += '<div class="notify-row"><div><b>提醒通知</b><small>' + (cfg.desc || '到期與每日提醒') + '</small></div>' +
-      '<button type="button" class="notify-switch' + (settings.enabled ? ' on' : '') + '" id="notifyToggle" aria-label="提醒通知開關"></button></div>';
+      '<button type="button" class="notify-switch notify-toggle' + (settings.enabled ? ' on' : '') + '" aria-label="提醒通知開關"></button></div>';
     if (cfg.daily) {
       html += '<div class="notify-row"><div><b>' + cfg.daily.label + '</b><small>每天固定時間提醒（App 開著或背景檢查時送出）</small></div>' +
-        '<button type="button" class="notify-switch' + (settings.dailyEnabled ? ' on' : '') + '" id="notifyDailyToggle" aria-label="每日提醒開關"></button></div>' +
-        '<div class="notify-row"><div><b>提醒時間</b></div><input type="time" id="notifyTime" value="' + settings.dailyTime + '"></div>';
+        '<button type="button" class="notify-switch' + (settings.dailyEnabled ? ' on' : '') + '" data-notify-daily="1" aria-label="每日提醒開關"></button></div>' +
+        '<div class="notify-row"><div><b>提醒時間</b></div><input type="time" data-notify-time="1" value="' + settings.dailyTime + '"></div>';
     }
     if (upcoming.length) {
       html += '<p><b>即將提醒</b></p>' + upcoming.map(function (r) {
@@ -374,12 +380,12 @@
     }
     html += '<p>ℹ️ 目前為<b>本機提醒</b>：開啟 App 時檢查並通知；支援背景檢查的裝置（Android 已安裝）也會定期檢查。遠端推播需要推播伺服器，目前尚未架設，所以 App 長期沒開時不會即時推播。</p>' +
       '<p>通知權限是整個網站共用，任一 App 開啟後其他 App 也已授權；每個 App 的提醒開關各自獨立。</p>' +
-      '<div class="notify-row"><button type="button" class="notify-btn ghost" id="notifyTest">傳送測試通知</button>' +
-      '<button type="button" class="notify-btn" id="notifyClose">完成</button></div>';
+      '<div class="notify-row"><button type="button" class="notify-btn ghost" data-notify-test="1">傳送測試通知</button>' +
+      (cfg.app === 'home' ? '<button type="button" class="notify-btn" data-notify-close="1">完成</button>' : '') + '</div>';
     panel.innerHTML = html;
 
-    panel.querySelector('#notifyClose').onclick = function () { bg.classList.remove('open'); };
-    panel.querySelector('#notifyToggle').onclick = function () {
+    var closeBtn = panel.querySelector('[data-notify-close]'); if (closeBtn) closeBtn.onclick = function () { if (bg) bg.classList.remove('open'); };
+    panel.querySelector('.notify-toggle').onclick = function () {
       if (settings.enabled) {
         settings.enabled = false; saveJSON(SKEY, settings); renderPanel();
         return;
@@ -393,15 +399,15 @@
         renderPanel();
       });
     };
-    var dt = panel.querySelector('#notifyDailyToggle');
+    var dt = panel.querySelector('[data-notify-daily]');
     if (dt) dt.onclick = function () {
       settings.dailyEnabled = !settings.dailyEnabled; saveJSON(SKEY, settings); renderPanel(); check();
     };
-    var tm = panel.querySelector('#notifyTime');
+    var tm = panel.querySelector('[data-notify-time]');
     if (tm) tm.onchange = function () {
       settings.dailyTime = tm.value || '09:00'; saveJSON(SKEY, settings); renderPanel(); check();
     };
-    panel.querySelector('#notifyTest').onclick = function () {
+    panel.querySelector('[data-notify-test]').onclick = function () {
       if (permission() !== 'granted') {
         if (supported()) Notification.requestPermission().then(function () { renderPanel(); });
         return;
@@ -411,12 +417,13 @@
     };
   }
 
-  bell.onclick = function () { renderPanel(); bg.classList.add('open'); };
-  bg.addEventListener('click', function (e) { if (e.target === bg) bg.classList.remove('open'); });
+  if (bell) bell.onclick = function () { renderPanel(); bg.classList.add('open'); };
+  if (bg) bg.addEventListener('click', function (e) { if (e.target === bg) bg.classList.remove('open'); });
 
   renderPanel();
   check();
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
   setInterval(check, 30 * 60 * 1000);
-  global.AppNotify = { check: check, settings: function () { return settings; } };
+  global.AppNotify = { check: check, settings: function () { return settings; },
+    renderInto: function (el) { panel = el; panel.classList.add('notify-panel'); renderPanel(); } };
 })(typeof window !== 'undefined' ? window : this);
