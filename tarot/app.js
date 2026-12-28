@@ -38,26 +38,147 @@
     return '綜合：' + card.keywords + '——把這張牌放回你的問題裡，看看它點名了哪個面向。';
   }
 
-  /* ---------- 牌面 HTML ---------- */
-  function pips(card) {
-    if (card.arcana === 'major') return '✦ ✦ ✦';
-    var n = parseInt(card.roman, 10);
-    if (isNaN(n)) return card.symbol + ' ' + card.symbol + ' ' + card.symbol;
-    var s = '';
-    for (var i = 0; i < n; i++) s += card.symbol;
-    return s;
+  /* ---------- 牌面 SVG 線條藝術（原創符號風格） ---------- */
+  var ART_BG =
+    '<path class="a-thin a-gold" d="M14 104 V44 Q14 12 50 8 Q86 12 86 44 V104"/>' +
+    '<path class="a-thin" d="M20 104 V46 Q20 18 50 14 Q80 18 80 46 V104" opacity=".45"/>' +
+    '<circle class="a-dot" cx="26" cy="30" r="1.6"/><circle class="a-dot" cx="74" cy="26" r="1.6"/>' +
+    '<circle class="a-dot" cx="68" cy="40" r="1.2"/><circle class="a-dot" cx="31" cy="48" r="1.2"/>' +
+    '<path class="a-thin a-gold" d="M14 104 H86"/>';
+  function sunSVG(cx, cy, r) {
+    var rays = '';
+    for (var i = 0; i < 8; i++) {
+      var a = i * Math.PI / 4, x1 = cx + Math.cos(a) * (r + 2), y1 = cy + Math.sin(a) * (r + 2);
+      var x2 = cx + Math.cos(a) * (r + 7), y2 = cy + Math.sin(a) * (r + 7);
+      rays += '<path class="a-line a-gold" d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' L' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '"/>';
+    }
+    return rays + '<circle class="a-fill" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>';
   }
-  function cardHTML(card, reversed, flipped) {
-    var inner =
-      '<div class="roman">' + esc(card.roman) + '</div>' +
-      '<div class="symbol">' + esc(card.symbol) + '</div>' +
-      '<div class="pips">' + esc(pips(card)) + '</div>' +
-      '<div><div class="cname">' + esc(card.name) + '</div><div class="cen">' + esc(card.en) + '</div></div>';
-    var front = reversed
-      ? '<span class="rev-tag">逆位</span><div class="rot">' + inner + '</div>'
-      : '<span class="up-tag">正位</span>' + inner;
+  function starSVG(cx, cy, r) {
+    var pts = '';
+    for (var i = 0; i < 16; i++) {
+      var a = i * Math.PI / 8 - Math.PI / 2, rad = i % 2 ? r * 0.42 : r;
+      pts += (cx + Math.cos(a) * rad).toFixed(1) + ',' + (cy + Math.sin(a) * rad).toFixed(1) + ' ';
+    }
+    return '<polygon class="a-fill" points="' + pts + '"/>';
+  }
+  function moonSVG(cx, cy, r) {
+    return '<path class="a-fill" d="M' + (cx + r * 0.75) + ' ' + (cy - r) + ' A' + r + ' ' + r + ' 0 1 0 ' +
+      (cx + r * 0.75) + ' ' + (cy + r) + ' A' + (r * 0.78) + ' ' + (r * 0.92) + ' 0 1 1 ' + (cx + r * 0.75) + ' ' + (cy - r) + ' Z"/>';
+  }
+  function figureSVG(x, y, s) { /* 簡化人物：頭＋長袍 */
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' +
+      '<circle class="a-fill" cx="0" cy="-16" r="6"/>' +
+      '<path class="a-fillp" d="M-9 22 L-4 -9 Q0 -12 4 -9 L9 22 Q0 26 -9 22 Z"/></g>';
+  }
+  var MAJOR_ART = [
+    /* 0 愚者 */ sunSVG(70, 30, 9) + '<path class="a-line" d="M18 104 L44 62 L58 74 L84 104"/><path class="a-thin a-gold" d="M30 96 Q46 78 58 82" stroke-dasharray="3 4"/>' + figureSVG(47, 52, 0.85) + '<path class="a-line a-gold" d="M52 40 L64 30"/><circle class="a-fill" cx="66" cy="28" r="4"/>' + starSVG(28, 34, 6),
+    /* I 魔術師 */ '<path class="a-line a-gold" d="M32 34 Q32 22 44 28 Q56 34 68 28 Q80 22 80 34 Q80 46 68 40 Q56 34 44 40 Q32 46 32 34 Z" transform="translate(-6 0)"/>' + figureSVG(50, 62, 1) + '<path class="a-line" d="M56 48 L70 30"/><circle class="a-fill" cx="71" cy="28" r="3.5"/><path class="a-line a-gold" d="M24 96 H76"/><path class="a-thin" d="M30 96 v8 M70 96 v8"/>',
+    /* II 女祭司 */ '<path class="a-line" d="M28 24 V100 M72 24 V100"/><path class="a-thin a-gold" d="M22 24 H34 M66 24 H78 M22 100 H34 M66 100 H78"/>' + moonSVG(50, 38, 12) + '<path class="a-thin" d="M38 58 Q50 66 62 58 L62 84 Q50 76 38 84 Z"/><path class="a-thin a-gold" d="M44 68 H56 M44 74 H56"/>' + starSVG(50, 94, 5),
+    /* III 皇后 */ '<path class="a-line a-gold" d="M34 34 L40 22 L50 32 L60 22 L66 34 L64 42 H36 Z"/><circle class="a-line" cx="50" cy="62" r="13"/><path class="a-line" d="M50 75 V94 M41 85 H59"/><path class="a-thin" d="M28 100 Q26 76 32 62 M72 100 Q74 76 68 62"/><path class="a-thin a-gold" d="M32 70 l-6 -4 M32 80 l-7 -3 M68 70 l6 -4 M68 80 l7 -3"/>' + starSVG(50, 50, 4),
+    /* IV 皇帝 */ '<path class="a-line" d="M32 100 V44 Q32 30 50 30 Q68 30 68 44 V100"/><path class="a-thin a-gold" d="M38 100 V50 Q38 38 50 38 Q62 38 62 50 V100"/><path class="a-line a-gold" d="M38 44 Q28 36 32 26 Q40 32 44 40 M62 44 Q72 36 68 26 Q60 32 56 40"/><circle class="a-fill" cx="50" cy="62" r="9"/><path class="a-line" d="M50 53 V44 M45 48 H55"/><path class="a-thin" d="M24 104 L36 92 L46 100 L58 90 L76 104"/>',
+    /* V 教皇 */ '<path class="a-line a-gold" d="M38 40 L44 26 L50 36 L56 26 L62 40 L60 47 H40 Z"/><path class="a-thin" d="M42 54 H58 M45 61 H55"/>' + figureSVG(50, 80, 0.9) + '<path class="a-line a-gold" d="M34 84 L46 96 M66 84 L54 96"/><circle class="a-thin a-gold" cx="32" cy="82" r="4"/><circle class="a-thin a-gold" cx="68" cy="82" r="4"/><path class="a-thin" d="M24 100 V56 M76 100 V56"/>',
+    /* VI 戀人 */ sunSVG(50, 30, 10) + '<path class="a-fill" d="M50 84 Q28 66 34 52 Q40 42 50 52 Q60 42 66 52 Q72 66 50 84 Z"/>' + figureSVG(30, 88, 0.7) + figureSVG(70, 88, 0.7) + '<path class="a-thin" d="M24 62 Q20 48 28 40 M76 62 Q80 48 72 40"/>',
+    /* VII 戰車 */ '<path class="a-line a-gold" d="M26 40 Q50 22 74 40"/><circle class="a-dot" cx="36" cy="34" r="1.8"/><circle class="a-dot" cx="50" cy="29" r="1.8"/><circle class="a-dot" cx="64" cy="34" r="1.8"/>' + figureSVG(50, 56, 0.85) + '<path class="a-fillp" d="M30 74 H70 L66 92 H34 Z"/><circle class="a-line a-gold" cx="36" cy="98" r="6"/><circle class="a-line a-gold" cx="64" cy="98" r="6"/><path class="a-thin" d="M36 92 V104 M30 98 H42 M64 92 V104 M58 98 H70"/>',
+    /* VIII 力量 */ '<path class="a-line a-gold" d="M38 28 Q38 18 47 23 Q56 28 62 23 Q70 18 70 28 Q70 38 62 33 Q56 28 47 33 Q38 38 38 28 Z" transform="translate(-4 0)"/><circle class="a-fill" cx="50" cy="66" r="17"/><path class="a-line a-gold" d="M50 42 V48 M50 84 V90 M26 66 H32 M68 66 H74 M33 49 L37 53 M67 49 L63 53 M33 83 L37 79 M67 83 L63 79"/><circle class="a-dot" cx="44" cy="63" r="1.8"/><circle class="a-dot" cx="56" cy="63" r="1.8"/><path class="a-thin" d="M44 74 Q50 78 56 74 M50 68 V72"/><path class="a-thin" d="M30 98 Q50 90 70 98"/>',
+    /* IX 隱者 */ '<path class="a-thin" d="M18 104 L40 66 L56 84 L68 70 L84 104"/>' + figureSVG(44, 66, 0.95) + '<path class="a-line" d="M38 54 L30 96"/><path class="a-line a-gold" d="M54 50 H68 L65 68 H57 Z"/><path class="a-thin a-gold" d="M61 42 V50 M54 50 Q61 44 68 50"/>' + starSVG(61, 59, 5),
+    /* X 命運之輪 */ '<circle class="a-line a-gold" cx="50" cy="62" r="30"/><circle class="a-thin" cx="50" cy="62" r="21"/><circle class="a-fill" cx="50" cy="62" r="6"/><path class="a-thin" d="M50 32 V92 M20 62 H80 M29 41 L71 83 M71 41 L29 83"/>' + starSVG(24, 28, 5) + starSVG(76, 28, 5) + starSVG(24, 98, 5) + starSVG(76, 98, 5),
+    /* XI 正義 */ '<path class="a-line" d="M50 30 V92 M34 100 H66"/><path class="a-line a-gold" d="M26 40 H74"/><path class="a-thin" d="M26 40 L18 58 M26 40 L34 58 M74 40 L66 58 M74 40 L82 58"/><path class="a-fill" d="M14 58 Q26 68 38 58 L34 66 Q26 70 18 66 Z"/><path class="a-fill" d="M62 58 Q74 68 86 58 L82 66 Q74 70 66 66 Z"/><path class="a-line" d="M50 30 L46 20 H54 Z"/><circle class="a-fill" cx="50" cy="40" r="3.5"/>',
+    /* XII 吊人 */ '<path class="a-line" d="M24 26 H76 M28 26 V104 M72 26 V104"/><path class="a-line a-gold" d="M50 26 V44"/><path class="a-line" d="M50 44 L42 60 M50 44 L62 52 L56 66"/><circle class="a-fill" cx="46" cy="74" r="7"/><circle class="a-thin a-gold" cx="46" cy="74" r="12"/><path class="a-thin" d="M42 62 L30 76 M50 64 L62 78"/>',
+    /* XIII 死神 */ sunSVG(50, 84, 13) + '<path class="a-thin" d="M16 98 H84"/><path class="a-line" d="M64 26 L44 88"/><path class="a-line a-gold" d="M64 26 Q46 22 36 36 Q52 38 64 32"/><circle class="a-fill" cx="34" cy="66" r="5"/><path class="a-thin" d="M34 71 V86 M34 76 L26 82 M34 76 L42 82"/>' + starSVG(76, 40, 5),
+    /* XIV 節制 */ '<path class="a-line a-gold" d="M50 24 L62 44 H38 Z"/><path class="a-line" d="M30 58 Q30 72 42 72 Q54 72 54 58 Z M46 82 Q46 96 58 96 Q70 96 70 82 Z"/><path class="a-thin" d="M42 72 Q50 78 58 82" stroke-dasharray="2.5 3.5"/><path class="a-thin a-gold" d="M28 104 Q38 98 48 104 Q58 110 68 104 Q76 99 82 103"/><path class="a-thin" d="M74 88 Q72 74 78 64 M78 64 q-6 -2 -7 -8 M78 64 q6 -3 6 -9"/>',
+    /* XV 惡魔 */ '<path class="a-line" d="M36 44 Q26 30 32 20 Q42 28 44 40 M64 44 Q74 30 68 20 Q58 28 56 40"/><circle class="a-fillp" cx="50" cy="54" r="14"/><polygon class="a-thin a-gold" points="50,44 53,51 60,51 54.5,55.5 56.5,62 50,57.5 43.5,62 45.5,55.5 40,51 47,51"/><path class="a-thin" d="M38 78 Q50 88 62 78 M36 88 Q50 98 64 88"/><path class="a-line a-gold" d="M50 88 V100"/><path class="a-fill" d="M50 78 Q44 86 50 92 Q56 86 50 78 Z"/>',
+    /* XVI 高塔 */ '<path class="a-line" d="M38 104 V44 L44 34 H56 L62 44 V104"/><path class="a-thin a-gold" d="M38 58 H62 M38 76 H62 M46 104 V88 Q50 84 54 88 V104"/><path class="a-fill" d="M58 14 L44 40 H54 L42 62 L68 32 H57 L68 14 Z"/><path class="a-line a-gold" d="M34 36 L28 26 L38 28 L36 18 L44 26"/><circle class="a-dot" cx="30" cy="58" r="2"/><circle class="a-dot" cx="70" cy="52" r="2"/><circle class="a-dot" cx="72" cy="72" r="1.6"/>',
+    /* XVII 星星 */ starSVG(50, 42, 20) + starSVG(26, 30, 6) + starSVG(74, 30, 6) + starSVG(30, 62, 5) + starSVG(70, 62, 5) + '<path class="a-thin a-gold" d="M20 88 Q30 82 40 88 Q50 94 60 88 Q70 82 80 88 M24 98 Q34 92 44 98 Q54 104 64 98 Q72 93 78 97"/><path class="a-thin" d="M44 72 Q50 80 56 72" stroke-dasharray="2.5 3.5"/>',
+    /* XVIII 月亮 */ moonSVG(50, 42, 18) + starSVG(68, 30, 5) + '<path class="a-line" d="M24 104 V62 L30 54 L36 62 V104 M64 104 V62 L70 54 L76 62 V104"/><path class="a-thin a-gold" d="M42 104 Q48 88 50 76 Q52 88 58 104"/><circle class="a-dot" cx="40" cy="66" r="1.6"/><circle class="a-dot" cx="60" cy="66" r="1.6"/><circle class="a-dot" cx="50" cy="60" r="1.6"/>',
+    /* XIX 太陽 */ sunSVG(50, 48, 19) + '<circle class="a-dot" cx="44" cy="45" r="1.8"/><circle class="a-dot" cx="56" cy="45" r="1.8"/><path class="a-thin" d="M43 54 Q50 59 57 54"/><path class="a-thin a-gold" d="M20 84 H80 M26 84 V98 M40 84 V98 M54 84 V98 M68 84 V98"/>' + starSVG(30, 102, 5) + starSVG(50, 102, 5) + starSVG(70, 102, 5),
+    /* XX 審判 */ '<path class="a-thin a-gold" d="M50 18 V34 M34 26 L42 38 M66 26 L58 38"/><path class="a-line a-gold" d="M28 52 L62 40 L62 58 L28 62 Z"/><path class="a-fill" d="M62 40 L78 32 V66 L62 58 Z"/><path class="a-thin" d="M70 42 V56 M64 49 H76"/><path class="a-thin" d="M30 96 Q36 82 42 96 M44 100 Q50 84 56 100 M58 96 Q64 82 70 96"/>',
+    /* XXI 世界 */ '<ellipse class="a-line a-gold" cx="50" cy="62" rx="27" ry="38"/><ellipse class="a-thin" cx="50" cy="62" rx="21" ry="32"/><circle class="a-dot" cx="50" cy="24" r="2.2"/><circle class="a-dot" cx="50" cy="100" r="2.2"/><circle class="a-dot" cx="23" cy="62" r="2.2"/><circle class="a-dot" cx="77" cy="62" r="2.2"/>' + figureSVG(50, 64, 1) + '<path class="a-line" d="M44 52 L34 40 M56 52 L66 40"/>' + starSVG(26, 26, 5) + starSVG(74, 26, 5) + starSVG(26, 98, 5) + starSVG(74, 98, 5)
+  ];
+  function suitGlyph(suit, x, y, s) {
+    var inner = '';
+    if (suit === 'wands') {
+      inner = '<path class="a-line" d="M0 -14 V14"/><circle class="a-fill" cx="0" cy="-15" r="3.2"/>' +
+        '<path class="a-thin a-gold" d="M0 -8 Q-8 -12 -9 -18 Q-2 -17 0 -11 M0 0 Q8 -4 9 -10 Q2 -9 0 -3 M0 7 Q-8 3 -9 -3 Q-2 -2 0 4"/>';
+    } else if (suit === 'cups') {
+      inner = '<path class="a-line" d="M-10 -12 H10 Q10 2 0 4 Q-10 2 -10 -12 Z"/>' +
+        '<path class="a-thin a-gold" d="M-10 -12 Q-15 -8 -12 -2 M10 -12 Q15 -8 12 -2"/>' +
+        '<path class="a-line" d="M0 4 V11 M-7 15 H7 M0 11 L-5 15 M0 11 L5 15"/>' +
+        '<path class="a-thin a-gold" d="M-6 -7 Q0 -4 6 -7"/>';
+    } else if (suit === 'swords') {
+      inner = '<path class="a-line" d="M0 -17 L3.5 -6 V7 H-3.5 V-6 Z"/><path class="a-thin a-gold" d="M0 -13 V7"/>' +
+        '<path class="a-line a-gold" d="M-9 10 H9"/><circle class="a-fill" cx="0" cy="15" r="3"/><path class="a-line" d="M0 10 V12.5"/>';
+    } else {
+      inner = '<circle class="a-line a-gold" cx="0" cy="0" r="13"/>' +
+        '<polygon class="a-thin" points="0,-9 2.6,-3 9,-3 4,1.2 5.8,7.5 0,3.8 -5.8,7.5 -4,1.2 -9,-3 -2.6,-3"/>';
+    }
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' + inner + '</g>';
+  }
+  var PIP_LAYOUT = {
+    2: [[50, 36], [50, 82]],
+    3: [[50, 30], [34, 66], [66, 66]],
+    4: [[34, 34], [66, 34], [34, 84], [66, 84]],
+    5: [[32, 30], [68, 30], [50, 58], [32, 86], [68, 86]],
+    6: [[34, 28], [66, 28], [34, 58], [66, 58], [34, 88], [66, 88]],
+    7: [[32, 26], [68, 26], [50, 44], [32, 62], [68, 62], [32, 90], [68, 90]],
+    8: [[32, 24], [68, 24], [32, 48], [68, 48], [32, 72], [68, 72], [32, 94], [68, 94]],
+    9: [[30, 24], [70, 24], [30, 46], [70, 46], [50, 59], [30, 72], [70, 72], [30, 94], [70, 94]],
+    10: [[30, 22], [70, 22], [30, 42], [70, 42], [50, 53], [30, 64], [70, 64], [50, 75], [30, 94], [70, 94]]
+  };
+  function minorArt(card) {
+    var n = parseInt(card.roman, 10);
+    if (card.roman === 'A') {
+      return sunSVG(50, 58, 24).replace('class="a-fill"', 'class="a-thin a-gold" fill="none"') +
+        suitGlyph(card.suit, 50, 58, 1.7) + starSVG(28, 26, 5) + starSVG(72, 26, 5);
+    }
+    if (!isNaN(n) && PIP_LAYOUT[n]) {
+      var scale = n <= 4 ? 1.05 : (n <= 6 ? 0.92 : 0.78);
+      return PIP_LAYOUT[n].map(function (p) { return suitGlyph(card.suit, p[0], p[1], scale); }).join('');
+    }
+    /* 宮廷牌：侍者／騎士／皇后／國王 */
+    var head = '';
+    if (card.roman === '侍') {
+      head = '<path class="a-line a-gold" d="M36 36 Q50 22 64 36 L60 42 H40 Z"/><circle class="a-dot" cx="64" cy="34" r="2.6"/>';
+    } else if (card.roman === '騎') {
+      head = '<path class="a-line" d="M38 44 Q38 24 52 22 Q64 24 63 40 L58 46 H42 Z"/><path class="a-thin a-gold" d="M52 22 Q64 12 74 16 Q64 22 60 30"/><path class="a-thin" d="M44 36 H58"/>';
+    } else if (card.roman === '后') {
+      head = '<path class="a-line a-gold" d="M34 40 L40 24 L50 36 L60 24 L66 40 L63 47 H37 Z"/><circle class="a-fill" cx="50" cy="30" r="2.6"/>';
+    } else {
+      head = '<path class="a-line a-gold" d="M33 42 L37 22 L46 34 L50 20 L54 34 L63 22 L67 42 L64 49 H36 Z"/><path class="a-thin" d="M42 56 Q50 66 58 56 L56 70 Q50 74 44 70 Z"/>';
+    }
+    return head + '<path class="a-fillp" d="M32 104 L40 62 Q50 56 60 62 L68 104 Q50 110 32 104 Z"/>' +
+      suitGlyph(card.suit, 50, 84, 1.05) + starSVG(28, 30, 4.5) + starSVG(72, 30, 4.5);
+  }
+  function cardArtSVG(card) {
+    var body = card.arcana === 'major' ? MAJOR_ART[card.id] : minorArt(card);
+    return '<svg viewBox="0 0 100 110" role="img" aria-label="' + esc(card.name) + '" focusable="false">' +
+      ART_BG + body + '</svg>';
+  }
+  function cardBackSVG() {
+    return '<svg viewBox="0 0 100 140" aria-hidden="true" focusable="false">' +
+      '<rect x="6" y="6" width="88" height="128" rx="8" class="b-frame"/>' +
+      '<rect x="12" y="12" width="76" height="116" rx="6" class="b-frame2"/>' +
+      '<circle cx="50" cy="66" r="27" class="b-ring"/><circle cx="50" cy="66" r="21" class="b-ring2"/>' +
+      moonSVG(46, 66, 14).replace(/a-fill/g, 'b-fill') +
+      starSVG(63, 52, 7).replace(/a-fill/g, 'b-fill') +
+      starSVG(26, 26, 5).replace(/a-fill/g, 'b-fill') + starSVG(74, 26, 5).replace(/a-fill/g, 'b-fill') +
+      starSVG(26, 108, 5).replace(/a-fill/g, 'b-fill') + starSVG(74, 108, 5).replace(/a-fill/g, 'b-fill') +
+      '<path class="b-line" d="M30 96 Q40 90 50 96 Q60 102 70 96"/></svg>';
+  }
+
+  function cardHTML(card, reversed, flipped, opts) {
+    var showBadge = !opts || opts.badge !== false;
+    var frame =
+      '<div class="card-frame' + (showBadge ? '' : ' no-badge') + '">' +
+        '<div class="roman">' + esc(card.roman) + '</div>' +
+        '<div class="art">' + cardArtSVG(card) + '</div>' +
+        '<div class="nameplate"><div class="cname">' + esc(card.name) + '</div>' +
+        '<div class="cen">' + esc(card.en) + '</div></div>' +
+      '</div>';
+    var front = (reversed ? '<div class="rot">' + frame + '</div>' : frame) +
+      (showBadge ? '<span class="pos-tag ' + (reversed ? 'rev' : 'up') + '">' + (reversed ? '逆位' : '正位') + '</span>' : '');
     return '<div class="tcard' + (flipped ? ' flipped' : '') + '" data-card-id="' + card.id + '">' +
-      '<div class="tcard-inner"><div class="face back">☾</div>' +
+      '<div class="tcard-inner"><div class="face back">' + cardBackSVG() + '</div>' +
       '<div class="face front">' + front + '</div></div></div>';
   }
 
@@ -156,7 +277,7 @@
     updateDrawHint();
     var row = $('deckRow');
     row.innerHTML = state.deck.slice(0, 24).map(function (d, i) {
-      return '<div class="tcard deck-pick" data-idx="' + i + '"><div class="tcard-inner"><div class="face back">☾</div><div class="face front"></div></div></div>';
+      return '<div class="tcard deck-pick" data-idx="' + i + '"><div class="tcard-inner"><div class="face back">' + cardBackSVG() + '</div><div class="face front"></div></div></div>';
     }).join('');
     row.classList.remove('hidden');
     $('drawActions').classList.remove('hidden');
@@ -483,8 +604,7 @@
     });
     $('libCount').textContent = '顯示 ' + list.length + ' / 78 張，點牌看完整牌義。';
     $('libGrid').innerHTML = list.map(function (c) {
-      return '<button class="lib-item" data-lib-id="' + c.id + '">' + cardHTML(c, false, true) +
-        '<span>' + esc(c.name) + '</span></button>';
+      return '<button class="lib-item" data-lib-id="' + c.id + '" aria-label="' + esc(c.name) + '">' + cardHTML(c, false, true, { badge: false }) + '</button>';
     }).join('') || '<p class="empty-msg">找不到符合的牌，換個關鍵字試試。</p>';
     $('libGrid').querySelectorAll('[data-lib-id]').forEach(function (b) {
       b.addEventListener('click', function () { openCardModal(byId[parseInt(b.dataset.libId, 10)]); });
@@ -495,7 +615,7 @@
   function openCardModal(card) {
     if (!card) return;
     $('modalBody').innerHTML =
-      '<div class="head">' + cardHTML(card, false, true) +
+      '<div class="head">' + cardHTML(card, false, true, { badge: false }) +
       '<div><h3>' + esc(card.name) + '</h3><p class="hint">' + esc(card.en) + '・' + esc(card.suitName) +
       '<br>' + esc(card.keywords) + '<br>' + esc(elementLine(card)) + '</p></div></div>' +
       '<p><b>正位：</b>' + esc(card.upright) + '</p>' +
