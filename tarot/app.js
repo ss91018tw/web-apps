@@ -98,19 +98,31 @@
   function suitGlyph(suit, x, y, s) {
     var inner = '';
     if (suit === 'wands') {
-      inner = '<path class="a-line" d="M0 -14 V14"/><circle class="a-fill" cx="0" cy="-15" r="3.2"/>' +
-        '<path class="a-thin a-gold" d="M0 -8 Q-8 -12 -9 -18 Q-2 -17 0 -11 M0 0 Q8 -4 9 -10 Q2 -9 0 -3 M0 7 Q-8 3 -9 -3 Q-2 -2 0 4"/>';
+      /* 木杖：粗細漸變的杖身＋金色杖頭＋綠葉，不是梅花 */
+      inner = '<path class="a-wood" d="M-2.6 -12 L2.6 -12 L1.6 16 L-1.6 16 Z"/>' +
+        '<circle class="a-fill" cx="0" cy="-14.5" r="4"/>' +
+        '<path class="a-leaf" d="M-2 -6 Q-11 -8 -12 -16 Q-4 -15 -2 -9 Z"/>' +
+        '<path class="a-leaf" d="M2 1 Q11 -1 12 -9 Q4 -8 2 -2 Z"/>' +
+        '<path class="a-leaf" d="M-2 8 Q-10 6 -11 -1 Q-4 0 -2 5 Z"/>' +
+        '<path class="a-thin a-gold" d="M-2.4 -9 H2.4 M-2 12 H2"/>';
     } else if (suit === 'cups') {
-      inner = '<path class="a-line" d="M-10 -12 H10 Q10 2 0 4 Q-10 2 -10 -12 Z"/>' +
-        '<path class="a-thin a-gold" d="M-10 -12 Q-15 -8 -12 -2 M10 -12 Q15 -8 12 -2"/>' +
-        '<path class="a-line" d="M0 4 V11 M-7 15 H7 M0 11 L-5 15 M0 11 L5 15"/>' +
-        '<path class="a-thin a-gold" d="M-6 -7 Q0 -4 6 -7"/>';
+      /* 聖杯：寬口杯身＋杯腳底座 */
+      inner = '<path class="a-cup" d="M-11 -14 H11 Q11 0 0 2 Q-11 0 -11 -14 Z"/>' +
+        '<ellipse class="a-fill" cx="0" cy="-14" rx="11" ry="3"/>' +
+        '<path class="a-line a-gold" d="M0 2 V10 M-8 16 H8 M0 10 L-6 16 M0 10 L6 16"/>' +
+        '<path class="a-thin" d="M-7 -8 Q0 -5 7 -8"/>' + starSVG(0, -6, 3.4);
     } else if (suit === 'swords') {
-      inner = '<path class="a-line" d="M0 -17 L3.5 -6 V7 H-3.5 V-6 Z"/><path class="a-thin a-gold" d="M0 -13 V7"/>' +
-        '<path class="a-line a-gold" d="M-9 10 H9"/><circle class="a-fill" cx="0" cy="15" r="3"/><path class="a-line" d="M0 10 V12.5"/>';
+      /* 寶劍：劍尖＋劍身中線＋護手＋劍柄 */
+      inner = '<path class="a-blade" d="M0 -18 L4 -8 V6 H-4 V-8 Z"/>' +
+        '<path class="a-thin" d="M0 -14 V6"/>' +
+        '<path class="a-line a-gold" d="M-10 9 H10"/>' +
+        '<circle class="a-fill" cx="-10" cy="9" r="2.2"/><circle class="a-fill" cx="10" cy="9" r="2.2"/>' +
+        '<path class="a-wood" d="M-2.2 9 H2.2 V15 H-2.2 Z"/><circle class="a-fill" cx="0" cy="16.5" r="2.8"/>';
     } else {
-      inner = '<circle class="a-line a-gold" cx="0" cy="0" r="13"/>' +
-        '<polygon class="a-thin" points="0,-9 2.6,-3 9,-3 4,1.2 5.8,7.5 0,3.8 -5.8,7.5 -4,1.2 -9,-3 -2.6,-3"/>';
+      /* 錢幣：金色圓幣＋內圈＋五芒星 */
+      inner = '<circle class="a-coin" cx="0" cy="0" r="14"/>' +
+        '<circle class="a-thin a-gold" cx="0" cy="0" r="10.5"/>' +
+        '<polygon class="a-fill" points="0,-8 2.4,-2.6 8,-2.6 3.6,1 5.2,6.6 0,3.4 -5.2,6.6 -3.6,1 -8,-2.6 -2.4,-2.6"/>';
     }
     return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' + inner + '</g>';
   }
@@ -132,7 +144,7 @@
         suitGlyph(card.suit, 50, 58, 1.7) + starSVG(28, 26, 5) + starSVG(72, 26, 5);
     }
     if (!isNaN(n) && PIP_LAYOUT[n]) {
-      var scale = n <= 4 ? 1.05 : (n <= 6 ? 0.92 : 0.78);
+      var scale = n <= 4 ? 1.12 : (n <= 6 ? 0.98 : 0.82);
       return PIP_LAYOUT[n].map(function (p) { return suitGlyph(card.suit, p[0], p[1], scale); }).join('');
     }
     /* 宮廷牌：侍者／騎士／皇后／國王 */
@@ -166,18 +178,20 @@
       '<path class="b-line" d="M30 96 Q40 90 50 96 Q60 102 70 96"/></svg>';
   }
 
+  var TOP_LABEL = { '侍': '侍者', '騎': '騎士', '后': '皇后', '王': '國王', 'A': '王牌' };
   function cardHTML(card, reversed, flipped, opts) {
     var showBadge = !opts || opts.badge !== false;
+    var topLabel = TOP_LABEL[card.roman] || card.roman;
     var frame =
       '<div class="card-frame' + (showBadge ? '' : ' no-badge') + '">' +
-        '<div class="roman">' + esc(card.roman) + '</div>' +
+        '<div class="roman">' + esc(topLabel) + '</div>' +
         '<div class="art">' + cardArtSVG(card) + '</div>' +
         '<div class="nameplate"><div class="cname">' + esc(card.name) + '</div>' +
         '<div class="cen">' + esc(card.en) + '</div></div>' +
       '</div>';
     var front = (reversed ? '<div class="rot">' + frame + '</div>' : frame) +
       (showBadge ? '<span class="pos-tag ' + (reversed ? 'rev' : 'up') + '">' + (reversed ? '逆位' : '正位') + '</span>' : '');
-    return '<div class="tcard' + (flipped ? ' flipped' : '') + '" data-card-id="' + card.id + '">' +
+    return '<div class="tcard' + (flipped ? ' flipped' : '') + (showBadge ? '' : ' lib-card') + '" data-card-id="' + card.id + '">' +
       '<div class="tcard-inner"><div class="face back">' + cardBackSVG() + '</div>' +
       '<div class="face front">' + front + '</div></div></div>';
   }

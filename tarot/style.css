@@ -2,7 +2,7 @@
   --bg:#17102b; --bg2:#221640; --panel:#241a45; --panel2:#2d2060;
   --gold:#d4af5f; --gold2:#f0d48a; --ink:#f3ecdc; --muted:#b9aed6;
   --line:rgba(212,175,95,.45); --danger:#e07a7a; --radius:16px;
-  --card-w:104px; --card-h:168px;
+  --card-w:104px;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:84px;scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
@@ -81,6 +81,7 @@ textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px}
 
 /* 每日指引 */
 .daily{display:flex;gap:16px;align-items:center}
+.daily .tcard,.reading .tcard,.modal-card .head .tcard{width:118px}
 .daily .txt{flex:1;min-width:0}
 .daily h2{font-size:17px}
 .daily .date{color:var(--muted);font-size:13px}
@@ -88,7 +89,7 @@ textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px}
 .daily p{margin:6px 0 0;font-size:14.5px}
 
 /* 牌面：金邊雙層框＋原創 SVG 線條藝術；徽章在牌底中央，不遮羅馬數字 */
-.tcard{width:var(--card-w);height:var(--card-h);perspective:700px;flex:none}
+.tcard{width:var(--card-w);aspect-ratio:3/5.15;perspective:700px;flex:none;container-type:inline-size}
 .tcard-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.7,.3,1.15)}
 .tcard.flipped .tcard-inner{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
@@ -115,16 +116,16 @@ textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px}
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 6px 16px rgba(0,0,0,.32)}
 .face.front .rot{transform:rotate(180deg);height:100%}
 .card-frame{position:relative;height:100%;display:flex;flex-direction:column;align-items:stretch;
-  border:1.5px solid rgba(168,127,53,.9);border-radius:8px;padding:5px 5px 24px;
+  border:1.5px solid rgba(168,127,53,.9);border-radius:8px;padding:5cqw 4cqw 27cqw;
   box-shadow:inset 0 0 0 3px rgba(253,246,224,.9),inset 0 0 0 4px rgba(168,127,53,.45);
   background:
     radial-gradient(3px 3px at 9px 9px,rgba(168,127,53,.8) 50%,transparent 51%),
     radial-gradient(3px 3px at calc(100% - 9px) 9px,rgba(168,127,53,.8) 50%,transparent 51%),
     radial-gradient(3px 3px at 9px calc(100% - 9px),rgba(168,127,53,.8) 50%,transparent 51%),
     radial-gradient(3px 3px at calc(100% - 9px) calc(100% - 9px),rgba(168,127,53,.8) 50%,transparent 51%)}
-.card-frame.no-badge{padding-bottom:6px}
-.face.front .roman{flex:none;text-align:center;font-size:12.5px;line-height:1.25;font-weight:700;
-  letter-spacing:.28em;padding-left:.28em;color:#8a6d2f}
+.card-frame.no-badge{padding-bottom:6cqw}
+.face.front .roman{flex:none;text-align:center;font-size:13.5cqw;line-height:1.3;font-weight:700;
+  letter-spacing:.22em;padding-left:.22em;color:#8a6d2f;white-space:nowrap}
 .face.front .art{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:1px 0}
 .face.front .art svg{height:100%;width:auto;max-width:100%;display:block}
 .a-line{fill:none;stroke:#5a3d99;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -133,13 +134,18 @@ textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px}
 .a-fill{fill:#eecf7d;stroke:#a87f35;stroke-width:1.6;stroke-linejoin:round}
 .a-fillp{fill:#6d4fa8;stroke:#4a2f7a;stroke-width:1.6;stroke-linejoin:round}
 .a-dot{fill:#b8862f;stroke:none}
-.face.front .nameplate{flex:none;text-align:center;border-top:1px solid rgba(168,127,53,.55);padding-top:3px}
-.face.front .cname{font-size:15.5px;line-height:1.3;font-weight:800;letter-spacing:.1em;padding-left:.1em}
-.face.front .cen{font-size:9.5px;line-height:1.3;color:#8a6d2f;letter-spacing:.04em;
+.a-wood{fill:#8a5a2b;stroke:#5f3c17;stroke-width:1.4;stroke-linejoin:round}
+.a-leaf{fill:#4e7d4a;stroke:#33552f;stroke-width:1.2;stroke-linejoin:round}
+.a-cup{fill:#c9a24d;stroke:#8a6d2f;stroke-width:1.6;stroke-linejoin:round}
+.a-blade{fill:#cfd6e8;stroke:#5a3d99;stroke-width:1.6;stroke-linejoin:round}
+.a-coin{fill:#f0d48a;stroke:#a87f35;stroke-width:2}
+.face.front .nameplate{flex:none;text-align:center;border-top:1px solid rgba(168,127,53,.55);padding-top:3cqw}
+.face.front .cname{font-size:17.5cqw;line-height:1.3;font-weight:800;letter-spacing:.08em;padding-left:.08em;white-space:nowrap}
+.face.front .cen{font-size:10.5cqw;line-height:1.3;color:#8a6d2f;letter-spacing:.02em;
   min-height:2.6em;display:flex;align-items:flex-start;justify-content:center;
-  white-space:normal;overflow-wrap:break-word}
-.face.front .pos-tag{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:2;
-  font-size:11px;line-height:1.5;padding:0 10px;border-radius:999px;letter-spacing:.18em;padding-left:calc(10px + .18em);
+  white-space:normal;overflow-wrap:break-word;padding:0 1cqw}
+.face.front .pos-tag{position:absolute;left:50%;bottom:5cqw;transform:translateX(-50%);z-index:2;
+  font-size:11.5cqw;line-height:1.55;padding:0 11cqw;border-radius:999px;letter-spacing:.18em;padding-left:calc(11cqw + .18em);
   box-shadow:0 2px 6px rgba(0,0,0,.25);white-space:nowrap}
 .face.front .pos-tag.up{background:#2e6b4f;color:#e6fff2}
 .face.front .pos-tag.rev{background:#7a2e4d;color:#ffe9f0}
@@ -161,7 +167,7 @@ textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px}
 
 /* 抽牌牌背列 */
 .deck-row{display:flex;gap:10px;overflow-x:auto;padding:14px 4px;scrollbar-width:thin}
-.deck-row .tcard{cursor:pointer;transition:transform .2s}
+.deck-row .tcard{cursor:pointer;transition:transform .2s;width:78px}
 .deck-row .tcard:hover{transform:translateY(-8px)}
 .deck-row .tcard.picked{opacity:.25;pointer-events:none;transform:translateY(6px)}
 .draw-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
@@ -171,7 +177,7 @@ textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px}
 .board{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
 .slot{text-align:center}
 .slot .pos{font-size:13px;color:var(--gold);letter-spacing:.1em;margin-bottom:6px;min-height:20px}
-.slot .empty{width:var(--card-w);height:var(--card-h);border:1.5px dashed var(--line);border-radius:12px;
+.slot .empty{width:var(--card-w);aspect-ratio:3/5.15;border:1.5px dashed var(--line);border-radius:12px;
   display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:24px}
 .slot .tcard{cursor:pointer}
 .slot.highlight .face{box-shadow:0 0 0 3px var(--gold2),0 0 22px rgba(240,212,138,.8)}
@@ -187,7 +193,7 @@ textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px}
 .board.celtic .slot[data-i="8"]{grid-column:4;grid-row:2}
 .board.celtic .slot[data-i="9"]{grid-column:4;grid-row:1}
 @media (max-width:560px){
-  :root{--card-w:88px;--card-h:144px}
+  :root{--card-w:92px}
   .board.celtic{min-width:400px;gap:10px 10px}
   .daily{flex-direction:row}
 }
@@ -210,9 +216,9 @@ textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px}
 @media (max-width:480px){.reading{flex-direction:column;align-items:center}.reading .txt{width:100%}}
 
 /* 牌庫 */
-.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px 10px;margin-top:12px}
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px 10px;margin-top:12px}
 .lib-item{text-align:center;cursor:pointer;background:none;border:none;color:var(--ink);padding:0;font:inherit}
-.lib-item .tcard{margin:0 auto;width:88px;height:144px}
+.lib-item .tcard{margin:0 auto;width:100%;max-width:118px}
 .lib-item .tcard-inner{transform:rotateY(180deg)}
 .lib-item:hover .face.front{box-shadow:0 0 0 2px var(--gold2)}
 
