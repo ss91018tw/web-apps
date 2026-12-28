@@ -181,7 +181,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px;lin
 /* ---------- 分頁與底部導覽 ---------- */
 .tab-page{display:none}
 .tab-page.active{display:block;animation:rise .35s ease}
-.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;
+.bottom-nav{position:fixed;left:50%;right:auto;transform:translateX(-50%);width:min(1024px,100%);bottom:0;z-index:60;display:flex;
   height:calc(60px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
   background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.10)}
@@ -227,6 +227,69 @@ details.faq .inner p:last-child{margin-bottom:0}
 .check-list input{width:19px;height:19px;margin-top:2px;accent-color:var(--accent);flex:none}
 .daily-big{font-family:var(--serif);font-size:clamp(24px,6vw,32px);font-weight:700;letter-spacing:.06em;margin:2px 0}
 @media(max-width:430px){.cmp-scroll{margin:0 -12px;padding:2px 12px 8px}.tl .tl-age{flex-basis:72px}}
+
+/* ---------- 橫向 / 寬螢幕（2026-12-28）：底部導覽列最大寬 1024 置中，內容同寬多欄 ---------- */
+@media (min-width:700px){
+  .wrap{max-width:1024px;padding:16px 20px calc(88px + env(safe-area-inset-bottom))}
+  header.top{margin:4px 2px 14px}
+  .bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(1024px,100%);
+    height:calc(64px + env(safe-area-inset-bottom));
+    padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));
+    border-left:1px solid var(--line);border-right:1px solid var(--line);border-radius:18px 18px 0 0}
+  .bottom-nav button{font-size:13px;gap:3px}
+  .bottom-nav button svg{width:24px;height:24px}
+  .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+  .tab-page .card{margin-bottom:0}
+  /* 命盤頁：表單（左，較寬）＋我的命盤（右），結果整列在下 */
+  #page-chart.active{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}
+  #result{grid-column:1/-1}
+  #result.show{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  #result.show>section:first-child{grid-column:1/-1}
+  #result.show>section:nth-child(4),#result.show>section.reading{grid-column:1/-1}
+  /* 四柱表寬版不擠壓 */
+  table.pillars th,table.pillars td{padding:11px 8px;font-size:15px}
+  table.pillars .gz{font-size:36px}
+  .kv{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+  .dayun .dy{flex-basis:88px}
+  .dayun-scroll{margin:0;padding:2px 0 8px}
+  /* 紫微十二宮橫向展開 */
+  .ziwei-grid{gap:8px}
+  .palace{min-height:136px;padding:10px}
+  .palace .p-name{font-size:16px}.palace .main-star{font-size:17px}.palace .aux{font-size:12.5px}
+  .center-cell .c-name{font-size:24px}.center-cell .c-big{font-size:19px}
+  /* 白話解讀雙欄閱讀 */
+  .reading p{font-size:15.5px}
+  #readingBox{columns:2;column-gap:32px}
+  #readingBox p{break-inside:avoid}
+  /* 運勢卡片多欄 */
+  #fortuneBox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 28px;align-items:start}
+  #fortuneBox>section:first-child{grid-column:1/-1}
+  .cmp-scroll{margin:0;padding:2px 0 8px}
+  /* 合盤：表單左、結果整列；定盤：兩卡並列；說明：FAQ 雙欄 */
+  #page-compat.active{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+  #page-compat>.card{width:min(720px,100%);margin:0 auto}
+  #compatBox{display:grid;gap:16px}
+  #compatBox:empty{display:none}
+  #page-dingpan.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  #page-guide .card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;align-items:start}
+  #page-guide .card>h2,#page-guide .card>.hint{grid-column:1/-1}
+  details.faq{margin:0}
+  .saved-list li{padding:12px 2px}
+}
+/* 手機橫向矮螢幕（約 800×375）：壓縮頂部與導覽高度，內容優先 */
+@media (orientation:landscape) and (max-height:500px){
+  .wrap{padding-top:10px;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  header.top{margin:0 2px 10px;align-items:center}
+  h1{font-size:26px}
+  .sub{font-size:12.5px}
+  .sub br{display:none}
+  .card{padding:14px}
+  .bottom-nav{height:calc(56px + env(safe-area-inset-bottom))}
+  .bottom-nav button{font-size:12px;padding:4px 0 2px;gap:1px}
+  .bottom-nav button svg{width:21px;height:21px}
+  .toast{bottom:calc(68px + env(safe-area-inset-bottom))}
+  .palace{min-height:118px}
+}
 </style>
 </head>
 <body>

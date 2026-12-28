@@ -30,7 +30,7 @@ body{
 .brand h1{margin:0;font-size:24px;letter-spacing:.18em;color:var(--gold2)}
 .brand p{margin:0;color:var(--muted);font-size:13px;letter-spacing:.1em}
 /* 底部導覽列（平行分區：占卜／牌庫／紀錄；抽牌流程不在此列） */
-.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:1024px;margin-inline:auto;
   display:flex;justify-content:center;
   background:rgba(23,16,43,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   border-top:1px solid var(--line);
@@ -262,3 +262,74 @@ footer{text-align:center;color:var(--muted);font-size:13px;position:relative;
 .prose p,.prose li{font-size:15px;line-height:1.8}
 .prose ol,.prose ul{margin:6px 0;padding-left:1.35em}
 .prose li{margin:5px 0}
+
+/* ===== 橫向／寬螢幕（手機橫向 ≥700、平板桌面 ≥900）=====
+   底部導覽列與內容同寬、上限 1024px 置中；直向手機維持原版面。 */
+@media (orientation:landscape) and (min-width:700px), (min-width:900px){
+  :root{--card-w:112px}
+  html{scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+  .topbar{padding:8px 16px}
+  .brand{max-width:992px}
+  .brand-moon{font-size:28px}
+  .brand h1{font-size:21px}
+  .brand p{font-size:12px}
+  main{max-width:1024px;padding:14px 16px 8px}
+  footer{max-width:1024px;margin:0 auto;padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+  /* 底部導覽列：全寬分布但上限 1024px 置中，圖示＋文字平均分布 */
+  .bottom-nav{max-width:1024px;margin-inline:auto;
+    border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  .bottom-nav .tab{flex:1;max-width:none;min-height:56px;padding:5px 4px}
+  .bottom-nav .tab-icon{width:52px;height:26px}
+  .bottom-nav .tab-icon svg{width:22px;height:22px}
+  /* 首頁：每日指引與開始占卜左右分欄；抽牌／解讀時整寬 */
+  #view-home.active{display:grid;grid-template-columns:minmax(300px,.9fr) 1.1fr;
+    gap:16px;align-items:start}
+  #view-home .panel{margin-bottom:0}
+  #drawPanel,#resultPanel{grid-column:1/-1}
+  #view-home.active:has(#drawPanel:not(.hidden)),
+  #view-home.active:has(#resultPanel:not(.hidden)){grid-template-columns:1fr}
+  .daily .tcard{width:128px}
+  .spread-grid{gap:12px}
+  .shuffle-stage{height:190px}
+  .deck-row{justify-content:center}
+  .deck-row .tcard{width:84px}
+  /* 牌陣寬版：凱爾特十字四欄十字形完整展開、不需橫捲 */
+  .board-wrap{overflow-x:visible}
+  .board{gap:18px}
+  .board.celtic{min-width:0;gap:14px 18px}
+  /* 解讀寬版：詳細解讀雙欄文字 */
+  .detail-panel{column-count:2;column-gap:30px}
+  .detail-panel h3{column-span:all}
+  .detail-panel h4{break-after:avoid}
+  .detail-panel li{break-inside:avoid}
+  .summary{padding:16px 20px}
+  .result-actions .btn{flex:1;max-width:320px}
+  /* 牌庫 6 欄 */
+  .lib-grid{grid-template-columns:repeat(6,1fr);gap:16px 14px}
+  /* 紀錄雙欄、說明雙欄 */
+  #recordList{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  .record{margin-bottom:0}
+  .prose{column-count:2;column-gap:34px}
+  .prose h2{column-span:all}
+  .prose h3{break-after:avoid}
+  .prose li{break-inside:avoid}
+  .modal-card{max-width:760px}
+}
+/* 寬螢幕再展開：逐張解讀雙欄 */
+@media (min-width:900px){
+  #readingList{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;align-items:start}
+  .reading .tcard{width:96px}
+}
+/* 手機橫向矮螢幕：壓縮頂欄與舞台，導覽列不擠壓內容 */
+@media (orientation:landscape) and (min-width:700px) and (max-height:500px){
+  .topbar{padding:6px 16px}
+  .brand-moon{font-size:24px}
+  .brand h1{font-size:19px}
+  .brand p{display:none}
+  .panel{padding:14px 16px}
+  .daily .tcard{width:96px}
+  .shuffle-stage{height:168px}
+  .bottom-nav .tab{min-height:52px;padding:4px}
+  .bottom-nav .tab-icon{height:24px}
+  .bottom-nav .tab-label{font-size:12px}
+}

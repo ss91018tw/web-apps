@@ -145,6 +145,68 @@ textarea{font:inherit;padding:11px 14px;border:1.5px solid var(--line);border-ra
 .dex div{background:#fff7e6;border:1.5px solid var(--line);border-radius:14px;padding:10px 2px;font-size:13px;font-weight:800}
 .dex div.locked{opacity:.38}
 @media (max-width:380px){.grid{grid-template-columns:repeat(4,1fr);gap:7px}.act{font-size:13px}.pet{width:185px;height:185px}}
+
+/* 導覽列任何旋轉固定底部：最大 1024px 置中（直向手機為全寬，寬螢幕兩側留白） */
+.bottom-nav{width:min(1024px,100%);left:50%;right:auto;transform:translateX(-50%)}
+/* landscape-wide: 手機橫向與寬螢幕；內容與底部導覽列同為最大 1024px 置中，導覽列維持底部 */
+@media (min-width:700px),(orientation:landscape) and (min-width:600px) and (max-height:500px){
+.wrap{max-width:1024px;padding:18px 20px calc(90px + env(safe-area-inset-bottom));
+display:grid;grid-template-columns:minmax(300px,5fr) minmax(0,7fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:18px;align-items:start}
+header{grid-column:1/-1;grid-row:1}
+.scene{grid-column:1;grid-row:2/span 2;position:sticky;top:18px;
+height:min(520px,calc(100dvh - 104px));min-height:0}
+#alertBox{grid-column:2;grid-row:2}
+#alertBox:empty{display:none}
+main{grid-column:2;grid-row:3;min-width:0}
+footer{grid-column:1/-1;grid-row:4}
+.panel>.card:first-child,.subtabs{margin-top:0}
+.bottom-nav{width:min(1024px,100%);left:50%;right:auto;transform:translateX(-50%);
+border-left:1px solid var(--line);border-right:1px solid var(--line);
+border-radius:18px 18px 0 0;overflow:hidden}
+.bottom-nav-inner{max-width:none;height:64px}
+.bottom-nav button{min-height:60px;font-size:13px}
+#toast{bottom:calc(82px + env(safe-area-inset-bottom))}
+.modal{max-width:420px}
+/* 商店與任務：兩欄 grid */
+#shopFood,#shopToy,#shopAcc,#quests,#achievements{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+.shop-item{gap:9px}
+.shop-ic{width:38px;height:38px;border-radius:11px}
+.shop-ic svg{width:25px;height:25px}
+.shop-info b{font-size:14px}
+.buy{padding:8px 11px;font-size:13px}
+.quest{gap:8px}
+.quest b{font-size:14px}
+.claim{padding:7px 11px;font-size:13px}
+.photo-grid{grid-template-columns:repeat(3,1fr)}
+.dex{grid-template-columns:repeat(6,1fr)}
+}
+@media (min-width:1000px){
+.adv-grid{grid-template-columns:repeat(3,1fr)}
+}
+/* 手機橫向矮螢幕：場景貼合可視高度、壓縮間距，導覽列不擠壓內容 */
+@media (orientation:landscape) and (max-height:500px){
+.wrap{padding-top:10px;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+header{margin-bottom:8px}
+.logo{width:38px;height:38px;border-radius:11px}
+h1{font-size:19px}
+.sub{font-size:11px}
+.pill{padding:5px 10px;font-size:13px}
+.scene{top:10px;height:calc(100dvh - 82px)}
+.pet{width:168px;height:168px;bottom:22px}
+.shadow{bottom:16px;width:104px}
+.bubble{top:10px;left:10px;font-size:13px;padding:7px 10px}
+.stage-tag{top:10px;right:10px;padding:4px 9px}
+.zzz{bottom:168px}
+.card{padding:14px;margin-top:12px}
+.panel>.card:first-child{margin-top:0}
+.act{padding:10px 4px 9px}
+.bottom-nav-inner{height:54px}
+.bottom-nav button{min-height:50px;font-size:11px;padding:4px 0 3px;gap:2px}
+.bottom-nav button svg{width:18px;height:18px}
+.bottom-nav button .nav-ic{width:40px;height:22px}
+#toast{bottom:calc(66px + env(safe-area-inset-bottom))}
+}
+
 </style>
 </head>
 <body>
