@@ -1,7 +1,7 @@
 'use strict';
 /* 機車、汽車保養記錄 — 純前端，資料存 localStorage */
 const ITEMS=['機油','齒輪油','輪胎','煞車皮','煞車油','電瓶','火星塞','空氣濾芯','傳動皮帶','冷卻水','變速箱油','鏈條','自訂項目'];
-const DOC_TYPES=['驗車','保險','牌照稅','燃料稅（機車燃料費）','自訂項目'];
+const DOC_TYPES=['保險（強制險）','保險（任意險）','驗車','牌照稅','公路養管費（原燃料費）','自訂項目'];
 function defaultIntervals(type){
   if(type==='car') return {
     '機油':{km:5000,months:6},'齒輪油':{km:null,months:null},'輪胎':{km:null,months:null},
@@ -16,7 +16,7 @@ function defaultIntervals(type){
 }
 /* 原廠保養行程：依廠牌＋動力型式，熱門車款專屬覆寫（資料見 schedules.js） */
 function powertrainOf(v){
-  const brands=(window.VEHICLE_CATALOG&&window.VEHICLE_CATALOG[v.type])||[];
+  const brands=((typeof window!=='undefined'&&window.VEHICLE_CATALOG)&&window.VEHICLE_CATALOG[v.type])||[];
   const b=brands.find(x=>x.brand===v.brand);
   const m=b&&b.models.find(x=>x.name===v.model);
   if(v.type==='moto'){
@@ -65,6 +65,134 @@ function computeDue(last,interval,currentOdo,todayStr){
   else if((out.remainingKm!=null&&interval.km&&out.remainingKm<=Math.min(500,interval.km*0.25))||(out.remainingDays!=null&&out.remainingDays<=30)) out.status='soon';
   return out;
 }
+
+/* --- 台灣車輛稅費自動提醒（2026-12-28 查證）---
+   使用牌照稅：自用車每年 4/1-4/30；營業用車 4/1-4/30、10/1-10/31（財政部稅務入口網）。
+   機車 150cc 以下稅額 0，151cc 以上依級距課徵；純電動汽機車免徵至 2030-12-31。
+   公路使用養護安全管理費（原汽車燃料使用費，2026 改名）：自用汽車及機車每年 7/1-7/31；
+   營業汽車分季 3/1-3/31、6/1-6/30、9/1-9/30、12/1-12/31（交通部公路局）。
+   純電動車目前免徵公路養管費。金額依排氣量級距預估，以繳款書為準。 */
+function catalogModel(v){
+  const brands=((typeof window!=='undefined'&&window.VEHICLE_CATALOG)&&window.VEHICLE_CATALOG[v.type])||[];
+  const b=brands.find(x=>x.brand===v.brand);
+  return b?b.models.find(x=>x.name===v.model)||null:null;
+}
+function vehicleCc(v){
+  if(v.cc!=null&&v.cc!=='')return Number(v.cc)||null;
+  const m=catalogModel(v);
+  return m&&typeof m.cc==='number'?m.cc:null;
+}
+function isElectricVehicle(v){
+  if(v.fuel==='electric')return true;
+  if(v.fuel)return false;
+  const m=catalogModel(v);
+  if(m&&(m.cc==='電動'||m.type==='電動機車'||m.type==='電動車'))return true;
+  return /gogoro|電動|eMOVING|ionex|tesla|特斯拉/i.test((v.brand||'')+(v.model||''));
+}
+function isCommercial(v){return v.usage==='commercial';}
+function bracketAmount(cc,table,diesel){
+  if(cc==null)return null;
+  for(const row of table){if(cc<=row[0])return diesel&&row[2]!=null?row[2]:row[1];}
+  const last=table[table.length-1];return diesel&&last[2]!=null?last[2]:last[1];
+}
+/* 使用牌照稅年稅額（財政部稅務入口網稅額表） */
+const PLATE_TAX_MOTO=[[150,0],[250,800],[500,1620],[600,2160],[1200,4320],[1800,7120],[Infinity,11230]];
+const PLATE_TAX_CAR_PRIVATE=[[500,1620],[600,2160],[1200,4320],[1800,7120],[2400,11230],[3000,15210],[4200,28220],[5400,46170],[6600,69690],[7800,117000],[Infinity,151200]];
+const PLATE_TAX_CAR_COMMERCIAL=[[500,900],[600,1260],[1200,2160],[1800,3060],[2400,6480],[3000,9900],[4200,16380],[5400,24300],[6600,33660],[7800,44460],[Infinity,56700]];
+function estimatePlateTax(v){
+  if(isElectricVehicle(v))return 0;
+  const cc=vehicleCc(v);
+  if(v.type==='moto')return bracketAmount(cc,PLATE_TAX_MOTO,false);
+  return bracketAmount(cc,isCommercial(v)?PLATE_TAX_CAR_COMMERCIAL:PLATE_TAX_CAR_PRIVATE,false);
+}
+/* 公路養管費（原燃料費）：機車/年、自用小客車/年、營業小客車/季；[cc上限,汽油,柴油] */
+const FUEL_FEE_MOTO=[[50,300],[125,450],[250,600],[500,900],[600,1200],[1200,1800],[Infinity,2010]];
+const FUEL_FEE_CAR_PRIVATE=[[500,2160,1296],[600,2880,1728],[1200,4320,2592],[1800,4800,2880],[2400,6180,3708],[3000,7200,4320],[3600,8640,5184],[4200,9810,5886],[4800,11220,6732],[5400,12180,7308],[6000,13080,7848],[6600,13950,8370],[7200,14910,8946],[Infinity,15720,9432]];
+const FUEL_FEE_CAR_COMMERCIAL_Q=[[600,1440,864],[1200,2160,1296],[1800,2400,1440],[2400,3083,1850],[Infinity,3600,2160]];
+function estimateFuelFee(v){
+  if(isElectricVehicle(v))return 0;
+  const cc=vehicleCc(v),diesel=v.fuel==='diesel';
+  if(v.type==='moto')return bracketAmount(cc,FUEL_FEE_MOTO,false);
+  return bracketAmount(cc,isCommercial(v)?FUEL_FEE_CAR_COMMERCIAL_Q:FUEL_FEE_CAR_PRIVATE,diesel);
+}
+/* 每期金額：營業車牌照稅分兩期（年稅額/2），公路養管費營業車為每季費額 */
+function autoDocAmount(kind,v){
+  if(kind==='plateTax'){const a=estimatePlateTax(v);return a==null?null:(isCommercial(v)&&v.type==='car'?Math.round(a/2):a);}
+  if(kind==='fuelFee')return estimateFuelFee(v);
+  return null;
+}
+const AUTO_DOC_LABEL={plateTax:'牌照稅',fuelFee:'公路養管費（原燃料費）',inspection:'驗車'};
+function autoDocKinds(v){
+  const kinds=[];
+  if(!isElectricVehicle(v)){
+    const plate=estimatePlateTax(v);
+    if(plate==null||plate>0)kinds.push('plateTax');
+    kinds.push('fuelFee');
+  }
+  kinds.push('inspection');
+  return kinds;
+}
+function taxPeriodMonths(kind,v){
+  if(kind==='plateTax')return isCommercial(v)&&v.type==='car'?[4,10]:[4];
+  if(kind==='fuelFee')return isCommercial(v)&&v.type==='car'?[3,6,9,12]:[7];
+  return [];
+}
+function monthPeriod(year,month){
+  const last=new Date(year,month,0).getDate();
+  const p=n=>String(n).padStart(2,'0');
+  return {key:year+'-'+p(month),start:year+'-'+p(month)+'-01',end:year+'-'+p(month)+'-'+p(last)};
+}
+/* 下一個未繳期間：已標記已繳（paidKeys）跳過；逾期未繳不自動滾走，標記已繳後才進下一期 */
+function nextTaxPeriod(kind,v,todayStr,paidKeys){
+  const paid=new Set(paidKeys||[]);
+  const y=Number(String(todayStr).slice(0,4));
+  const periods=[];
+  for(let yr=y-1;yr<=y+2;yr++)for(const m of taxPeriodMonths(kind,v))periods.push(monthPeriod(yr,m));
+  periods.sort((a,b)=>a.start.localeCompare(b.start));
+  return periods.find(p=>!paid.has(p.key))||periods[periods.length-1];
+}
+function periodStatus(period,todayStr){
+  if(todayStr>period.end)return {status:'overdue',days:daysBetween(todayStr,period.end),label:'逾期 '+(-daysBetween(todayStr,period.end))+' 天'};
+  if(todayStr>=period.start)return {status:'paying',days:daysBetween(todayStr,period.end),label:'繳費期間'};
+  const d=daysBetween(todayStr,period.start);
+  return {status:d<=30?'soon':'ok',days:d,label:d===0?'今天開始':'剩 '+d+' 天開始'};
+}
+/* 驗車：自用小客車/大型重機未滿5年免驗、5-未滿10年每年1次、10年以上每年2次；
+   普通機車（250cc以下）出廠滿5年每年排氣定檢1次；營業車未滿5年每年1次、5年以上每年2次。
+   只知出廠年份時以年中/年末為推估期限，實際依行照指定檢驗日期為準。 */
+function inspectionPlan(v,todayStr){
+  const year=parseInt(v.year,10);
+  if(!year)return {needsYear:true};
+  const cc=vehicleCc(v);
+  const bigMoto=v.type==='moto'&&cc!=null&&cc>250;
+  const age=Number(String(todayStr).slice(0,4))-year;
+  let perYear=0,startYear=year+5,note='';
+  if(v.type==='moto'&&!bigMoto){
+    perYear=age>=5?1:0;note='普通機車出廠滿 5 年，每年排氣定期檢驗 1 次（行照發照月份前後 1 個月內）';
+  }else if(isCommercial(v)){
+    perYear=age>=5?2:1;startYear=year;note='營業車未滿 5 年每年 1 次、5 年以上每年 2 次';
+  }else{
+    perYear=age>=10?2:(age>=5?1:0);
+    note=(bigMoto?'大型重型機車':'自用小客車')+'未滿 5 年免驗、5 年以上每年 1 次、10 年以上每年 2 次';
+  }
+  return {needsYear:false,year,age,perYear,startYear,note};
+}
+function nextInspectionPeriod(v,todayStr,paidKeys){
+  const plan=inspectionPlan(v,todayStr);
+  if(plan.needsYear)return plan;
+  const paid=new Set(paidKeys||[]);
+  const y=Number(String(todayStr).slice(0,4));
+  const periods=[];
+  for(let yr=Math.max(plan.startYear,y-1);yr<=y+3;yr++){
+    const perYear=yr-plan.year>=10&&!isCommercial(v)&&!(v.type==='moto'&&(vehicleCc(v)||0)<=250)?2:
+      (isCommercial(v)&&yr-plan.year>=5?2:(yr>=plan.startYear?1:0));
+    if(perYear>=2){periods.push({key:yr+'-H1',start:yr+'-01-01',end:yr+'-06-30'});periods.push({key:yr+'-H2',start:yr+'-07-01',end:yr+'-12-31'});}
+    else if(perYear===1)periods.push({key:String(yr),start:yr+'-01-01',end:yr+'-12-31'});
+  }
+  const period=periods.find(p=>!paid.has(p.key));
+  return {...plan,period:period||null};
+}
+
 function docStatus(dateStr,todayStr){
   const d=daysBetween(todayStr,dateStr);
   if(d==null) return {days:null,status:'none'};
@@ -105,7 +233,7 @@ function statsBuckets(records,fuel,mode,year,vehicleId){
     return {label:y,maint,fuel:fu};
   });
 }
-if(typeof module!=='undefined'&&module.exports){module.exports={ITEMS,defaultIntervals,computeDue,docStatus,fuelStats,statsBuckets,addMonths,daysBetween};}
+if(typeof module!=='undefined'&&module.exports){module.exports={ITEMS,defaultIntervals,computeDue,docStatus,fuelStats,statsBuckets,addMonths,daysBetween,estimatePlateTax,estimateFuelFee,autoDocAmount,autoDocKinds,taxPeriodMonths,nextTaxPeriod,periodStatus,inspectionPlan,nextInspectionPeriod,vehicleCc,isElectricVehicle};}
 
 /* ---------- 以下為瀏覽器 UI ---------- */
 if(typeof document!=='undefined'){
@@ -134,6 +262,51 @@ function hasOdo(v){
   return true;
 }
 function vName(v){return v?(v.nickname||[v.brand,v.model].filter(Boolean).join(' ')||(v.type==='car'?'汽車':'機車')):'—';}
+
+/* --- 稅費/驗車自動提醒：新增車輛自動建立，舊車首次開啟自動補；手動同類提醒存在則不重複 --- */
+const MANUAL_DOC_KIND={'牌照稅':'plateTax','公路養管費（原燃料費）':'fuelFee','燃料稅（機車燃料費）':'fuelFee','燃料稅':'fuelFee','燃料費':'fuelFee','驗車':'inspection'};
+function baselinePaidKeys(kind,v){
+  /* 建立當下把已結束的過去期間視為已處理，只提醒本期與未來 */
+  const t=today(),y=Number(t.slice(0,4)),keys=[];
+  if(kind==='inspection'){
+    const plan=inspectionPlan(v,t);
+    if(plan.needsYear)return keys;
+    for(let yr=plan.startYear;yr<y;yr++){keys.push(String(yr),yr+'-H1',yr+'-H2');}
+    return keys;
+  }
+  for(let yr=y-1;yr<=y;yr++)for(const m of taxPeriodMonths(kind,v)){
+    const p=monthPeriod(yr,m);if(p.end<t)keys.push(p.key);
+  }
+  return keys;
+}
+function ensureAutoDocs(v){
+  if(!v)return false;
+  let changed=false;
+  const kinds=autoDocKinds(v);
+  /* 移除已不適用（例如改電動）的自動提醒 */
+  const before=state.docs.length;
+  state.docs=state.docs.filter(d=>!(d.vehicleId===v.id&&d.auto&&!kinds.includes(d.kind)));
+  if(state.docs.length!==before)changed=true;
+  kinds.forEach(kind=>{
+    const existing=state.docs.find(d=>d.vehicleId===v.id&&d.auto&&d.kind===kind);
+    if(existing){
+      if(!existing.amountCustom){const amt=autoDocAmount(kind,v);if(existing.amount!==amt){existing.amount=amt;changed=true;}}
+      return;
+    }
+    if(v.autoDocsOptOut&&v.autoDocsOptOut[kind])return;
+    if(state.docs.some(d=>d.vehicleId===v.id&&!d.auto&&MANUAL_DOC_KIND[d.type]===kind))return;
+    state.docs.push({id:uid(),vehicleId:v.id,auto:true,kind,type:AUTO_DOC_LABEL[kind],
+      amount:autoDocAmount(kind,v),amountCustom:false,paidKeys:baselinePaidKeys(kind,v),note:''});
+    changed=true;
+  });
+  return changed;
+}
+function ensureAllAutoDocs(){
+  let changed=false;
+  state.vehicles.forEach(v=>{if(ensureAutoDocs(v))changed=true;});
+  if(changed)save();
+}
+
 let toastTimer;function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600);}
 
 /* --- Modal --- */
@@ -157,6 +330,7 @@ const numVal=id=>{const v=val(id);return v===''?null:Number(v);};
 function catalogBrands(type){return (window.VEHICLE_CATALOG&&window.VEHICLE_CATALOG[type])||[];}
 function vehicleForm(existing){
   const v=existing||{type:'moto',brand:'',model:'',nickname:'',plate:'',year:'',odometer:'',photo:''};
+  const initFuel=v.fuel||(isElectricVehicle(v)?'electric':(powertrainOf(v)==='hybrid'?'hybrid':'gas'));
   let photo=v.photo||'';
   openModal(existing?'編輯車輛':'新增車輛',`
     <label>類型<select id="f_type"><option value="moto" ${v.type==='moto'?'selected':''}>🛵 機車</option><option value="car" ${v.type==='car'?'selected':''}>🚗 汽車</option></select></label>
@@ -167,7 +341,14 @@ function vehicleForm(existing){
       <label id="modelCustomWrap" hidden>自訂車款<input id="f_model" value="${esc(v.model)}" placeholder="自己輸入車款"></label>
       <label>暱稱（選填）<input id="f_nick" value="${esc(v.nickname)}" placeholder="例：小藍"></label>
       <label>車牌（選填）<input id="f_plate" value="${esc(v.plate)}" placeholder="選填"></label>
-      <label>年份<input id="f_year" type="number" inputmode="numeric" value="${esc(v.year)}" placeholder="例：2022"></label>
+      <label>出廠年份<input id="f_year" type="number" inputmode="numeric" value="${esc(v.year)}" placeholder="例：2022（算驗車用）"></label>
+      <label>用途<select id="f_usage"><option value="private" ${v.usage!=='commercial'?'selected':''}>自用</option><option value="commercial" ${v.usage==='commercial'?'selected':''}>營業用</option></select></label>
+      <label>動力<select id="f_fuel">
+        <option value="gas" ${initFuel==='gas'?'selected':''}>汽油</option>
+        <option value="diesel" ${initFuel==='diesel'?'selected':''}>柴油</option>
+        <option value="hybrid" ${initFuel==='hybrid'?'selected':''}>油電混合</option>
+        <option value="electric" ${initFuel==='electric'?'selected':''}>純電動</option></select></label>
+      <label>排氣量 cc（選填，算稅費金額）<input id="f_cc" type="number" inputmode="numeric" min="0" value="${esc(v.cc??vehicleCc(v)??'')}" placeholder="例：125 / 1798"></label>
       <label>目前公里數 km（選填）<input id="f_odo" type="number" inputmode="decimal" min="0" value="${esc(hasOdo(v)?v.odometer:'')}" placeholder="填了才開始計算保養，例：12500"></label>
     </div>
     <label>照片（選填，本機會壓縮）<input id="f_photo" type="file" accept="image/*"></label>
@@ -180,10 +361,10 @@ function vehicleForm(existing){
       brand:brandSel==='__custom'?val('f_brand'):brandSel,
       model:(brandSel==='__custom'||modelSel==='__custom')?val('f_model'):modelSel,
       nickname:val('f_nick'),plate:val('f_plate'),
-      year:val('f_year'),odometer:numVal('f_odo'),photo};
+      year:val('f_year'),usage:val('f_usage'),fuel:val('f_fuel'),cc:numVal('f_cc'),odometer:numVal('f_odo'),photo};
     if(!data.brand&&!data.model&&!data.nickname){toast('請至少填品牌、型號或暱稱');return false;}
-    if(existing){Object.assign(existing,data);if(!existing.intervals)applyFactorySchedule(existing);}
-    else{const nv={id:uid(),...data};applyFactorySchedule(nv);state.vehicles.push(nv);state.selectedVehicleId=nv.id;}
+    if(existing){Object.assign(existing,data);if(!existing.intervals)applyFactorySchedule(existing);ensureAutoDocs(existing);}
+    else{const nv={id:uid(),...data};applyFactorySchedule(nv);state.vehicles.push(nv);state.selectedVehicleId=nv.id;ensureAutoDocs(nv);}
     save();render();toast('已儲存車輛');
   });
   /* 廠牌→車款連動下拉（台灣在售＋近20年歷年車款，見 vehicles.js） */
@@ -227,7 +408,16 @@ function vehicleForm(existing){
   })();
   $('#f_type').onchange=()=>fillBrands('','');
   brandSelEl.onchange=()=>fillModels('');
-  modelSelEl.onchange=()=>{$('#modelCustomWrap').hidden=modelSelEl.value!=='__custom';};
+  modelSelEl.onchange=()=>{
+    $('#modelCustomWrap').hidden=modelSelEl.value!=='__custom';
+    const brands=catalogBrands(val('f_type'));
+    const b=brands.find(x=>x.brand===brandSelEl.value);
+    const m=b&&b.models.find(x=>x.name===modelSelEl.value);
+    if(m){
+      if(typeof m.cc==='number')$('#f_cc').value=m.cc;
+      if(m.cc==='電動'||m.type==='電動機車'||m.type==='電動車'){$('#f_fuel').value='electric';$('#f_cc').value='';}
+    }
+  };
   $('#f_photo').onchange=e=>{
     const file=e.target.files[0]; if(!file)return;
     const img=new Image(),url=URL.createObjectURL(file);
@@ -305,8 +495,27 @@ function fuelForm(existing){
 /* --- 證件 --- */
 function docForm(existing){
   const v=vehicle(); if(!v)return;
-  const d=existing||{type:'保險',custom:'',date:'',note:''};
-  openModal(existing?'編輯證件提醒':'新增證件提醒',`
+  if(existing&&existing.auto){
+    const amt=existing.amount;
+    openModal('編輯'+existing.type+'提醒（自動）',`
+      <p class="hint">${existing.kind==='inspection'
+        ?'依出廠年份自動推算驗車週期，實際依行照指定檢驗日期為準。'
+        :'依台灣固定繳費期間自動提醒，每期標記已繳後自動進下一期。'}</p>
+      ${existing.kind!=='inspection'?'<label>每期金額 NT$（選填）<input id="f_amount" type="number" inputmode="decimal" min="0" value="'+esc(amt??'')+'" placeholder="依排氣量級距預估，可改"></label>':''}
+      <label>備註（選填）<input id="f_note" value="${esc(existing.note)}"></label>
+    `,()=>{
+      if(existing.kind!=='inspection'){
+        const a=numVal('f_amount');
+        existing.amount=a;existing.amountCustom=a!==autoDocAmount(existing.kind,v);
+      }
+      existing.note=val('f_note');
+      save();render();toast('已儲存提醒');
+    });
+    return;
+  }
+  const d=existing||{type:'保險（強制險）',custom:'',date:'',note:''};
+  openModal(existing?'編輯證件提醒':'新增保險／證件提醒',`
+    <p class="hint">牌照稅、公路養管費、驗車已自動提醒；保險依投保到期日手動新增。</p>
     <label>項目<select id="f_type">${DOC_TYPES.map(i=>'<option '+(d.type===i?'selected':'')+'>'+i+'</option>').join('')}</select></label>
     <label id="customWrap" ${d.type==='自訂項目'?'':'hidden'}>自訂項目名稱<input id="f_custom" value="${esc(d.custom)}" placeholder="例：停車證"></label>
     <label>到期日<input id="f_date" type="date" value="${esc(d.date)}"></label>
@@ -499,16 +708,44 @@ function render(){
     <button class="iconBtn" data-del-fuel="${f.id}" aria-label="刪除">🗑</button></div>`).join('')
     :'<p class="hint">還沒有加油紀錄，點右上「＋ 新增」。</p>';
 
-  /* 證件 */
-  const docs=state.docs.filter(d=>d.vehicleId===v.id)
-    .map(d=>({...d,...docStatus(d.date,today())})).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-  $('#docList').innerHTML=docs.length?docs.map(d=>`
-    <div class="item ${d.status}"><div class="grow"><b>🪪 ${esc(d.type==='自訂項目'?(d.custom||'自訂項目'):d.type)}</b>
-    <div class="sub">到期 ${esc(d.date)}${d.note?'｜'+esc(d.note):''}</div></div>
-    <span class="badge ${d.status}">${d.days<0?'逾期 '+(-d.days)+' 天':d.days===0?'今天到期':'剩 '+d.days+' 天'}</span>
+  /* 證件：稅費/驗車自動提醒（固定期間、標記已繳後滾下一期）＋保險手動到期日 */
+  const docViews=state.docs.filter(d=>d.vehicleId===v.id).map(d=>{
+    if(d.auto&&d.kind==='inspection'){
+      const info=nextInspectionPeriod(v,today(),d.paidKeys);
+      if(info.needsYear)return {...d,sortDate:'9999-12-31',status:'none',badge:'填出廠年份',
+        sub:'填出廠年份後自動推算驗車週期（編輯車輛填年份）',needsYear:true};
+      if(!info.period||info.perYear===0){
+        const start=info.startYear+'-12-31';
+        return {...d,sortDate:start,...docStatus(start,today()),
+          badge:docStatus(start,today()).days<0?'逾期':('剩 '+docStatus(start,today()).days+' 天'),
+          sub:info.note+'｜'+info.startYear+' 年起需驗車（依行照指定日期為準）'+(d.note?'｜'+d.note:'')};
+      }
+      const st=periodStatus(info.period,today());
+      return {...d,sortDate:info.period.end,status:st.status==='paying'?'soon':st.status,
+        badge:st.status==='paying'?'驗車期間':st.label,periodKey:info.period.key,
+        sub:info.note+'｜本期至 '+info.period.end+'（依行照指定日期為準）'+(d.note?'｜'+d.note:'')};
+    }
+    if(d.auto){
+      const period=nextTaxPeriod(d.kind,v,today(),d.paidKeys);
+      const st=periodStatus(period,today());
+      const amt=d.amount!=null?'約 NT$ '+num(d.amount)+'／期':'填排氣量 cc 後預估金額';
+      return {...d,sortDate:period.end,status:st.status==='paying'?'soon':st.status,
+        badge:st.label,periodKey:period.key,
+        sub:'繳費期間 '+period.start+' ～ '+period.end+'｜'+amt+'（依排氣量級距預估，以繳款書為準）'+(d.note?'｜'+d.note:'')};
+    }
+    const st=docStatus(d.date,today());
+    return {...d,sortDate:d.date,status:st.status,
+      badge:st.days<0?'逾期 '+(-st.days)+' 天':st.days===0?'今天到期':'剩 '+st.days+' 天',
+      sub:'到期 '+d.date+(d.note?'｜'+d.note:'')};
+  }).sort((a,b)=>String(a.sortDate).localeCompare(String(b.sortDate)));
+  $('#docList').innerHTML=docViews.length?docViews.map(d=>`
+    <div class="item ${d.status}"><div class="grow"><b>🪪 ${esc(d.type==='自訂項目'?(d.custom||'自訂項目'):d.type)}${d.auto?' <span class="badge ok">自動</span>':''}</b>
+    <div class="sub">${esc(d.sub)}</div></div>
+    <span class="badge ${d.status}">${esc(d.badge)}</span>
+    ${d.auto&&d.periodKey?'<button class="primary" data-pay-doc="'+d.id+'" data-period="'+esc(d.periodKey)+'" type="button">'+(d.kind==='inspection'?'已驗':'已繳')+'</button>':''}
     <button class="iconBtn" data-edit-doc="${d.id}" aria-label="編輯">✏️</button>
     <button class="iconBtn" data-del-doc="${d.id}" aria-label="刪除">🗑</button></div>`).join('')
-    :'<p class="hint">還沒有證件提醒，新增驗車、保險等到期日。</p>';
+    :'<p class="hint">還沒有證件提醒。稅費與驗車會自動建立，保險點右上新增到期日。</p>';
 
   renderStats();bindDynamic();
 }
@@ -540,10 +777,19 @@ function bindDynamic(){
   $$('[data-vehicle]').forEach(b=>b.onclick=()=>{state.selectedVehicleId=b.dataset.vehicle;save();render();});
   const del=(attr,list,label)=>$$(attr).forEach(b=>b.onclick=()=>{
     if(!confirm('確定刪除這筆'+label+'？'))return;
-    state[list]=state[list].filter(x=>x.id!==b.dataset[Object.keys(b.dataset)[0]]);save();render();toast('已刪除');});
+    const id=b.dataset[Object.keys(b.dataset)[0]];
+    if(list==='docs'){const d=state.docs.find(x=>x.id===id);
+      if(d&&d.auto){const veh=state.vehicles.find(x=>x.id===d.vehicleId);
+        if(veh){veh.autoDocsOptOut={...(veh.autoDocsOptOut||{}),[d.kind]:true};}}}
+    state[list]=state[list].filter(x=>x.id!==id);save();render();toast('已刪除');});
   $$('[data-edit-record]').forEach(b=>b.onclick=()=>recordForm(state.records.find(x=>x.id===b.dataset.editRecord)));
   $$('[data-edit-fuel]').forEach(b=>b.onclick=()=>fuelForm(state.fuel.find(x=>x.id===b.dataset.editFuel)));
   $$('[data-edit-doc]').forEach(b=>b.onclick=()=>docForm(state.docs.find(x=>x.id===b.dataset.editDoc)));
+  $$('[data-pay-doc]').forEach(b=>b.onclick=()=>{
+    const d=state.docs.find(x=>x.id===b.dataset.payDoc);if(!d)return;
+    d.paidKeys=[...(d.paidKeys||[]),b.dataset.period];
+    save();render();toast(d.kind==='inspection'?'已標記驗車，下一期自動提醒':'已標記繳費，下一期自動提醒');
+  });
   del('[data-del-record]','records','保養紀錄');del('[data-del-fuel]','fuel','加油紀錄');del('[data-del-doc]','docs','證件提醒');
 }
 
@@ -565,5 +811,6 @@ $$('[data-nav]').forEach(b=>b.onclick=()=>{
 });
 $$('[data-stat-mode]').forEach(b=>b.onclick=()=>{statMode=b.dataset.statMode;renderStats();});
 $('#statYear').onchange=renderStats;$('#statVehicle').onchange=renderStats;
+ensureAllAutoDocs();
 render();
 }
