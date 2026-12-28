@@ -111,8 +111,114 @@
     (document.body || document.documentElement).appendChild(svg);
   }
 
+
+  /* 導覽列選中動畫（2026-12-28）：注入滑動膠囊，切換分頁時以
+     transform 平滑滑到新位置（FLIP 概念，300ms ease，樣式在 screen.css）。
+     相容 on/active/is-active；MutationObserver 監看 class 變化，
+     旋轉/縮放時無動畫重新定位。reduced-motion 直接定位不滑動。 */
+  function initNavAnim() {
+    var nav = document.querySelector('.bottom-nav, #bottomNav');
+    if (!nav || nav.querySelector('.nav-slide-pill')) return;
+    var pill = document.createElement('span');
+    pill.className = 'nav-slide-pill';
+    pill.setAttribute('aria-hidden', 'true');
+    nav.insertBefore(pill, nav.firstChild);
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function selected() {
+      return nav.querySelector('button.on, button.active, .tab.active, .nav-btn.is-active, .nav-item.active');
+    }
+    function place(animate) {
+      var btn = selected();
+      if (!btn) { nav.classList.remove('nav-anim'); return; }
+      var w = Math.min(108, btn.offsetWidth * 0.88);
+      var x = btn.offsetLeft + (btn.offsetWidth - w) / 2;
+      if (!animate || reduced.matches) pill.style.transition = 'none';
+      pill.style.width = w + 'px';
+      pill.style.transform = 'translateX(' + x + 'px)';
+      nav.classList.add('nav-anim');
+      if (!animate || reduced.matches) {
+        void pill.offsetWidth;
+        pill.style.transition = '';
+      }
+    }
+    place(false);
+    var mo = new MutationObserver(function () { place(true); });
+    mo.observe(nav, { attributes: true, attributeFilter: ['class'], subtree: true });
+    nav.addEventListener('click', function () {
+      requestAnimationFrame(function () { place(true); });
+    });
+    window.addEventListener('resize', function () { place(false); }, { passive: true });
+    window.addEventListener('orientationchange', function () {
+      setTimeout(function () { place(false); }, 60);
+    }, { passive: true });
+
+    /* 跟手拖動（2026-12-28「滑動」「華來華去跟著手」）：
+       手指按住導覽列左右拖，膠囊即時跟手；放開吸附最近分頁並切換。
+       點擊維持滑動動畫；拖動後抑制 click 避免誤觸。 */
+    var drag = null, suppressClick = false;
+    function items() {
+      return Array.prototype.slice.call(
+        nav.querySelectorAll('button, .tab, .nav-btn, .nav-item'));
+    }
+    function pillX() {
+      var m = /translateX\((-?[\d.]+)px\)/.exec(pill.style.transform || '');
+      return m ? parseFloat(m[1]) : 0;
+    }
+    nav.addEventListener('pointerdown', function (e) {
+      drag = { startX: e.clientX, pillStart: pillX(), moved: false, id: e.pointerId };
+    });
+    nav.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.startX;
+      if (!drag.moved && Math.abs(dx) < 6) return;
+      drag.moved = true;
+      nav.classList.add('dragging');
+      var list = items();
+      if (!list.length) return;
+      var w = pill.offsetWidth;
+      var first = list[0], last = list[list.length - 1];
+      var minX = first.offsetLeft + (first.offsetWidth - w) / 2;
+      var maxX = last.offsetLeft + (last.offsetWidth - w) / 2;
+      var x = Math.max(minX, Math.min(maxX, drag.pillStart + dx));
+      pill.style.transform = 'translateX(' + x + 'px)';
+      drag.x = x;
+      try { nav.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    function endDrag(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var wasDrag = drag.moved;
+      var x = drag.x;
+      drag = null;
+      nav.classList.remove('dragging');
+      if (!wasDrag) return;
+      suppressClick = true;
+      setTimeout(function () { suppressClick = false; }, 350);
+      var list = items(), w = pill.offsetWidth, best = null, bestD = 1e9;
+      list.forEach(function (btn) {
+        var cx = btn.offsetLeft + (btn.offsetWidth - w) / 2;
+        var d = Math.abs(cx - x);
+        if (d < bestD) { bestD = d; best = btn; }
+      });
+      if (best) {
+        if (best === selected()) place(true);
+        else best.click();
+      }
+    }
+    nav.addEventListener('pointerup', endDrag);
+    nav.addEventListener('pointercancel', endDrag);
+    nav.addEventListener('click', function (e) {
+      if (suppressClick) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { place(false); });
+    }
+  }
+
   detect();
   injectGlassFilter();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initNavAnim);
+  } else { initNavAnim(); }
   if (!document.body) {
     document.addEventListener('DOMContentLoaded', injectGlassFilter);
   }
