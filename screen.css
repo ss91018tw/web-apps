@@ -119,11 +119,14 @@ main,.wrap{box-sizing:border-box;min-width:0}
   main,.wrap{padding-bottom:calc(112px + env(viewport-segment-height 0 1,0px) * 0 + env(safe-area-inset-bottom,0px))!important}
 }
 
-/* 手機橫向寬度修正（2026-12-28）：內容與導覽列上限 720px 置中，
-   左右留白明顯、不貼滿螢幕；平板／桌面（高>=500px）維持上方 1024px。
+/* 手機橫向寬度修正（2026-12-28）：內容上限 720px 置中、左右留白；
+   導覽列寬度以該手機直向寬為基準——screen.js 偵測螢幕短邊寫入
+   --nav-base-width（每支手機不同、旋轉不變），扣 24px 邊距置中，
+   不跟著橫向螢幕拉寬；JS 未載入時 fallback 430px。
+   平板／桌面（高>=500px）維持上方 1024px。
    本區塊放在平板規則之後，確保 844×390 等手機橫向不被 >=700px 規則拉寬。 */
 @media (orientation:landscape) and (max-height:499px){
-  :root{--screen-content-max:720px;--screen-nav-max:720px}
+  :root{--screen-content-max:720px;--screen-nav-max:calc(var(--nav-base-width,430px) - 24px)}
   main,.wrap,footer,body>h1,body>.sub,body>.view{
     width:min(720px,100%)!important;
     max-width:720px!important;
@@ -131,8 +134,8 @@ main,.wrap{box-sizing:border-box;min-width:0}
     margin-right:auto!important;
   }
   .bottom-nav,#bottomNav{
-    width:min(720px,calc(100vw - 24px))!important;
-    max-width:min(720px,calc(100vw - 24px))!important;
+    width:min(calc(var(--nav-base-width,430px) - 24px),calc(100vw - 24px))!important;
+    max-width:min(calc(var(--nav-base-width,430px) - 24px),calc(100vw - 24px))!important;
   }
   /* 頂欄底色可維持全寬，品牌／標題內容對齊 720px 內容區 */
   .topbar .brand{max-width:720px!important}

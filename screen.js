@@ -53,6 +53,16 @@
     root.style.setProperty('--screen-width', w + 'px');
     root.style.setProperty('--screen-height', h + 'px');
     root.style.setProperty('--screen-dpr', String(window.devicePixelRatio || 1));
+    /* 直向基準寬：裝置螢幕短邊（邏輯像素），每支手機不同、旋轉不變。
+       screen.width/height 在部分裝置會隨方向互換，取較小值即短邊；
+       讀不到時退回目前視窗短邊。橫向導覽列以此為基準，不寫死寬度。 */
+    var sw = Math.round(screen.width || 0);
+    var sh = Math.round(screen.height || 0);
+    var navBase = (sw > 0 && sh > 0) ? Math.min(sw, sh) : Math.min(w, h);
+    if (navBase > 0) {
+      root.dataset.navBaseWidth = String(navBase);
+      root.style.setProperty('--nav-base-width', navBase + 'px');
+    }
   }
 
   function schedule() {
