@@ -349,3 +349,6 @@ h1,h2,.brand-moon,.hero h1,.result-name,.stick-number{text-shadow:none!important
     backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
   }
 }
+/* 導覽列字體加大 */
+.bottom-nav button,.bottom-nav .tab,.bottom-nav .nav-btn,.bottom-nav .nav-item,#bottomNav button{font-size:13px!important}
+.bottom-nav button span,.bottom-nav .tab span,#bottomNav button span{font-size:13px!important}
