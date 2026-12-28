@@ -1,5 +1,5 @@
 /* Service Worker: network-first so updates show immediately, cache fallback for offline. */
-var CACHE = 'huahua-v9';
+var CACHE = 'huahua-v10';
 var ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 self.addEventListener('install', function (event) {
   event.waitUntil(caches.open(CACHE).then(function (cache) { return cache.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));

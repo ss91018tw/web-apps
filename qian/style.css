@@ -424,13 +424,13 @@ textarea:focus{outline:3px solid rgba(217,164,65,.55);border-color:var(--gold)}
 .bottom-nav{position:fixed;left:50%;right:auto;transform:translateX(-50%);
   width:min(1024px,calc(100% - 24px));max-width:1024px;margin:0;
   bottom:calc(10px + env(safe-area-inset-bottom,0px));height:auto;
-  padding:6px;border-radius:26px;overflow:visible;
+  padding:6px;border-radius:999px;overflow:visible;
   backdrop-filter:blur(12px) saturate(1.5);-webkit-backdrop-filter:blur(12px) saturate(1.5)}
 .bottom-nav{display:flex;gap:4px;align-items:stretch;
   background:linear-gradient(180deg,rgba(92,13,10,.8),rgba(74,10,7,.86));
   border:1px solid rgba(217,164,65,.7);
   box-shadow:0 18px 40px rgba(0,0,0,.5),0 4px 14px rgba(0,0,0,.32),inset 0 1px 0 rgba(246,221,154,.3)}
-.nav-btn{min-height:56px;border-radius:20px;padding:6px 2px;
+.nav-btn{min-height:56px;border-radius:999px;padding:6px 2px;
   transition:background .18s ease,color .18s ease}
 .nav-btn.is-active{color:#fff3d6;background:linear-gradient(180deg,#c62f22,#9c1b12);
   box-shadow:0 6px 16px rgba(198,47,34,.45),inset 0 0 0 1px rgba(246,221,154,.55),inset 0 1px 0 rgba(255,255,255,.25)}

@@ -1,5 +1,5 @@
 /* Service Worker: HTML/JS/CSS network-first（更新立即生效）；資料/圖示檔 cache-first＋背景更新；離線用快取。 */
-var CACHE = 'vehicle-v15';
+var CACHE = 'vehicle-v16';
 var ASSETS = ['./', './index.html', './style.css', './app.js', './vehicles.js', './schedules.js', './fuel-prices.json', './manifest.json', './icon.svg'];
 var STATIC = ['vehicles.js', 'schedules.js', 'icon.svg', 'manifest.json'];
 self.addEventListener('install', function (event) {

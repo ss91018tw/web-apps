@@ -1,5 +1,5 @@
 /* Service Worker: HTML/JS/CSS network-first（更新立即生效）；資料/圖示檔 cache-first＋背景更新；離線用快取。 */
-var CACHE = 'delivery-calc-v8';
+var CACHE = 'delivery-calc-v9';
 var ASSETS = ["./", "index.html", "app.js", "manifest.json", "icon.svg"];
 var STATIC = ['icon.svg', 'manifest.json'];
 self.addEventListener('install', function (event) {

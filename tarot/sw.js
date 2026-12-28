@@ -1,5 +1,5 @@
 /* Service Worker: network-first so updates show immediately, cache fallback for offline. */
-var CACHE = 'tarot-public-v12';
+var CACHE = 'tarot-public-v13';
 var ASSETS = ['./', './index.html', './style.css', './cards.js', './app.js', './manifest.json', './icon.svg'];
 /* art/*.jpg 不預快取（26 張約 1.6MB）：看過的牌由 fetch handler 寫入快取，離線仍可看 */
 self.addEventListener('install', function (event) {
