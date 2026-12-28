@@ -78,16 +78,19 @@ textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px}
 .btn.big{width:100%;margin-top:18px;padding:15px;font-size:18px;letter-spacing:.15em}
 .btn:active{transform:scale(.98)}
 
-/* 每日指引 */
-.daily{display:grid;grid-template-columns:auto 1fr;grid-template-areas:'card head' 'intro intro';column-gap:16px;row-gap:12px;align-items:start}
-.daily .tcard{grid-area:card;align-self:start;margin-top:0}
-.daily-head{grid-area:head;min-width:0;align-self:start}
-.daily-intro{grid-area:intro;min-width:0}
+/* 每日指引：報紙圖文排版（牌卡左上角、文字繞圖、標題醒目、內文兩端對齊） */
+.daily{display:block}
+.daily::after{content:"";display:block;clear:both}
+.daily .tcard{float:left;margin:2px 16px 10px 0}
+.daily-head{border-bottom:1px solid var(--line,rgba(212,175,55,.35));padding-bottom:8px;margin-bottom:10px}
+.daily-intro{min-width:0}
 .daily .tcard,.reading .tcard,.modal-card .head .tcard{width:118px}
-.daily h2{font-size:17px}
-.daily .date{color:var(--muted);font-size:13px}
-.daily .name{font-size:22px;color:var(--gold2);font-weight:700}
-.daily p{margin:6px 0 0;font-size:14.5px}
+.daily h2{font-size:15px;letter-spacing:.35em;color:var(--muted);margin:0}
+.daily .date{color:var(--muted);font-size:13px;margin-top:4px}
+.daily .name{font-size:28px;line-height:1.25;color:var(--gold2);font-weight:800;margin-top:6px}
+.daily p{margin:8px 0 0;font-size:15px;line-height:1.85;text-align:justify;text-justify:inter-ideograph}
+.daily-intro p:first-child::first-letter{font-size:2.1em;line-height:1;font-weight:800;color:var(--gold2);float:left;margin:4px 8px 0 0}
+.daily .hint{border-top:1px dashed var(--line,rgba(212,175,55,.25));padding-top:8px}
 
 /* 牌面：金邊雙層框＋原創 SVG 線條藝術；徽章在牌底中央，不遮羅馬數字 */
 .tcard{width:var(--card-w);aspect-ratio:3/5.15;perspective:700px;flex:none;container-type:inline-size}
@@ -370,5 +373,5 @@ html,body{overflow-x:clip}
 .lib-grid .empty-msg{grid-column:1/-1}
 @media (max-width:380px){
   .daily .tcard{width:96px}
-  .daily{gap:12px}
+  .daily .tcard{margin-right:12px}
 }
