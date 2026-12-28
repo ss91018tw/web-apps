@@ -1,6 +1,6 @@
 importScripts('../notify-sw.js'); /* 通知：push/點擊/背景檢查 */
 /* Service Worker: HTML/JS/CSS network-first（更新立即生效）；資料/圖示檔 cache-first＋背景更新；離線用快取。 */
-var CACHE = 'delivery-calc-v19';
+var CACHE = 'delivery-calc-v20';
 var ASSETS = ["./", "index.html", "app.js", "manifest.json", "icon.svg","../notify.js","../notify-sw.js","../screen.css","../screen.js"];
 var STATIC = ['icon.svg', 'manifest.json'];
 self.addEventListener('install', function (event) {
