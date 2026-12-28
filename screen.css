@@ -199,3 +199,82 @@ html[data-app="vehicle"]{--nav-selected-bg:linear-gradient(180deg,#14a08f,#0f766
 html[data-color-scheme="dark"]{color-scheme:dark}
 html[data-color-scheme="light"]{color-scheme:light}
 html[data-standalone="true"] body{overscroll-behavior-y:none}
+
+/* 橫向卡片依寬度 2／3 欄（2026-12-28）
+   原則：不寫死欄數，用 auto-fill + minmax 依容器實際寬度自動排：
+   大卡片每欄至少 250px → 手機橫向（內容上限 720px）2 欄、
+   平板／桌面（內容上限 1024px）3 欄；窄橫向（560px 起）先進 2 欄。
+   中卡片（商店／任務等，位於右欄內）每欄至少 170px，
+   小卡片（牌庫／分類／圖鑑）維持更多欄。直向手機不套用。 */
+@media (orientation:landscape) and (min-width:560px), (min-width:700px){
+  /* 大卡片列表：2 欄 → 3 欄 */
+  html[data-app="home"] .grid,
+  html[data-app="delivery"] #history,
+  html[data-app="tarot"] #recordList,
+  html[data-app="qian"] #temple-list,
+  html[data-app="qian"] #deity-list,
+  html[data-app="qian"] #records-list,
+  html[data-app="qian"] .stick-list,
+  html[data-app="vehicle"] #dueList,
+  html[data-app="vehicle"] #recentList,
+  html[data-app="vehicle"] #recordList,
+  html[data-app="vehicle"] #fuelList,
+  html[data-app="vehicle"] #docList{
+    display:grid!important;
+    grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))!important;
+    gap:12px!important;
+    align-items:start;
+  }
+  /* 塔羅逐張解讀卡較寬：每欄至少 255px，同樣 2→3 欄 */
+  html[data-app="tarot"] #readingList{
+    display:grid!important;
+    grid-template-columns:repeat(auto-fill,minmax(min(255px,100%),1fr))!important;
+    gap:14px!important;
+    align-items:start;
+  }
+  /* 中卡片（電子雞右欄內的商店／任務／成就／冒險／好友）：依右欄寬 2→3 欄 */
+  html[data-app="huahua"] #shopFood,
+  html[data-app="huahua"] #shopToy,
+  html[data-app="huahua"] #shopAcc,
+  html[data-app="huahua"] #quests,
+  html[data-app="huahua"] #achievements,
+  html[data-app="huahua"] .adv-grid,
+  html[data-app="huahua"] #friendList{
+    display:grid!important;
+    grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr))!important;
+    gap:12px!important;
+    align-items:start;
+  }
+  /* 小卡片維持多欄：牌庫、籤詩分類、相簿、圖鑑、八字資訊格 */
+  html[data-app="tarot"] .lib-grid{
+    grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr))!important;
+  }
+  html[data-app="qian"] .cat-grid,
+  html[data-app="qian"] .system-grid{
+    grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr))!important;
+  }
+  html[data-app="huahua"] .photo-grid{
+    grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr))!important;
+  }
+  html[data-app="huahua"] .dex{
+    grid-template-columns:repeat(auto-fill,minmax(min(90px,100%),1fr))!important;
+  }
+  html[data-app="bazi"] .kv{
+    grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr))!important;
+  }
+  /* grid 化後卡片外距改由 gap 控制，空狀態／提示整列 */
+  html[data-app="qian"] #temple-list>*,
+  html[data-app="qian"] #deity-list>*,
+  html[data-app="qian"] #records-list>*,
+  html[data-app="qian"] .stick-list>*,
+  html[data-app="tarot"] #recordList>*,
+  html[data-app="vehicle"] #dueList>*,
+  html[data-app="vehicle"] #recentList>*,
+  html[data-app="vehicle"] #recordList>*,
+  html[data-app="vehicle"] #fuelList>*,
+  html[data-app="vehicle"] #docList>*{margin-top:0!important;margin-bottom:0!important}
+  #history>.note,#temple-list>.empty-note,#records-list>.empty-note,
+  #dueList>.hint,#recentList>.hint,#recordList>.hint,#fuelList>.hint,#docList>.hint{
+    grid-column:1/-1!important;
+  }
+}
