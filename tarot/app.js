@@ -74,7 +74,7 @@
       img = 'art/major-' + (card.id < 10 ? '0' : '') + card.id + '.jpg';
       return '<img class="art-img" src="' + img + '" alt="' + esc(card.name) + '插畫" loading="lazy" decoding="async">';
     }
-    img = 'art/suit-' + card.suit + '.jpg';
+    img = 'art/suit-' + (card.suit === 'pentacles' ? 'coins' : card.suit) + '.jpg';
     var n = parseInt(card.roman, 10);
     if (card.roman === 'A') {
       return '<img class="art-img" src="' + img + '" alt="' + esc(card.name) + '插畫" loading="lazy" decoding="async">';
