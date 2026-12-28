@@ -435,8 +435,64 @@ function carSpecs(brand,model){
   return single?[{cc:single.cc,fuel:single.fuel}]:null;
 }
 const FUEL_LABEL={gas:'汽油',diesel:'柴油',hybrid:'油電',electric:'純電動'};
-function specLabel(spec){
+/* 台灣文宣規格名（2026-12-28）：汽車用公升寫法 1490cc→1.5、1995cc→2.0、2487cc→2.5；
+   渦輪車加 T——資料無渦輪欄位，依台灣販售文宣常見渦輪車款對照，未列/不確定不加 T。
+   格式：[廠牌關鍵字, 車款 regex, 渦輪 cc 清單（省略=該車款汽油/油電規格皆渦輪）]；柴油不加 T（文宣寫 2.2 柴油）。 */
+const TURBO_RULES=[
+ ['MG',/HS|G50/],
+ ['Honda',/CR-V|Accord|ZR-V/, [1498]],
+ ['Nissan',/X-Trail|Qashqai/, [1332,1497]],['Nissan',/Juke|Tiida/, [1618]],
+ ['Nissan',/GT-R|Fairlady|^Z$/],
+ ['Mitsubishi',/Eclipse Cross/],
+ ['Ford',/Kuga|Focus|Fiesta|EcoSport|Territory|Puma|Mondeo/, [998,1490,1496,1497,1498,1499,1596,1999]],
+ ['Ford',/Mustang/, [2261]],
+ ['Hyundai',/Tucson|Kona|Custin|Elantra|i30|Santa Fe|Staria|Palisade/, [1353,1497,1580,1591,1598,1975,2497]],
+ ['Kia',/Sportage|Sorento|Stonic|Ceed/, [998,1498,1598]],
+ ['Luxgen',/U6|S5|URX|M7/],
+ ['Suzuki',/Vitara|SX4|S-Cross/, [1373]],
+ ['Subaru',/Levorg|WRX/],
+ ['Škoda',/./],['Volkswagen',/./],
+ ['Audi',/./, [1197,1395,1498,1798,1984,2995,3996]],
+ ['Volvo',/./, [1497,1969]],
+ ['Lexus',/./, [2393]],
+ ['BMW',/^(?!.*（E70）)/, [1499,1995,1997,1998,2998,4395]],
+ ['Mercedes-Benz',/^(?!.*(W221|ML-Class))/],
+ ['Mini',/./],
+ ['Porsche',/Macan|Cayenne|Panamera/],['Porsche',/911/, [2981,3591]],['Porsche',/718/, [1988]],
+ ['Land Rover',/./],
+ ['Peugeot',/./, [1199,1598]],['Citroën',/./, [1199,1598]],['Opel',/./, [1199,1499]],
+ ['Jeep',/./],
+ ['Jaguar',/./, [1997]],
+ ['Alfa Romeo',/./],
+ ['Lotus',/./, [1991]],
+ ['Maserati',/./],['McLaren',/./],
+ ['Infiniti',/Q50|QX50|QX55/, [1991,1997,2997]],
+ ['Toyota',/Crown/, [2393]],['Toyota',/GR Yaris|GR Supra|Supra/],
+ ['Aston Martin',/Vantage|DBX|DB11|DB12/],
+ ['Bentley',/Bentayga|Continental|Flying Spur/],
+];
+function isTurboSpec(brand,model,spec){
+  if(!spec||spec.cc==null||spec.fuel==='diesel'||spec.fuel==='electric')return false;
+  if(!brand||!model)return false;
+  for(const r of TURBO_RULES){
+    if(brand.includes(r[0])&&r[1].test(model))return !r[2]||r[2].includes(spec.cc);
+  }
+  return false;
+}
+/* 文宣規格名：1.5T / 2.0 / 2.5油電 / 2.2柴油 / 純電動（不含 cc，cc 另括號保留算稅費） */
+function brochureSpecName(spec,brand,model){
+  if(!spec||spec.fuel==='electric'||spec.cc==null)return '純電動';
+  const liters=(Math.round(spec.cc/100)/10).toFixed(1);
+  let name=liters+(isTurboSpec(brand,model,spec)?'T':'');
+  if(spec.fuel==='hybrid')name+=' 油電';
+  else if(spec.fuel==='diesel')name+=' 柴油';
+  return name;
+}
+function specLabel(spec,brand,model,type){
   if(spec.fuel==='electric'||spec.cc==null)return '純電動';
+  if(type==='car'||spec.cc>=600){
+    return brochureSpecName(spec,brand,model)+'（'+spec.cc+'cc）'+(spec.fuel==='gas'?' 汽油':'');
+  }
   let grade='';
   if(spec.cc>120&&spec.cc<125)grade='（125級距）';
   else if(spec.cc>=149&&spec.cc<=151&&spec.cc!==150)grade='（150級距）';
@@ -660,7 +716,7 @@ function statsBuckets(records,fuel,mode,year,vehicleId){
     return {label:y,maint,fuel:fu};
   });
 }
-if(typeof module!=='undefined'&&module.exports){module.exports={ITEMS,defaultIntervals,computeDue,docStatus,fuelStats,statsBuckets,addMonths,daysBetween,estimatePlateTax,estimateFuelFee,autoDocAmount,autoDocKinds,taxPeriodMonths,nextTaxPeriod,periodStatus,inspectionPlan,nextInspectionPeriod,vehicleCc,carSpecs,modelSpecs,specLabel,isElectricVehicle,FALLBACK_FUEL_PRICES,validFuelPrices,defaultFuelProduct,fuelProductPrice};}
+if(typeof module!=='undefined'&&module.exports){module.exports={ITEMS,defaultIntervals,computeDue,docStatus,fuelStats,statsBuckets,addMonths,daysBetween,estimatePlateTax,estimateFuelFee,autoDocAmount,autoDocKinds,taxPeriodMonths,nextTaxPeriod,periodStatus,inspectionPlan,nextInspectionPeriod,vehicleCc,carSpecs,modelSpecs,specLabel,brochureSpecName,isTurboSpec,isElectricVehicle,FALLBACK_FUEL_PRICES,validFuelPrices,defaultFuelProduct,fuelProductPrice};}
 
 /* ---------- 以下為瀏覽器 UI ---------- */
 if(typeof document!=='undefined'){
@@ -827,7 +883,7 @@ async function vehicleForm(existing){
         <option value="hybrid" ${initFuel==='hybrid'?'selected':''}>油電混合</option>
         <option value="electric" ${initFuel==='electric'?'selected':''}>純電動</option></select></label>
       <label>排氣量規格（算稅費金額）<select id="f_ccSel"></select><small class="hint" id="f_ccHint"></small></label>
-      <label id="ccCustomWrap">自訂排氣量 cc<input id="f_cc" type="number" inputmode="numeric" min="0" value="${esc(v.cc??vehicleCc(v)??'')}" placeholder="例：125 / 1798（看行照）"></label>
+      <label id="ccCustomWrap">排氣量 cc（自動帶入，可改）<input id="f_cc" type="number" inputmode="numeric" min="0" value="${esc(v.cc??vehicleCc(v)??'')}" placeholder="例：125 / 1798（看行照）"></label>
       <label>目前公里數 km（選填）<input id="f_odo" type="number" inputmode="decimal" min="0" value="${esc(hasOdo(v)?v.odometer:'')}" placeholder="填了才開始計算保養，例：12500"></label>
     </div>
     <label>照片（選填，本機會壓縮）<input id="f_photo" type="file" accept="image/*"></label>
@@ -856,10 +912,16 @@ async function vehicleForm(existing){
     modelSelEl.disabled=custom;
     if(custom||!b){modelSelEl.innerHTML='<option value="__custom">自訂輸入</option>';$('#modelCustomWrap').hidden=false;return;}
     const opt=m=>{
-      const specs=modelSpecs(val('f_type'),brandSelEl.value,m);
-      const ccs=[...new Set(specs.map(x=>x.cc).filter(x=>x!=null))];
-      const ccShow=ccs.length?ccs.join('/')+'cc':null;
-      const label=m.name+(ccShow?'（'+ccShow+'）':(m.cc==='電動'||m.type==='電動車'||m.type==='電動機車')?'（電動）':'')+(m.years?' '+m.years:'');
+      const type=val('f_type');
+      const specs=modelSpecs(type,brandSelEl.value,m);
+      let specShow=null;
+      if(type==='car'&&specs.length){
+        specShow=[...new Set(specs.map(sp=>brochureSpecName(sp,brandSelEl.value,m.name)))].join(' / ');
+      }else{
+        const ccs=[...new Set(specs.map(x=>x.cc).filter(x=>x!=null))];
+        specShow=ccs.length?ccs.join('/')+'cc':null;
+      }
+      const label=m.name+(specShow?' '+specShow:(m.cc==='電動'||m.type==='電動車'||m.type==='電動機車')?'（電動）':'')+(m.years?' '+m.years:'');
       return '<option value="'+esc(m.name)+'"'+(m.name===keepModel?' selected':'')+'>'+esc(label)+'</option>';};
     const section=(title,list)=>{
       if(!list.length)return'';
@@ -895,7 +957,7 @@ async function vehicleForm(existing){
   /* 規格下拉：選車款後列出該車款所有排氣量規格（cc＋動力），選了同時帶入 cc 與動力；
      「自訂排氣量」才顯示手填欄。keepCc/keepFuel 用於編輯既有車輛對應已存規格。 */
   function fillSpecs(specs,keepCc,keepFuel){
-    ccSelEl.innerHTML=specs.map((sp,i)=>'<option value="'+i+'">'+esc(specLabel(sp))+'</option>').join('')
+    ccSelEl.innerHTML=specs.map((sp,i)=>'<option value="'+i+'">'+esc(specLabel(sp,brandSelEl.value,modelSelEl.value,val('f_type')))+'</option>').join('')
       +'<option value="__custom">✏️ 自訂排氣量（清單沒有）</option>';
     let idx=-1;
     if(keepCc!=null&&keepCc!=='')idx=specs.findIndex(sp=>sp.cc===Number(keepCc)&&(!keepFuel||sp.fuel===keepFuel));
@@ -914,10 +976,10 @@ async function vehicleForm(existing){
     if(!sp)return;
     fuelEl.value=sp.fuel;
     ccEl.value=sp.cc==null?'':sp.cc;
-    ccCustomWrap.hidden=true;
+    ccCustomWrap.hidden=false; /* 下面排氣量欄永遠顯示，自動帶入選定規格的正確 cc 數字 */
     if(sp.fuel==='electric')setCcHint('電動車免排氣量，稅費自動免徵');
-    else setCcHint(total>1?'此車款有 '+total+' 種規格，請選你的規格（看行照）；稅費依選定排氣量計算'
-      :'已自動帶入常見規格 '+sp.cc+'cc，可改選自訂排氣量依行照修正');
+    else setCcHint((total>1?'此車款有 '+total+' 種規格，請選你的規格（看行照）；':'已自動帶入常見規格 ')
+      +brochureSpecName(sp,brandSelEl.value,modelSelEl.value)+'，下面排氣量已自動帶入 '+sp.cc+'cc，稅費依此計算');
   }
   function currentModelObj(){
     const type=val('f_type');
@@ -947,6 +1009,11 @@ async function vehicleForm(existing){
     if(!existing&&!specs.length){ccEl.value='';setCcHint('選好廠牌車款後自動帶入排氣量規格');}
     if(existing&&!specs.length&&keepCc==null){ccEl.value='';setCcHint('請手動填排氣量（看行照）');}
   })();
+  /* 手動改下面排氣量數字＝與規格清單脫鉤，切到自訂保留手填數字 */
+  ccEl.addEventListener('input',()=>{
+    if(ccSelEl.value!=='__custom'){ccSelEl.value='__custom';
+      setCcHint('已手動改排氣量 '+(ccEl.value||'')+'cc（看行照確認），稅費依此計算');}
+  });
   /* 手動改動力＝與規格清單脫鉤，切到自訂排氣量保留 cc */
   fuelEl.onchange=()=>{
     if(ccSelEl.value!=='__custom'){ccSelEl.value='__custom';ccCustomWrap.hidden=false;
