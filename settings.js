@@ -30,7 +30,7 @@
     var root = document.documentElement;
     var dark = prefs.theme === 'dark' ||
       (prefs.theme === 'auto' && global.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-    root.dataset.settingsTheme = prefs.theme;
+    root.dataset.settingsTheme = dark ? 'dark' : 'light'; root.dataset.settingsThemePref = prefs.theme;
     root.style.colorScheme = prefs.theme === 'auto' ? 'light dark' : prefs.theme;
     if (app === 'bazi') root.dataset.theme = dark ? 'dark' : 'paper';
     var scale = FONT_SCALES[prefs.font] || 1;
@@ -86,6 +86,15 @@
       '<button type="button" class="danger" data-act="clear">清除資料</button></div>' +
       '<input type="file" accept="application/json,.json" hidden data-import-file>' +
       '<p class="settings-msg" data-msg></p></section>' +
+      (app === 'delivery' ? '' :
+      '<section class="settings-card"><h3>📮 問題回報</h3>' +
+      '<p>填寫問題後產生回報內容，可複製或分享傳給作者；不會自動送出。</p>' +
+      '<textarea data-feedback rows="4" placeholder="描述問題，例如：哪個分頁、按了什麼、發生什麼事" style="width:100%;box-sizing:border-box;border-radius:12px;padding:10px;font:inherit"></textarea>' +
+      '<label style="display:block;margin-top:10px;font-size:14px;font-weight:700">問題頁面截圖（選填）</label>' +
+      '<input type="file" accept="image/*" data-feedback-img style="margin-top:8px">' +
+      '<div data-feedback-preview></div>' +
+      '<div class="settings-actions"><button type="button" data-act="feedback">產生回報內容</button></div>' +
+      '<p class="settings-msg" data-feedback-msg></p></section>') +
       '<section class="settings-card"><h3>ℹ️ 關於</h3><p>' + (cfg.name || app) + '・版本 ' + (cfg.version || '1.0') +
       '<br>資料只存在這台裝置（localStorage），沒有帳號、沒有後端；清除瀏覽資料會一併刪除，建議定期匯出備份。</p></section>' +
       '</div>';
@@ -136,6 +145,23 @@
         setTimeout(function () { location.reload(); }, 600);
       }).catch(function () { msg.textContent = '匯入失敗：檔案格式不正確。'; });
       fileInput.value = '';
+    });
+    var fbImg = root.querySelector('[data-feedback-img]');
+    if (fbImg) fbImg.addEventListener('change', function () {
+      var f = fbImg.files[0]; var prev = root.querySelector('[data-feedback-preview]');
+      prev.innerHTML = f ? '<img alt="問題截圖預覽" style="max-width:100%;border-radius:12px;margin-top:8px" src="' + URL.createObjectURL(f) + '">' : '';
+    });
+    var fbBtn = root.querySelector('[data-act="feedback"]');
+    if (fbBtn) fbBtn.addEventListener('click', function () {
+      var text = (root.querySelector('[data-feedback]').value || '').trim();
+      var fmsg = root.querySelector('[data-feedback-msg]');
+      if (!text) { fmsg.textContent = '請先填寫問題內容。'; return; }
+      var report = '【問題回報】' + (cfg.name || app) + ' v' + (cfg.version || '1.0') + '\n時間：' + new Date().toLocaleString('zh-TW') + '\n裝置：' + navigator.userAgent + '\n問題：' + text;
+      var imgFile = root.querySelector('[data-feedback-img]').files[0];
+      if (navigator.share && imgFile && navigator.canShare && navigator.canShare({ files: [imgFile] })) { navigator.share({ title: '問題回報', text: report, files: [imgFile] }).catch(function () {}); fmsg.textContent = '已開啟分享（含截圖），請選擇傳送方式。'; }
+      else if (navigator.share) { navigator.share({ title: '問題回報', text: report }).catch(function () {}); fmsg.textContent = '已開啟分享，請選擇傳送方式（截圖請另行附上）。'; }
+      else if (navigator.clipboard) { navigator.clipboard.writeText(report).then(function () { fmsg.textContent = '回報內容已複製，貼上傳給作者即可。'; }); }
+      else { fmsg.textContent = report; }
     });
     var clearBtn = root.querySelector('[data-act="clear"]');
     clearBtn.addEventListener('click', function () {

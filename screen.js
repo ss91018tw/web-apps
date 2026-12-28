@@ -69,55 +69,7 @@
     if (!raf) raf = requestAnimationFrame(detect);
   }
 
-  /* 液態玻璃折射濾鏡（2026-12-28）：供 screen.css 的
-     backdrop-filter:url("#liquid-glass") 使用（Chrome 等支援時啟用，
-     Safari 不支援自動 fallback 毛玻璃）。只注入隱藏 SVG 定義，
-     不控制版面；feTurbulence 噪點經模糊後做 feDisplacementMap 位移，
-     讓導覽列膠囊後的內容產生折射扭曲。 */
-  function injectGlassFilter() {
-    if (document.getElementById('liquid-glass')) return;
-    var NS = 'http://www.w3.org/2000/svg';
-    var svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('focusable', 'false');
-    svg.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none');
-    var filter = document.createElementNS(NS, 'filter');
-    filter.setAttribute('id', 'liquid-glass');
-    filter.setAttribute('x', '-20%');
-    filter.setAttribute('y', '-20%');
-    filter.setAttribute('width', '140%');
-    filter.setAttribute('height', '140%');
-    filter.setAttribute('color-interpolation-filters', 'sRGB');
-    var turbulence = document.createElementNS(NS, 'feTurbulence');
-    turbulence.setAttribute('type', 'fractalNoise');
-    turbulence.setAttribute('baseFrequency', '0.008 0.012');
-    turbulence.setAttribute('numOctaves', '2');
-    turbulence.setAttribute('seed', '7');
-    turbulence.setAttribute('result', 'noise');
-    var blur = document.createElementNS(NS, 'feGaussianBlur');
-    blur.setAttribute('in', 'noise');
-    blur.setAttribute('stdDeviation', '2');
-    blur.setAttribute('result', 'softNoise');
-    var displacement = document.createElementNS(NS, 'feDisplacementMap');
-    displacement.setAttribute('in', 'SourceGraphic');
-    displacement.setAttribute('in2', 'softNoise');
-    displacement.setAttribute('scale', '18');
-    displacement.setAttribute('xChannelSelector', 'R');
-    displacement.setAttribute('yChannelSelector', 'G');
-    filter.appendChild(turbulence);
-    filter.appendChild(blur);
-    filter.appendChild(displacement);
-    svg.appendChild(filter);
-    (document.body || document.documentElement).appendChild(svg);
-  }
-
-
-
   detect();
-  injectGlassFilter();
-  if (!document.body) {
-    document.addEventListener('DOMContentLoaded', injectGlassFilter);
-  }
   window.addEventListener('resize', schedule, { passive: true });
   window.addEventListener('orientationchange', schedule, { passive: true });
   if (window.visualViewport) window.visualViewport.addEventListener('resize', schedule, { passive: true });

@@ -291,19 +291,13 @@ html[data-standalone="true"] body{overscroll-behavior-y:none}
    半透明底＋backdrop blur/saturate/brightness＋邊緣高光
    （inset 上緣亮線／下緣微光）＋背景 specular 光澤（各 App 內嵌）。
    Chrome 等支援 backdrop-filter:url() 的瀏覽器，導覽列再疊
-   SVG feDisplacementMap 折射（濾鏡由 screen.js 注入 #liquid-glass）；
-   Safari 不支援 url() 時 @supports 不成立，自動維持毛玻璃 fallback。
+   毛玻璃（2026-12-28 使用者要求不要液態折射，已移除）。
    效能：折射只用在小面積的導覽列膠囊；主要卡片 blur 半徑 8px；
    長列表項目（.item 等）不用 backdrop-filter。 */
 .bottom-nav,#bottomNav{
   backdrop-filter:blur(16px) saturate(1.7) brightness(1.05)!important;
   -webkit-backdrop-filter:blur(16px) saturate(1.7) brightness(1.05)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.06)!important;
-}
-@supports (backdrop-filter:url("#liquid-glass")){
-  .bottom-nav,#bottomNav{
-    backdrop-filter:url("#liquid-glass") blur(10px) saturate(1.7) brightness(1.06)!important;
-  }
 }
 /* 主要卡片：半透明毛玻璃＋邊緣高光（底色與光澤在各 App 內嵌樣式） */
 .card,
@@ -402,11 +396,6 @@ h1,h2,.brand-moon,.hero h1,.result-name,.stick-number{text-shadow:none!important
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.04),0 4px 18px rgba(0,0,0,.10)!important;
   border:1px solid rgba(128,128,140,.18)!important;
 }
-@supports (backdrop-filter:url("#liquid-glass")){
-  .bottom-nav,#bottomNav{
-    backdrop-filter:url("#liquid-glass") blur(12px) saturate(1.25) brightness(1.01)!important;
-  }
-}
 /* 選中膠囊：主題色降飽和、高光柔化 */
 :root{--nav-selected-bg:#d99a3d}
 html[data-app="delivery"]{--nav-selected-bg:#e0a13e}
@@ -492,3 +481,79 @@ html[data-app="bazi"][data-theme="dark"]{
   }
   html[data-app="tarot"] .daily .tcard{width:104px!important}
 }
+
+/* 導覽列永遠可點（2026-12-28 抽籤分頁失效修復） */
+.bottom-nav,#bottomNav{z-index:9990!important;pointer-events:auto!important}
+.bottom-nav button,#bottomNav button{pointer-events:auto!important;cursor:pointer}
+
+/* 切頁動畫（2026-12-28 補回）：淡入＋輕微上滑，純 CSS 不攔截互動 */
+@keyframes page-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.view:not([hidden]),.view.active,.tab-page.active,.panel.on,section.view.active{
+  animation:page-in .28s cubic-bezier(.32,.72,.24,1);
+}
+@media (prefers-reduced-motion:reduce){
+  .view:not([hidden]),.view.active,.tab-page.active,.panel.on,section.view.active{animation:none}
+}
+
+/* 設定頁文字高對比（2026-12-28）：深底白字、淺底黑字 */
+.settings-page,.settings-card,.settings-subtabs{color:var(--ink,var(--text,#222))}
+html[data-app="qian"] .settings-page,html[data-app="qian"] .settings-subtabs,
+html[data-app="tarot"] .settings-page,html[data-app="tarot"] .settings-subtabs{color:#fff6e0}
+html[data-settings-theme="dark"] .settings-page,html[data-settings-theme="dark"] .settings-subtabs{color:#f5f2ea}
+html[data-settings-theme="light"] .settings-page,html[data-settings-theme="light"] .settings-subtabs{color:#2e2620}
+.settings-card p{opacity:.92}
+.settings-seg button,.settings-subtabs button{color:inherit}
+
+/* 導覽列統一風格（2026-12-28）：六 App 相同圖示尺寸/字體/膠囊/間距，只換主題色 */
+.bottom-nav,#bottomNav{display:flex!important;gap:4px!important;padding:6px!important;align-items:stretch!important}
+.bottom-nav button,.bottom-nav .tab,.bottom-nav .nav-btn,.bottom-nav .nav-item,#bottomNav button{
+  flex:1!important;min-width:0!important;min-height:56px!important;padding:6px 2px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;
+  font-size:14px!important;font-weight:700!important;line-height:1.15!important;border-radius:999px!important;
+}
+.bottom-nav svg,#bottomNav svg{width:22px!important;height:22px!important;flex:none}
+.bottom-nav .nav-ico,.bottom-nav .nav-icon,.bottom-nav .tab-icon,#bottomNav .nav-ic{
+  width:22px!important;height:22px!important;font-size:16px!important;line-height:22px!important;
+  display:grid!important;place-items:center!important;background:transparent!important;border:none!important;box-shadow:none!important;
+}
+
+/* 導覽列外框高光就好（2026-12-28）：只保留外框高光，內部/選中無高光 */
+.bottom-nav,#bottomNav{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.12)!important}
+.bottom-nav button.on::before,.bottom-nav button.active::before,.bottom-nav .tab.active::before,
+.bottom-nav .nav-btn.is-active::before,.bottom-nav .nav-item.active::before,#bottomNav button.on::before{box-shadow:none!important}
+
+/* 導覽列有厚度的平面（2026-12-28）：外框高光＋柔和投影，不要液態玻璃折射 */
+.bottom-nav,#bottomNav{
+  backdrop-filter:blur(18px) saturate(1.25)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.25)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.12)!important;
+}
+
+/* 文字對比加強（2026-12-28 塔羅截圖）：未選中導覽列與紀錄卡高對比 */
+html[data-app="tarot"] .bottom-nav .tab{color:#e8ddc0!important}
+html[data-app="tarot"] .bottom-nav .tab.active{color:#1a1230!important}
+html[data-app="qian"] .bottom-nav .nav-btn{color:#ffe9c4!important}
+html[data-app="qian"] .bottom-nav .nav-btn.is-active{color:#fff!important}
+.record,.record-item,.item{color:var(--ink,var(--text,#222))}
+html[data-app="tarot"] .record,html[data-app="tarot"] .record-item{color:#f3ead2!important}
+html[data-settings-theme="light"] .record,html[data-settings-theme="light"] .record-item{color:#2e2620!important}
+
+/* 最終對比與導覽統一（2026-12-28 全面檢查補完） */
+.settings-card{background:#fffdf7!important;color:#2e2620!important}
+html[data-settings-theme="dark"] .settings-card{background:#20242f!important;color:#f5f2ea!important}
+html[data-app="qian"] .settings-card{background:rgba(87,20,16,.92)!important;color:#fff6e0!important}
+html[data-app="tarot"] .settings-card{background:#2a2149!important;color:#f3ead2!important}
+.settings-card p,.settings-card small,.notify-panel p,.notify-row small{color:inherit!important;opacity:.92}
+.settings-card textarea,.settings-card input{color:inherit;background:rgba(128,128,128,.12)}
+.settings-subtabs{color:inherit}
+html[data-app="qian"] .settings-subtabs,html[data-app="tarot"] .settings-subtabs{color:#fff6e0!important}
+html[data-app="qian"] .settings-subtabs button:not(.on),html[data-app="tarot"] .settings-subtabs button:not(.on){color:#ffe9c4!important}
+.bottom-nav button:not(.on):not(.active):not(.is-active),#bottomNav button:not(.on){color:#3d3830}
+html[data-settings-theme="dark"] .bottom-nav button:not(.on):not(.active):not(.is-active),
+html[data-settings-theme="dark"] #bottomNav button:not(.on){color:#f0eee8}
+html[data-app="qian"] .bottom-nav .nav-btn:not(.is-active){color:#ffe9c4!important}
+html[data-app="tarot"] .bottom-nav .tab:not(.active){color:#e8ddc0!important}
+#bottomNav small{font-size:14px!important;font-weight:700}
+html[data-app="qian"] .bottom-nav .nav-ico{width:30px!important;height:30px!important;border:1.5px solid rgba(230,201,138,.85)!important;border-radius:50%!important;font-size:15px!important;line-height:30px!important}
+html[data-app="qian"] .bottom-nav .nav-btn.is-active .nav-ico{background:#b04a3e!important;border-color:#eed9a8!important;color:#fff!important}
+.bottom-nav,#bottomNav{backdrop-filter:blur(18px) saturate(1.2)!important;-webkit-backdrop-filter:blur(18px) saturate(1.2)!important}

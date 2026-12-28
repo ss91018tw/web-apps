@@ -179,10 +179,12 @@ function initApp() {
   document.querySelectorAll('.nav-btn').forEach(function (b) {
     b.addEventListener('click', function () {
       var target = b.getAttribute('data-nav');
-      if (target === 'records') renderRecords();
-      if (target === 'library') renderLibrary();
-      if (target === 'temples') renderTemples();
       show(target);
+      try {
+        if (target === 'records') renderRecords();
+        if (target === 'library') renderLibrary();
+        if (target === 'temples') renderTemples();
+      } catch (e) { /* 渲染失敗不擋分頁切換 */ }
     });
   });
 
