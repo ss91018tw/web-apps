@@ -228,6 +228,166 @@ const CAR_CC_RULES=[
  ['McLaren',/Artura/,2993,'hybrid'],['McLaren',/MP4|650S|570S/,3799],['McLaren',/GTS|750S|720S/,3994],
  ['Rolls-Royce',/Ghost（1代）|Wraith|Dawn/,6592],['Rolls-Royce',/Ghost|Phantom|Cullinan/,6749],
 ];
+/* 同車款多排氣量規格（台灣販售主要動力規格，2026-12-28 整理）：
+   熱門車款列出多種 cc＋動力供表單下拉選擇；未列到的車款退回 CAR_CC_RULES 單一常見規格。
+   格式：[廠牌關鍵字, 車款 regex, [[cc,動力],...]]，動力 gas/diesel/hybrid/electric。
+   規格為常見販售規格，實際以行照為準，表單保留自訂排氣量。 */
+const CAR_SPEC_RULES=[
+ ['MG',/^HS$/,[[1490,'gas'],[1798,'gas'],[1490,'hybrid']]],
+ ['MG',/^ZS$/,[[1498,'gas']]],
+ ['Toyota',/Corolla Cross/,[[1798,'gas'],[1798,'hybrid']]],
+ ['Toyota',/Corolla Altis（10代）/,[[1798,'gas'],[1987,'gas']]],
+ ['Toyota',/Corolla Altis（9代）/,[[1598,'gas'],[1794,'gas']]],
+ ['Toyota',/Corolla Altis/,[[1798,'gas'],[1798,'hybrid']]],
+ ['Toyota',/RAV4（XA30）/,[[2362,'gas'],[3456,'gas']]],
+ ['Toyota',/RAV4（XA40）/,[[1987,'gas'],[2494,'hybrid']]],
+ ['Toyota',/RAV4/,[[1987,'gas'],[2487,'hybrid']]],
+ ['Toyota',/Camry（XV70）/,[[1987,'gas'],[2487,'gas'],[2487,'hybrid']]],
+ ['Toyota',/Camry（XV50）/,[[1998,'gas'],[2494,'gas'],[2494,'hybrid']]],
+ ['Toyota',/Camry（XV40）/,[[2362,'gas'],[3456,'gas'],[2362,'hybrid']]],
+ ['Toyota',/^Camry$/,[[2487,'hybrid'],[2487,'gas']]],
+ ['Toyota',/Crown Crossover/,[[2487,'hybrid'],[2393,'hybrid']]],
+ ['Toyota',/Crown Sport/,[[2487,'hybrid']]],
+ ['Toyota',/Alphard（AH30）/,[[3456,'gas'],[2494,'hybrid']]],
+ ['Toyota',/Prius PHEV/,[[1987,'hybrid']]],
+ ['Toyota',/Prius（XW50）|Prius（XW30）/,[[1798,'hybrid']]],
+ ['Toyota',/Sienna（XL30）/,[[3456,'gas'],[2664,'gas']]],
+ ['Toyota',/Hilux/,[[2755,'diesel']]],
+ ['Toyota',/Land Cruiser/,[[3346,'diesel'],[3445,'gas']]],
+ ['Honda',/CR-V（5代）/,[[1498,'gas']]],
+ ['Honda',/CR-V（4代）|CR-V（3代）/,[[1997,'gas'],[2354,'gas']]],
+ ['Honda',/CR-V（2代）/,[[1998,'gas'],[2354,'gas']]],
+ ['Honda',/^CR-V$/,[[1498,'gas'],[1993,'hybrid']]],
+ ['Honda',/HR-V（1代/,[[1799,'gas']]],
+ ['Honda',/^HR-V$/,[[1498,'gas'],[1498,'hybrid']]],
+ ['Honda',/^Fit$/,[[1498,'gas'],[1498,'hybrid']]],
+ ['Honda',/Civic（9代）/,[[1798,'gas'],[1997,'gas']]],
+ ['Honda',/Civic（8代）/,[[1799,'gas'],[1998,'gas']]],
+ ['Honda',/^Civic$/,[[1993,'hybrid']]],
+ ['Honda',/Accord（10代）/,[[1498,'gas'],[1993,'hybrid']]],
+ ['Honda',/Accord（9代）/,[[2356,'gas'],[1993,'hybrid']]],
+ ['Nissan',/^Kicks$/,[[1498,'gas'],[1198,'hybrid']]],
+ ['Nissan',/X-Trail（T32）/,[[1997,'gas'],[2488,'gas']]],
+ ['Nissan',/X-Trail（T30）/,[[1998,'gas'],[2488,'gas']]],
+ ['Nissan',/^X-Trail$/,[[1497,'hybrid'],[2488,'gas']]],
+ ['Nissan',/Tiida（1代/,[[1598,'gas'],[1797,'gas']]],
+ ['Nissan',/Teana（J32）/,[[2488,'gas'],[3498,'gas']]],
+ ['Nissan',/Teana（J31）/,[[2349,'gas'],[3498,'gas']]],
+ ['Nissan',/^Sentra$/,[[1598,'gas']]],
+ ['Mazda',/^CX-5$/,[[1998,'gas'],[2488,'gas']]],
+ ['Mazda',/CX-5（KF）/,[[1998,'gas'],[2488,'gas'],[2191,'diesel']]],
+ ['Mazda',/CX-5（KE）/,[[1998,'gas'],[2488,'gas'],[2191,'diesel']]],
+ ['Mazda',/CX-60/,[[2488,'gas'],[3283,'gas']]],
+ ['Mazda',/Mazda6（GJ）/,[[1998,'gas'],[2488,'gas'],[2191,'diesel']]],
+ ['Mazda',/Mazda3（BM\/BN）/,[[1998,'gas'],[1496,'gas']]],
+ ['Mazda',/^Mazda3$|^CX-30$/,[[1998,'gas']]],
+ ['Mitsubishi',/Outlander（3代）/,[[1998,'gas'],[2359,'gas']]],
+ ['Mitsubishi',/^Outlander$/,[[2359,'gas']]],
+ ['Mitsubishi',/Lancer Fortis/,[[1798,'gas'],[1998,'gas']]],
+ ['Ford',/Kuga（MK3）/,[[1499,'gas'],[1999,'gas'],[2488,'hybrid']]],
+ ['Ford',/Kuga（MK2）/,[[1498,'gas'],[1596,'gas'],[1999,'gas']]],
+ ['Ford',/Focus（MK4）/,[[1497,'gas']]],
+ ['Ford',/Focus（MK3\.5）/,[[998,'gas'],[1498,'gas']]],
+ ['Ford',/Focus（MK3）/,[[1596,'gas'],[1999,'gas']]],
+ ['Ford',/Focus（MK2）/,[[1798,'gas'],[1999,'gas']]],
+ ['Ford',/^Mustang$|Mustang（S550）/,[[2261,'gas'],[4951,'gas']]],
+ ['Ford',/Ranger（T6）/,[[2198,'diesel'],[3198,'diesel']]],
+ ['Ford',/^Ranger$/,[[1996,'diesel'],[2993,'diesel']]],
+ ['Ford',/Fiesta（MK6\.5）/,[[998,'gas'],[1499,'gas']]],
+ ['Ford',/Mondeo（MK5）/,[[1999,'gas'],[1999,'hybrid']]],
+ ['Ford',/Escape/,[[2261,'gas'],[2995,'gas']]],
+ ['Hyundai',/Tucson L/,[[1598,'gas'],[1598,'hybrid']]],
+ ['Hyundai',/Tucson（TL）/,[[1591,'gas'],[1999,'gas'],[1995,'diesel']]],
+ ['Hyundai',/ix35/,[[1998,'gas'],[1995,'diesel']]],
+ ['Hyundai',/^Santa Fe$/,[[1598,'hybrid']]],
+ ['Hyundai',/Santa Fe（TM）/,[[2199,'diesel'],[2359,'gas']]],
+ ['Hyundai',/Santa Fe（DM）/,[[2199,'diesel'],[2359,'gas']]],
+ ['Hyundai',/Palisade/,[[3470,'gas'],[2199,'diesel']]],
+ ['Hyundai',/Kona（OS）/,[[1591,'gas'],[1998,'gas']]],
+ ['Hyundai',/Elantra（AD）/,[[1591,'gas'],[1999,'gas']]],
+ ['Hyundai',/Sonata（LF）/,[[1999,'gas'],[2359,'gas']]],
+ ['Hyundai',/i30（PD）/,[[1353,'gas'],[1998,'gas']]],
+ ['Kia',/^Sportage$/,[[1598,'gas'],[1598,'hybrid']]],
+ ['Kia',/Sportage（QL）/,[[1995,'diesel'],[1591,'gas']]],
+ ['Kia',/^Sorento$/,[[2199,'diesel'],[1598,'hybrid']]],
+ ['Kia',/Sorento（UM）/,[[2199,'diesel'],[2359,'gas']]],
+ ['Kia',/^Carnival$/,[[2151,'diesel'],[3470,'gas']]],
+ ['Kia',/Cerato（YD）/,[[1591,'gas'],[1999,'gas']]],
+ ['Kia',/Carens（RP）/,[[1685,'diesel'],[1999,'gas']]],
+ ['Luxgen',/U6（舊款）/,[[1798,'gas'],[1998,'gas']]],
+ ['Luxgen',/S5/,[[1798,'gas'],[1998,'gas']]],
+ ['Suzuki',/^Vitara$/,[[1373,'gas'],[1490,'hybrid']]],
+ ['Suzuki',/SX4（舊款）/,[[1586,'gas'],[1995,'gas']]],
+ ['Subaru',/^Forester$/,[[1995,'gas']]],
+ ['Subaru',/Forester（SK）/,[[1995,'gas']]],
+ ['Subaru',/Forester（SJ）/,[[1998,'gas']]],
+ ['Subaru',/^Crosstrek$/,[[1995,'gas'],[1995,'hybrid']]],
+ ['Subaru',/Levorg/,[[1599,'gas'],[1998,'gas']]],
+ ['Subaru',/Outback（BT）/,[[2498,'gas'],[2387,'gas']]],
+ ['Škoda',/^Octavia|Octavia Combi/,[[1498,'gas'],[1984,'gas']]],
+ ['Škoda',/^Superb|Superb Combi/,[[1498,'gas'],[1984,'gas']]],
+ ['Škoda',/^Kodiaq$/,[[1498,'gas'],[1984,'gas']]],
+ ['Škoda',/Kodiaq（1代）/,[[1395,'gas'],[1984,'gas'],[1968,'diesel']]],
+ ['Škoda',/^Karoq$/,[[999,'gas'],[1498,'gas']]],
+ ['Škoda',/^Scala$|^Kamiq$/,[[999,'gas'],[1498,'gas']]],
+ ['Volkswagen',/^Golf$|Golf Variant/,[[1498,'gas'],[1984,'gas']]],
+ ['Volkswagen',/^Tiguan$/,[[1498,'gas'],[1984,'gas']]],
+ ['Volkswagen',/Tiguan（2代）/,[[1395,'gas'],[1984,'gas']]],
+ ['Volkswagen',/^T-Roc$/,[[1498,'gas'],[1984,'gas']]],
+ ['Volkswagen',/Passat Variant/,[[1498,'gas'],[1984,'gas']]],
+ ['Volvo',/^XC40$/,[[1497,'gas'],[1969,'gas']]],
+ ['Volvo',/^XC60$|^XC90$|^V60$/,[[1969,'gas'],[1969,'hybrid']]],
+ ['Lexus',/^NX$/,[[1987,'gas'],[2487,'gas'],[2393,'gas'],[2487,'hybrid']]],
+ ['Lexus',/^RX$/,[[2393,'gas'],[2487,'hybrid'],[2393,'hybrid']]],
+ ['Lexus',/^ES$/,[[1987,'gas'],[2487,'gas'],[2487,'hybrid']]],
+ ['Lexus',/^IS$/,[[1998,'gas'],[2494,'hybrid']]],
+ ['Lexus',/^UX$/,[[1987,'hybrid'],[1987,'gas']]],
+ ['Lexus',/^LM$/,[[2487,'hybrid'],[2393,'hybrid']]],
+ ['BMW',/3 Series/,[[1998,'gas'],[2998,'gas'],[1998,'hybrid']]],
+ ['BMW',/5 Series/,[[1998,'gas'],[2998,'gas'],[1998,'hybrid']]],
+ ['BMW',/^X3$|X4/,[[1998,'gas'],[2998,'gas']]],
+ ['BMW',/^X5$|X6/,[[2998,'gas'],[4395,'gas'],[2998,'hybrid']]],
+ ['BMW',/1 Series|2 Series Gran/,[[1499,'gas'],[1998,'gas']]],
+ ['BMW',/^X1$|X2/,[[1499,'gas'],[1998,'gas']]],
+ ['Mercedes-Benz',/C-Class$|E-Class$|GLC|GLE|CLE/,[[1999,'gas'],[1999,'hybrid'],[2999,'gas']]],
+ ['Mercedes-Benz',/A-Class Hatchback|CLA|GLA|GLB/,[[1332,'gas'],[1991,'gas']]],
+ ['Mercedes-Benz',/S-Class$|GLS/,[[2999,'gas'],[3982,'gas']]],
+ ['Audi',/A3 Sportback/,[[1498,'gas'],[1984,'gas']]],
+ ['Audi',/^A5|^A6|^Q5/,[[1984,'gas'],[2995,'gas']]],
+ ['Audi',/^Q3/,[[1498,'gas'],[1984,'gas']]],
+ ['Mini',/^Cooper$|Countryman$|Clubman$/,[[1499,'gas'],[1998,'gas']]],
+ ['Porsche',/^Macan$/,[[1984,'gas'],[2894,'gas']]],
+ ['Porsche',/^Cayenne$/,[[2995,'gas'],[3996,'gas'],[2995,'hybrid']]],
+ ['Porsche',/^Panamera$/,[[2894,'gas'],[3996,'gas'],[2894,'hybrid']]],
+ ['Porsche',/^911$/,[[2981,'gas'],[3745,'gas']]],
+ ['Land Rover',/Defender/,[[1997,'gas'],[2997,'gas'],[4999,'gas']]],
+ ['Land Rover',/Evoque|Discovery Sport/,[[1997,'gas']]],
+ ['Jeep',/^Wrangler$/,[[1995,'gas']]],
+];
+function carSpecs(brand,model){
+  if(!brand||!model)return null;
+  for(const r of CAR_SPEC_RULES){if(brand.includes(r[0])&&r[1].test(model))return r[2].map(x=>({cc:x[0],fuel:x[1]||'gas'}));}
+  const single=carCcRule(brand,model);
+  return single?[{cc:single.cc,fuel:single.fuel}]:null;
+}
+const FUEL_LABEL={gas:'汽油',diesel:'柴油',hybrid:'油電',electric:'純電動'};
+function specLabel(spec){return spec.fuel==='electric'||spec.cc==null?'純電動':spec.cc+'cc '+(FUEL_LABEL[spec.fuel]||'汽油');}
+/* 車款規格清單：汽車查多規格對照（冷門退回單一規格）；機車同名多 cc（如 威力 125/150）併列 */
+function modelSpecs(type,brand,modelObj){
+  if(!modelObj)return [];
+  if(modelObj.cc==='電動'||modelObj.type==='電動機車'||modelObj.type==='電動車')return [{cc:null,fuel:'electric'}];
+  if(type==='car')return carSpecs(brand,modelObj.name)||[];
+  const brands=((typeof window!=='undefined'&&window.VEHICLE_CATALOG)&&window.VEHICLE_CATALOG.moto)||[];
+  const b=brands.find(x=>x.brand===brand);
+  const baseOf=n=>String(n).replace(/\s+\d{2,4}\s*(電驅版|ABS|TCS)?\s*$/,'').trim();
+  const base=baseOf(modelObj.name);
+  if(b&&base&&base!==modelObj.name){
+    const sibs=b.models.filter(m=>typeof m.cc==='number'&&baseOf(m.name)===base);
+    const ccs=[...new Set(sibs.map(m=>m.cc))].sort((a,c)=>a-c);
+    if(ccs.length>1)return ccs.map(cc=>({cc,fuel:'gas'}));
+  }
+  return typeof modelObj.cc==='number'?[{cc:modelObj.cc,fuel:'gas'}]:[];
+}
 function carCcRule(brand,model){
   if(!brand||!model)return null;
   for(const r of CAR_CC_RULES){if(brand.includes(r[0])&&r[1].test(model))return{cc:r[2],fuel:r[3]||'gas'};}
@@ -250,7 +410,7 @@ function vehicleCc(v){
   if(v.cc!=null&&v.cc!=='')return Number(v.cc)||null;
   const m=catalogModel(v);
   if(m&&typeof m.cc==='number')return m.cc;
-  if(v.type==='car'&&!(m&&(m.type==='電動車'))){const r=carCcRule(v.brand,v.model);if(r)return r.cc;}
+  if(v.type==='car'&&!(m&&(m.type==='電動車'))){const sp=carSpecs(v.brand,v.model);if(sp&&sp.length)return sp[0].cc;}
   return null;
 }
 function isElectricVehicle(v){
@@ -427,7 +587,7 @@ function statsBuckets(records,fuel,mode,year,vehicleId){
     return {label:y,maint,fuel:fu};
   });
 }
-if(typeof module!=='undefined'&&module.exports){module.exports={ITEMS,defaultIntervals,computeDue,docStatus,fuelStats,statsBuckets,addMonths,daysBetween,estimatePlateTax,estimateFuelFee,autoDocAmount,autoDocKinds,taxPeriodMonths,nextTaxPeriod,periodStatus,inspectionPlan,nextInspectionPeriod,vehicleCc,isElectricVehicle,FALLBACK_FUEL_PRICES,validFuelPrices,defaultFuelProduct,fuelProductPrice};}
+if(typeof module!=='undefined'&&module.exports){module.exports={ITEMS,defaultIntervals,computeDue,docStatus,fuelStats,statsBuckets,addMonths,daysBetween,estimatePlateTax,estimateFuelFee,autoDocAmount,autoDocKinds,taxPeriodMonths,nextTaxPeriod,periodStatus,inspectionPlan,nextInspectionPeriod,vehicleCc,carSpecs,modelSpecs,specLabel,isElectricVehicle,FALLBACK_FUEL_PRICES,validFuelPrices,defaultFuelProduct,fuelProductPrice};}
 
 /* ---------- 以下為瀏覽器 UI ---------- */
 if(typeof document!=='undefined'){
@@ -566,7 +726,8 @@ function vehicleForm(existing){
         <option value="diesel" ${initFuel==='diesel'?'selected':''}>柴油</option>
         <option value="hybrid" ${initFuel==='hybrid'?'selected':''}>油電混合</option>
         <option value="electric" ${initFuel==='electric'?'selected':''}>純電動</option></select></label>
-      <label>排氣量 cc（選填，算稅費金額）<input id="f_cc" type="number" inputmode="numeric" min="0" value="${esc(v.cc??vehicleCc(v)??'')}" placeholder="例：125 / 1798"><small class="hint" id="f_ccHint"></small></label>
+      <label>排氣量規格（算稅費金額）<select id="f_ccSel"></select><small class="hint" id="f_ccHint"></small></label>
+      <label id="ccCustomWrap">自訂排氣量 cc<input id="f_cc" type="number" inputmode="numeric" min="0" value="${esc(v.cc??vehicleCc(v)??'')}" placeholder="例：125 / 1798（看行照）"></label>
       <label>目前公里數 km（選填）<input id="f_odo" type="number" inputmode="decimal" min="0" value="${esc(hasOdo(v)?v.odometer:'')}" placeholder="填了才開始計算保養，例：12500"></label>
     </div>
     <label>照片（選填，本機會壓縮）<input id="f_photo" type="file" accept="image/*"></label>
@@ -595,8 +756,10 @@ function vehicleForm(existing){
     modelSelEl.disabled=custom;
     if(custom||!b){modelSelEl.innerHTML='<option value="__custom">自訂輸入</option>';$('#modelCustomWrap').hidden=false;return;}
     const opt=m=>{
-      const ccShow=typeof m.cc==='number'?m.cc:(val('f_type')==='car'&&m.type!=='電動車'?(carCcRule(brandSelEl.value,m.name)||{}).cc:null);
-      const label=m.name+(ccShow?'（'+ccShow+'cc）':(m.cc==='電動'||m.type==='電動車'||m.type==='電動機車')?'（電動）':'')+(m.years?' '+m.years:'');
+      const specs=modelSpecs(val('f_type'),brandSelEl.value,m);
+      const ccs=[...new Set(specs.map(x=>x.cc).filter(x=>x!=null))];
+      const ccShow=ccs.length?ccs.join('/')+'cc':null;
+      const label=m.name+(ccShow?'（'+ccShow+'）':(m.cc==='電動'||m.type==='電動車'||m.type==='電動機車')?'（電動）':'')+(m.years?' '+m.years:'');
       return '<option value="'+esc(m.name)+'"'+(m.name===keepModel?' selected':'')+'>'+esc(label)+'</option>';};
     const section=(title,list)=>{
       if(!list.length)return'';
@@ -627,27 +790,73 @@ function vehicleForm(existing){
   })();
   /* 類型/廠牌/車款切換連動：cc 與動力跟著更新，不留舊車殘值。
      只有使用者主動切換時才覆寫；開啟編輯表單不動已存的 cc/動力。 */
-  const ccEl=$('#f_cc'),fuelEl=$('#f_fuel'),ccHintEl=$('#f_ccHint');
+  const ccEl=$('#f_cc'),fuelEl=$('#f_fuel'),ccHintEl=$('#f_ccHint'),ccSelEl=$('#f_ccSel'),ccCustomWrap=$('#ccCustomWrap');
   function setCcHint(t){if(ccHintEl)ccHintEl.textContent=t;}
+  /* 規格下拉：選車款後列出該車款所有排氣量規格（cc＋動力），選了同時帶入 cc 與動力；
+     「自訂排氣量」才顯示手填欄。keepCc/keepFuel 用於編輯既有車輛對應已存規格。 */
+  function fillSpecs(specs,keepCc,keepFuel){
+    ccSelEl.innerHTML=specs.map((sp,i)=>'<option value="'+i+'">'+esc(specLabel(sp))+'</option>').join('')
+      +'<option value="__custom">✏️ 自訂排氣量（清單沒有）</option>';
+    let idx=-1;
+    if(keepCc!=null&&keepCc!=='')idx=specs.findIndex(sp=>sp.cc===Number(keepCc)&&(!keepFuel||sp.fuel===keepFuel));
+    if(idx<0&&keepFuel==='electric')idx=specs.findIndex(sp=>sp.fuel==='electric');
+    if(idx>=0){ccSelEl.value=String(idx);applySpec(specs[idx],specs.length);}
+    else if(keepCc!=null&&keepCc!==''){ccSelEl.value='__custom';ccEl.value=keepCc;ccCustomWrap.hidden=false;
+      setCcHint('目前是自訂排氣量 '+keepCc+'cc（與清單規格不同，保留不覆蓋）');}
+    else if(specs.length){ccSelEl.value='0';applySpec(specs[0],specs.length);}
+    else{ccSelEl.value='__custom';ccCustomWrap.hidden=false;}
+    ccSelEl.onchange=()=>{
+      if(ccSelEl.value==='__custom'){ccCustomWrap.hidden=false;setCcHint('請手動填排氣量（看行照），動力也請自行確認');return;}
+      applySpec(specs[Number(ccSelEl.value)],specs.length);
+    };
+  }
+  function applySpec(sp,total){
+    if(!sp)return;
+    fuelEl.value=sp.fuel;
+    ccEl.value=sp.cc==null?'':sp.cc;
+    ccCustomWrap.hidden=true;
+    if(sp.fuel==='electric')setCcHint('電動車免排氣量，稅費自動免徵');
+    else setCcHint(total>1?'此車款有 '+total+' 種規格，請選你的規格（看行照）；稅費依選定排氣量計算'
+      :'已自動帶入常見規格 '+sp.cc+'cc，可改選自訂排氣量依行照修正');
+  }
+  function currentModelObj(){
+    const type=val('f_type');
+    const b=catalogBrands(type).find(x=>x.brand===brandSelEl.value);
+    return b?b.models.find(x=>x.name===modelSelEl.value)||null:null;
+  }
   function syncFromModel(){
     $('#modelCustomWrap').hidden=modelSelEl.value!=='__custom';
     if(brandSelEl.value==='__custom'||modelSelEl.value==='__custom'){
-      ccEl.value='';setCcHint('自訂車款：請手動填排氣量（看行照），動力也請自行確認');return;
+      ccEl.value='';fillSpecs([],null,null);
+      setCcHint('自訂車款：請手動填排氣量（看行照），動力也請自行確認');return;
     }
-    const type=val('f_type');
-    const b=catalogBrands(type).find(x=>x.brand===brandSelEl.value);
-    const m=b&&b.models.find(x=>x.name===modelSelEl.value);
-    if(!m){ccEl.value='';fuelEl.value='gas';setCcHint('選好車款後自動帶入排氣量');return;}
-    fuelEl.value=modelFuelOf(type,brandSelEl.value,m);
-    if(fuelEl.value==='electric'){ccEl.value='';setCcHint('電動車免排氣量，稅費自動免徵');return;}
-    const cc=typeof m.cc==='number'?m.cc:(type==='car'?(carCcRule(brandSelEl.value,m.name)||{}).cc:null);
-    if(cc!=null){ccEl.value=cc;setCcHint('已自動帶入常見規格 '+cc+'cc，可依行照修改');}
-    else{ccEl.value='';setCcHint('查不到此車款排氣量，請手動填（看行照）');}
+    const m=currentModelObj();
+    if(!m){ccEl.value='';fuelEl.value='gas';fillSpecs([],null,null);ccEl.value='';
+      setCcHint('選好車款後自動帶入排氣量規格');return;}
+    const specs=modelSpecs(val('f_type'),brandSelEl.value,m);
+    if(!specs.length){ccEl.value='';fuelEl.value=modelFuelOf(val('f_type'),brandSelEl.value,m);fillSpecs([],null,null);ccEl.value='';
+      setCcHint('查不到此車款排氣量，請手動填（看行照）');return;}
+    fillSpecs(specs,null,null);
   }
+  /* 開啟表單：依目前廠牌/車款建規格清單，編輯既有車輛對應已存 cc/動力，不覆蓋自訂值 */
+  (function initSpecs(){
+    const m=(brandSelEl.value&&brandSelEl.value!=='__custom'&&modelSelEl.value&&modelSelEl.value!=='__custom')?currentModelObj():null;
+    const specs=m?modelSpecs(val('f_type'),brandSelEl.value,m):[];
+    const keepCc=existing?(v.cc??null):null;
+    fillSpecs(specs,keepCc,existing?initFuel:null);
+    if(!existing&&!specs.length){ccEl.value='';setCcHint('選好廠牌車款後自動帶入排氣量規格');}
+    if(existing&&!specs.length&&keepCc==null){ccEl.value='';setCcHint('請手動填排氣量（看行照）');}
+  })();
+  /* 手動改動力＝與規格清單脫鉤，切到自訂排氣量保留 cc */
+  fuelEl.onchange=()=>{
+    if(ccSelEl.value!=='__custom'){ccSelEl.value='__custom';ccCustomWrap.hidden=false;
+      setCcHint('已手動改動力，排氣量改為自訂（看行照確認）');}
+  };
   $('#f_type').onchange=()=>{
     fillBrands('','');
     $('#f_brand').value='';$('#f_model').value='';
-    ccEl.value='';fuelEl.value='gas';setCcHint('選好廠牌車款後自動帶入排氣量');
+    ccEl.value='';fuelEl.value='gas';fillSpecs([],null,null);ccEl.value='';
+    setCcHint('選好廠牌車款後自動帶入排氣量規格');
   };
   brandSelEl.onchange=()=>{fillModels('');syncFromModel();};
   modelSelEl.onchange=syncFromModel;
