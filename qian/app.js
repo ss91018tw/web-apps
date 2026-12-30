@@ -168,6 +168,40 @@ function initApp() {
     return null;
   }
 
+
+  /* ---------- 動態島：頂部置中膠囊，跟著求籤流程變 ---------- */
+  var islandTimer = null, islandExpandedByUser = false;
+  function islandDots(holy) {
+    var d = '';
+    for (var i = 0; i < 3; i++) d += i < holy ? '●' : '○';
+    return d;
+  }
+  function setIsland(main, sub, expandMs) {
+    var el = $('island');
+    if (!el) return;
+    $('island-main').textContent = main;
+    $('island-sub').textContent = sub || '';
+    el.classList.toggle('is-shaking', main.indexOf('搖籤中') !== -1);
+    if (expandMs) {
+      el.classList.add('is-expanded');
+      clearTimeout(islandTimer);
+      islandTimer = setTimeout(function () {
+        if (!islandExpandedByUser) el.classList.remove('is-expanded');
+      }, expandMs);
+    }
+  }
+  function islandIdle() {
+    var s = DATA[sel.system];
+    setIsland((s.deity || s.name) + '・' + sel.topic,
+      sel.question ? '「' + sel.question + '」' : '點島回求籤，展開看問題與進度');
+  }
+  $('island').addEventListener('click', function () {
+    var el = $('island');
+    islandExpandedByUser = !el.classList.contains('is-expanded');
+    el.classList.toggle('is-expanded', islandExpandedByUser);
+    if (!flow || flow.saved) show('home');
+  });
+
   /* ---------- 畫面切換 ---------- */
   var VIEWS = ['home', 'flow', 'library', 'detail', 'temples', 'records', 'settings'];
   function show(name) {
@@ -180,6 +214,10 @@ function initApp() {
       else b.removeAttribute('aria-current');
     });
     window.scrollTo(0, 0);
+    if (name !== 'flow' && name !== 'home' && flow && flow.saved && flow.current) {
+      setIsland('第 ' + flow.current + ' 籤',
+        (sel.question ? '「' + sel.question + '」・' : '') + sel.topic);
+    }
   }
   document.querySelectorAll('.nav-btn').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -216,6 +254,7 @@ function initApp() {
     $('topic-chips').querySelectorAll('[data-topic]').forEach(function (b) {
       b.addEventListener('click', function () { sel.topic = b.getAttribute('data-topic'); renderHome(); });
     });
+    if (!flow || flow.saved) islandIdle();
   }
   $('btn-to-report').addEventListener('click', function () {
     sel.question = $('question-input').value.trim();
@@ -296,6 +335,7 @@ function initApp() {
       '<div class="btn-row">' +
       '<button type="button" class="btn btn-gold btn-big" id="btn-permission">擲筊請示</button>' +
       '<button type="button" class="btn btn-ghost" id="btn-report-back">回首頁修改</button></div>';
+    setIsland('稟告' + (s.deity || s.name), sel.question ? '「' + sel.question + '」・' + sel.topic : sel.topic);
     $('btn-permission').addEventListener('click', renderPermission);
     $('btn-report-back').addEventListener('click', function () { show('home'); });
   }
@@ -309,11 +349,15 @@ function initApp() {
       '<p class="stage-hint" id="stage-hint">心中默念所問之事</p><div id="result-slot"></div></div>' +
       '<div class="btn-row" id="action-slot">' +
       '<button type="button" class="btn btn-gold btn-big" id="btn-throw">擲筊</button></div>';
+    setIsland('請示' + (s.deity || s.name) + '中', sel.question ? '「' + sel.question + '」' : sel.topic);
     $('btn-throw').addEventListener('click', function () {
       $('action-slot').innerHTML = '';
       $('stage-hint').textContent = '擲筊中……';
+      setIsland('擲筊中…', '請示' + (s.deity || s.name));
       doThrow(function (result) {
         $('stage-hint').textContent = '';
+        if (result === 'sheng') setIsland('聖筊・應允賜籤', '可以搖籤了', 2600);
+        else setIsland(CUP_INFO[result].name, result === 'xiao' ? '問題問得不夠清楚' : '此事不宜問或時機未到', 2600);
         var desc, actions;
         if (result === 'sheng') {
           desc = '一平一凸，神明應允賜籤。可以搖籤了。';
@@ -363,6 +407,7 @@ function initApp() {
       flow.busy = true;
       $('action-slot').innerHTML = '';
       $('stage-hint').textContent = '搖籤中……';
+      setIsland('搖籤中…', '心中默念所問之事');
       var wrap = $('tube-wrap');
       void wrap.offsetWidth;
       wrap.classList.add('is-shaking');
@@ -378,6 +423,7 @@ function initApp() {
         setTimeout(function () {
           flow.busy = false;
           $('stage-hint').textContent = '';
+          setIsland('第 ' + number + ' 籤', '擲筊確認 ' + islandDots(0), 2600);
           $('result-slot').innerHTML = '<div class="result-box" aria-live="polite">' +
             '<div class="stick-number">第 ' + number + ' 籤</div>' +
             '<p class="result-desc">籤已搖出。還要擲筊確認：連三聖筊，這支籤才算數。</p></div>';
@@ -387,6 +433,7 @@ function initApp() {
         }, 750);
       }, SHAKE_MS);
     }
+    setIsland('搖籤', (s.deity || s.name) + '・' + sel.topic);
     $('btn-shake').addEventListener('click', shake);
     $('tube').addEventListener('click', shake);
     $('tube-wrap').addEventListener('click', shake); /* 整個籤筒區塊都能點，一點就觸發 */
@@ -409,21 +456,28 @@ function initApp() {
       '<p class="stage-hint" id="stage-hint">心中默念籤號與所問之事</p><div id="result-slot"></div></div>' +
       '<div class="btn-row" id="action-slot">' +
       '<button type="button" class="btn btn-gold btn-big" id="btn-throw">擲筊</button></div>';
+    setIsland('第 ' + flow.current + ' 籤 ' + islandDots(flow.holy),
+      sel.question ? '「' + sel.question + '」・' + sel.topic : sel.topic);
     $('btn-throw').addEventListener('click', function () {
       $('action-slot').innerHTML = '';
       $('stage-hint').textContent = '擲筊中……';
+      setIsland('第 ' + flow.current + ' 籤 ' + islandDots(flow.holy), '擲筊確認中…');
       doThrow(function (result) {
         $('stage-hint').textContent = '';
         if (result === 'sheng') {
           flow.holy++;
           $('dots-slot').innerHTML = dotsHTML(flow.holy);
           if (flow.holy >= 3) {
+            setIsland('三聖筊定籤・第 ' + flow.current + ' 籤',
+              sel.question ? '「' + sel.question + '」・' + sel.topic : sel.topic, 3200);
             $('result-slot').innerHTML = resultHTML(result,
               '連三聖筊！第 ' + flow.current + ' 籤已定籤，感謝神明指點。');
             $('action-slot').innerHTML =
               '<button type="button" class="btn btn-gold btn-big" id="act-paper">查看籤紙</button>';
             $('act-paper').addEventListener('click', renderPaperPage);
           } else {
+            setIsland('第 ' + flow.current + ' 籤 ' + islandDots(flow.holy),
+              '聖筊，還需 ' + (3 - flow.holy) + ' 個定籤', 2600);
             $('result-slot').innerHTML = resultHTML(result,
               '聖筊，神明認可中。還需 ' + (3 - flow.holy) + ' 個聖筊定籤，請再擲。');
             $('action-slot').innerHTML =
@@ -431,6 +485,7 @@ function initApp() {
             $('act-again').addEventListener('click', renderConfirm);
           }
         } else {
+          setIsland(CUP_INFO[result].name + '・此籤不算', '第 ' + flow.current + ' 籤，重新搖籤', 2600);
           var desc = result === 'xiao'
             ? '笑筊，神明笑而不答——這支籤不算數，請重新搖籤。'
             : '陰筊，神明不同意——這支籤不算數，請重新搖籤。';
@@ -444,7 +499,7 @@ function initApp() {
             renderShake();
           });
           $('act-home').addEventListener('click', function () {
-            sel.question = ''; clearQuestionInput(); show('home');
+            sel.question = ''; clearQuestionInput(); flow = null; islandIdle(); show('home');
           });
         }
       });
@@ -535,9 +590,11 @@ function initApp() {
       '<button type="button" class="btn btn-gold btn-big" id="act-records">看紀錄</button>' +
       '<button type="button" class="btn btn-ghost" id="act-home">回首頁</button></div>';
     show('flow');
+    setIsland('第 ' + flow.current + ' 籤' + (stick.grade ? '・' + stick.grade : ''),
+      (sel.question ? '「' + sel.question + '」・' : '') + sel.topic);
     $('act-records').addEventListener('click', function () { renderRecords(); show('records'); });
     $('act-home').addEventListener('click', function () {
-      sel.question = ''; clearQuestionInput(); show('home');
+      sel.question = ''; clearQuestionInput(); flow = null; islandIdle(); show('home');
     });
   }
 

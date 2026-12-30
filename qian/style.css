@@ -452,3 +452,25 @@ body{overflow-x:clip}
 .record-item:has(.fulfilled-stamp.is-vow){padding-bottom:58px}
 /* 分批渲染「顯示更多」 */
 .list-more{display:block;width:100%;margin-top:12px;grid-column:1/-1}
+
+/* 動態島：頂部置中浮動膠囊，展開往下長；header 留白避免遮住品牌列 */
+.topbar{padding-top:calc(52px + env(safe-area-inset-top))}
+.island{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+  z-index:40;display:flex;flex-direction:column;align-items:center;gap:2px;
+  min-width:120px;max-width:min(92vw,420px);padding:7px 18px;border-radius:999px;
+  background:rgba(20,8,6,.92);border:1px solid rgba(217,164,65,.65);color:#f6dd9a;
+  box-shadow:0 6px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);
+  font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:min-width .35s cubic-bezier(.3,1.4,.4,1),padding .35s cubic-bezier(.3,1.4,.4,1),border-radius .35s}
+.island-main{font-size:15px;font-weight:700;letter-spacing:.12em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.island-sub{display:none;font-size:13px;color:#e8cfa0;letter-spacing:.05em;text-align:center;
+  overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.island.is-expanded{min-width:min(92vw,340px);padding:12px 22px;border-radius:26px}
+.island.is-expanded .island-sub{display:block}
+.island.is-shaking .island-main{animation:island-wiggle .3s ease-in-out infinite alternate}
+@keyframes island-wiggle{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@media (orientation:landscape) and (max-height:500px){
+  .topbar{padding-top:calc(44px + env(safe-area-inset-top))}
+  .island{padding:5px 14px}.island-main{font-size:13px}
+}
