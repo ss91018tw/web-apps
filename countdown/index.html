@@ -113,6 +113,9 @@
   .unit:nth-child(3)::after{animation-delay:2.4s}
   .unit:nth-child(4)::after{animation-delay:3.6s}
   @keyframes sheen{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+  /* Counter-scaled against the card's beat pulse (see beatLoop), so
+     the numbers and labels stay still while the card throbs. */
+  .unit-inner{will-change:transform}
   .num{
     font-family:"Noto Sans TC",system-ui,sans-serif;
     font-size:clamp(44px,11.5vw,148px);font-weight:900;line-height:1;
@@ -440,10 +443,10 @@
     <div id="celebrate" role="status"></div>
 
     <div class="count" role="timer" aria-label="跨年倒數">
-      <div class="unit"><div class="num" id="d">--</div><div class="lab">天</div></div>
-      <div class="unit"><div class="num" id="h">--</div><div class="lab">時</div></div>
-      <div class="unit"><div class="num" id="m">--</div><div class="lab">分</div></div>
-      <div class="unit sec"><div class="num" id="s">--</div><div class="lab">秒</div></div>
+      <div class="unit"><div class="unit-inner"><div class="num" id="d">--</div><div class="lab">天</div></div></div>
+      <div class="unit"><div class="unit-inner"><div class="num" id="h">--</div><div class="lab">時</div></div></div>
+      <div class="unit"><div class="unit-inner"><div class="num" id="m">--</div><div class="lab">分</div></div></div>
+      <div class="unit sec"><div class="unit-inner"><div class="num" id="s">--</div><div class="lab">秒</div></div></div>
     </div>
 
     <p class="now">台灣時間 <b id="clock">--:--:--</b>　·　<span id="today"></span></p>
@@ -955,7 +958,9 @@
      assets/new-year-music.mp3. Browsers only allow audio after a tap,
      so it loads and starts from the button; WebAudio buffer looping
      keeps the loop point gapless on iPad / Apple TV mirroring. While
-     it plays, the countdown cards pulse on every beat. */
+     it plays, the countdown cards pulse on every beat; the text inside
+     is counter-scaled by the inverse factor so the font itself does
+     not move with the beat. */
   var musicBtn = $("musicBtn");
   var musicCtx = null, musicGain = null, musicSource = null;
   var musicBuffer = null, musicLoading = false, musicOn = false;
@@ -967,11 +972,22 @@
       lastBeat = beat;
       if (!reduced && document.body.animate){
         var accent = beat % 4 === 0;
+        var cardScale = accent ? 1.065 : 1.04;
         document.querySelectorAll(".unit").forEach(function(el){
           el.animate(
-            [{ transform: "scale(" + (accent ? 1.065 : 1.04) + ")" },
+            [{ transform: "scale(" + cardScale + ")" },
              { transform: "scale(1)" }],
             { duration: 370, easing: "ease-out" });
+          // Inverse scale on the inner wrapper cancels the card's pulse
+          // for the digits/labels: only the card moves with the beat,
+          // the font stays put (its per-second tick pop is separate).
+          var inner = el.querySelector(".unit-inner");
+          if (inner){
+            inner.animate(
+              [{ transform: "scale(" + (1 / cardScale) + ")" },
+               { transform: "scale(1)" }],
+              { duration: 370, easing: "ease-out" });
+          }
         });
       }
     }
