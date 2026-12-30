@@ -326,6 +326,49 @@
     .cities .when{margin-left:auto}
     .idea{padding:18px 15px 16px}
   }
+  /* ---------- 16:9 stage mode (toggle) ---------- */
+  body.stage main{max-width:none;padding:1.5vh 1vw 160px}
+  body.stage .hero{
+    width:min(98vw,calc(97dvh * 16 / 9));max-width:none;aspect-ratio:16/9;
+    margin:0 auto;padding:2.6% 4%;
+    display:flex;flex-direction:column;justify-content:center;
+    container-type:inline-size;border-radius:2.2cqw;
+  }
+  body.stage .hero::before{inset:.7cqw;border-radius:1.7cqw}
+  body.stage .corner{font-size:1.15cqw;width:1.8cqw;height:1.8cqw;line-height:1.8cqw}
+  body.stage .ornament{margin-bottom:.9cqw;gap:1.1cqw}
+  body.stage .ornament span{font-size:1.05cqw}
+  body.stage .year-line{font-size:1.7cqw}
+  body.stage h1{font-size:6.4cqw;margin:.7cqw 0 .4cqw}
+  body.stage .target{font-size:1.45cqw;margin-bottom:2.2cqw}
+  body.stage #celebrate{max-width:none;width:100%;font-size:3.2cqw;padding:1.4cqw;margin-bottom:1.6cqw}
+  body.stage .count{max-width:none;width:100%;gap:1.5cqw}
+  body.stage .unit{border-radius:1.9cqw;padding:2.1cqw .4cqw 1.4cqw}
+  body.stage .num{font-size:7.6cqw}
+  body.stage .lab{font-size:1.15cqw;margin-top:.9cqw}
+  body.stage .now{font-size:1.3cqw;margin-top:1.9cqw}
+  body.stage .sync{font-size:.95cqw;padding:.45cqw 1.2cqw;margin-top:.8cqw}
+  body.stage .progress-wrap{max-width:none;width:100%;margin-top:1.9cqw}
+  body.stage .progress-head{font-size:1.05cqw;margin-bottom:.6cqw}
+  body.stage .bar{height:.85cqw}
+  body.stage .controls{margin-top:2cqw;gap:.9cqw}
+  body.stage button{min-height:0;padding:.95cqw 2.4cqw;font-size:1.2cqw}
+  body.stage section{max-width:min(98vw,calc(97dvh * 16 / 9))}
+  body.stage .skyline svg{height:16vh}
+  /* iPad 4:3 stage: taller frame, so type scales up to fill it */
+  body.ratio43 .hero{width:min(98vw,calc(97dvh * 4 / 3));aspect-ratio:4/3}
+  body.ratio43 section{max-width:min(98vw,calc(97dvh * 4 / 3))}
+  body.ratio43 h1{font-size:7.4cqw}
+  body.ratio43 .num{font-size:8.8cqw}
+  body.ratio43 .unit{padding:2.6cqw .4cqw 1.7cqw}
+  body.ratio43 .year-line{font-size:2cqw}
+  body.ratio43 .target{font-size:1.7cqw;margin-bottom:2.8cqw}
+  body.ratio43 .now{font-size:1.55cqw;margin-top:2.4cqw}
+  body.ratio43 .sync{font-size:1.1cqw}
+  body.ratio43 .progress-wrap{margin-top:2.4cqw}
+  body.ratio43 .controls{margin-top:2.6cqw}
+  body.ratio43 button{font-size:1.4cqw;padding:1.1cqw 2.8cqw}
+
   @media (prefers-reduced-motion: reduce){
     .bar i{transition:none}
     .bar i::after,.unit::after,h1 .next{animation:none}
@@ -372,6 +415,8 @@
       <button id="fwBtn" type="button" aria-pressed="true">🎆 煙火</button>
       <button id="burstBtn" type="button">✨ 放一發煙火</button>
       <button id="syncBtn" type="button">🕐 重新校時</button>
+      <button id="ratioBtn" type="button" aria-pressed="false">🖥️ 16:9</button>
+      <button id="ipadBtn" type="button" aria-pressed="false">📱 iPad 4:3</button>
     </div>
   </div>
 
@@ -841,6 +886,27 @@
   document.addEventListener("pointerdown", function(e){
     if (e.target.closest("button")) return;
     if (fwOn) launch(e.clientX);
+  });
+
+  /* ---------- stage ratio toggles: 16:9 / iPad 4:3 / off ----------
+     Defaults to whichever stage matches the screen: wide screens get
+     16:9, iPad-shaped screens get 4:3, portrait phones stay normal. */
+  var ratioBtn = $("ratioBtn"), ipadBtn = $("ipadBtn"), stageMode = "off";
+  function setStage(mode){
+    stageMode = mode;
+    document.body.classList.toggle("stage", mode !== "off");
+    document.body.classList.toggle("ratio169", mode === "169");
+    document.body.classList.toggle("ratio43", mode === "43");
+    ratioBtn.setAttribute("aria-pressed", mode === "169" ? "true" : "false");
+    ipadBtn.setAttribute("aria-pressed", mode === "43" ? "true" : "false");
+  }
+  var screenRatio = window.innerWidth / Math.max(window.innerHeight, 1);
+  setStage(screenRatio >= 1.6 ? "169" : screenRatio >= 1.15 ? "43" : "off");
+  ratioBtn.addEventListener("click", function(){
+    setStage(stageMode === "169" ? "off" : "169");
+  });
+  ipadBtn.addEventListener("click", function(){
+    setStage(stageMode === "43" ? "off" : "43");
   });
 
   $("syncBtn").addEventListener("click", syncTime);
