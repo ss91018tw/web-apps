@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>跨年倒數計時</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05081c; --bg2:#101a42; --bg3:#2a1450;
+    --ink:#f7f1de; --muted:#b3bce0;
+    --gold:#e8b64c; --gold2:#ffe9a8; --gold3:#b9822e;
+    --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.10);
+    --line:rgba(232,182,76,.38); --line-soft:rgba(232,182,76,.16);
+    --accent:#ff6b81; --violet:#9d7bff; --teal:#5fe3c0;
+    --shadow:0 24px 60px rgba(0,0,0,.45);
+    --skyline:#03040f;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#dfe8ff; --bg2:#ffe9d2; --bg3:#ffd9e4;
+      --ink:#2b2140; --muted:#5a6184;
+      --gold:#b97a10; --gold2:#e8a91f; --gold3:#8a5a08;
+      --card:rgba(255,255,255,.55); --card2:rgba(255,255,255,.8);
+      --line:rgba(185,122,16,.45); --line-soft:rgba(185,122,16,.22);
+      --accent:#d64560; --violet:#7a55d6; --teal:#0d9488;
+      --shadow:0 24px 50px rgba(90,70,20,.18);
+      --skyline:rgba(43,33,64,.16);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    background:
+      radial-gradient(1100px 520px at 50% -8%, rgba(232,182,76,.20), transparent 62%),
+      radial-gradient(900px 600px at 88% 22%, rgba(157,123,255,.20), transparent 60%),
+      radial-gradient(800px 560px at 8% 34%, rgba(255,107,129,.13), transparent 60%),
+      linear-gradient(180deg,var(--bg) 0%,var(--bg2) 52%,var(--bg3) 130%);
+    background-attachment:fixed;
+    color:var(--ink); min-height:100dvh; overflow-x:hidden;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  #sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+  .skyline{position:fixed;left:0;right:0;bottom:0;z-index:0;pointer-events:none;opacity:.9}
+  .skyline svg{display:block;width:100%;height:clamp(90px,18vh,190px)}
+  main{position:relative;z-index:2;max-width:920px;margin:0 auto;padding:6vh 20px 160px;text-align:center}
+
+  /* ---------- hero frame ---------- */
+  .hero{
+    position:relative;max-width:820px;margin:0 auto;padding:44px 28px 40px;
+    border:1px solid var(--line);border-radius:28px;
+    background:linear-gradient(165deg,var(--card2),var(--card) 55%,transparent);
+    box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.18);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
+  .hero::before{
+    content:"";position:absolute;inset:9px;border:1px solid var(--line-soft);
+    border-radius:21px;pointer-events:none;
+  }
+  .corner{position:absolute;width:22px;height:22px;color:var(--gold);font-size:15px;line-height:22px;pointer-events:none}
+  .corner.tl{top:6px;left:10px}.corner.tr{top:6px;right:10px}
+  .corner.bl{bottom:6px;left:10px}.corner.br{bottom:6px;right:10px}
+
+  .ornament{display:flex;align-items:center;justify-content:center;gap:14px;color:var(--gold);margin-bottom:14px}
+  .ornament::before,.ornament::after{content:"";height:1px;width:min(110px,24vw);
+    background:linear-gradient(90deg,transparent,var(--gold));}
+  .ornament::after{background:linear-gradient(90deg,var(--gold),transparent)}
+  .ornament span{font-size:13px;letter-spacing:.5em;text-indent:.5em;font-weight:700}
+
+  .year-line{font-family:"Cinzel",serif;font-weight:700;letter-spacing:.22em;text-indent:.22em;
+    font-size:clamp(17px,4.4vw,25px);color:var(--muted)}
+  .year-line b{color:var(--gold);font-weight:900}
+  h1{font-family:"Noto Serif TC",serif;font-weight:900;margin:12px 0 8px;
+    font-size:clamp(42px,10.5vw,80px);line-height:1.14;letter-spacing:.05em;
+    text-shadow:0 6px 34px rgba(0,0,0,.35)}
+  h1 .next{
+    font-family:"Cinzel","Noto Serif TC",serif;letter-spacing:.02em;
+    background:linear-gradient(100deg,var(--gold3) 0%,var(--gold) 28%,var(--gold2) 50%,var(--gold) 72%,var(--gold3) 100%);
+    background-size:220% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:foil 5s ease-in-out infinite;
+  }
+  @keyframes foil{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+  .target{color:var(--muted);font-size:clamp(15px,4vw,18px);margin:0 0 34px;letter-spacing:.06em}
+
+  /* ---------- countdown ---------- */
+  .count{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:740px;margin:0 auto}
+  .unit{
+    position:relative;overflow:hidden;border-radius:22px;padding:26px 4px 18px;
+    background:linear-gradient(170deg,var(--card2),var(--card) 60%);
+    border:1px solid var(--line);
+    box-shadow:0 16px 36px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.22);
+  }
+  .unit::before{content:"";position:absolute;top:0;left:18%;right:18%;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
+  .unit::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.13) 48%,transparent 62%);
+    transform:translateX(-120%);animation:sheen 6s ease-in-out infinite;pointer-events:none}
+  .unit:nth-child(2)::after{animation-delay:1.2s}
+  .unit:nth-child(3)::after{animation-delay:2.4s}
+  .unit:nth-child(4)::after{animation-delay:3.6s}
+  @keyframes sheen{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+  .num{
+    font-family:"Cinzel","Noto Sans TC",serif;
+    font-size:clamp(42px,12.5vw,92px);font-weight:900;line-height:1;
+    font-variant-numeric:tabular-nums;letter-spacing:.01em;
+    background:linear-gradient(180deg,#fff8e6 0%,var(--gold2) 38%,var(--gold) 72%,var(--gold3) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 4px 14px rgba(232,182,76,.30));
+  }
+  @media (prefers-color-scheme: light){
+    .num{background:linear-gradient(180deg,var(--gold3),var(--gold) 55%,var(--gold2));
+      -webkit-background-clip:text;background-clip:text}
+  }
+  .num.tick{animation:tickpop .45s ease}
+  @keyframes tickpop{0%{transform:translateY(-4px) scale(1.045)}100%{transform:none}}
+  .lab{margin-top:12px;color:var(--muted);font-size:14px;font-weight:700;letter-spacing:.55em;text-indent:.55em}
+  .lab::before,.lab::after{content:"·";color:var(--gold);margin:0 .1em}
+
+  .now{margin-top:28px;color:var(--muted);font-size:16px;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+  .now b{color:var(--ink);font-weight:900;font-family:"Cinzel","Noto Sans TC",serif;letter-spacing:.08em}
+  .sync{display:inline-block;margin:12px auto 0;padding:6px 16px;border-radius:99px;
+    border:1px solid var(--line-soft);background:var(--card);
+    color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.05em;
+    font-variant-numeric:tabular-nums}
+  .sync.ok{color:var(--teal);border-color:rgba(95,227,192,.45)}
+  .sync.fail{color:var(--accent);border-color:rgba(255,107,129,.45)}
+  button:disabled{opacity:.55;cursor:wait;transform:none}
+
+  /* ---------- progress ---------- */
+  .progress-wrap{max-width:740px;margin:34px auto 0;text-align:left}
+  .progress-head{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-bottom:9px;letter-spacing:.05em}
+  .progress-head b{color:var(--gold);font-variant-numeric:tabular-nums;font-family:"Cinzel",serif;letter-spacing:.06em}
+  .bar{height:12px;border-radius:99px;background:rgba(0,0,0,.28);border:1px solid var(--line);overflow:hidden;position:relative}
+  @media (prefers-color-scheme: light){.bar{background:rgba(255,255,255,.5)}}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;position:relative;
+    background:linear-gradient(90deg,var(--violet),var(--accent),var(--gold),var(--gold2));
+    box-shadow:0 0 18px rgba(232,182,76,.55);transition:width 1s linear}
+  .bar i::after{content:"";position:absolute;inset:0;border-radius:99px;
+    background:repeating-linear-gradient(115deg,rgba(255,255,255,.28) 0 10px,transparent 10px 22px);
+    animation:stripes 1.4s linear infinite}
+  @keyframes stripes{to{transform:translateX(26px)}}
+
+  /* ---------- controls ---------- */
+  .controls{margin-top:34px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  button{font:inherit;font-weight:900;min-height:48px;padding:12px 26px;border-radius:99px;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;
+    letter-spacing:.08em;transition:transform .15s ease,box-shadow .2s ease,background .2s ease}
+  button:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.30)}
+  button:active{transform:scale(.97)}
+  button[aria-pressed="true"]{
+    background:linear-gradient(120deg,var(--gold3),var(--gold) 45%,var(--gold2) 80%,var(--gold));
+    color:#2a1c02;border-color:transparent;
+    box-shadow:0 10px 28px rgba(232,182,76,.40), inset 0 1px 0 rgba(255,255,255,.6)}
+  #burstBtn{background:linear-gradient(120deg,rgba(255,107,129,.28),rgba(157,123,255,.28));border-color:rgba(255,107,129,.5)}
+
+  #celebrate{display:none;margin:0 auto 28px;max-width:740px;padding:20px;border-radius:22px;
+    border:1px solid var(--line);
+    background:linear-gradient(120deg,rgba(232,182,76,.22),rgba(255,107,129,.18),rgba(157,123,255,.20));
+    font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(26px,7vw,44px);color:var(--gold2);
+    text-shadow:0 4px 24px rgba(232,182,76,.45)}
+  #celebrate.show{display:block;animation:celin .8s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes celin{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+
+  #bigcount{position:fixed;inset:0;z-index:3;display:none;align-items:center;justify-content:center;
+    pointer-events:none;font-family:"Cinzel",serif;font-weight:900;
+    font-size:min(64vw,440px);line-height:1;font-variant-numeric:tabular-nums;
+    background:linear-gradient(180deg,#fff8e6,var(--gold2) 40%,var(--gold) 75%,var(--gold3));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 70px rgba(232,182,76,.65))}
+  #bigcount.show{display:flex}
+  #bigcount.pop{animation:bigpop .9s cubic-bezier(.16,1.2,.3,1)}
+  @keyframes bigpop{0%{transform:scale(1.55);opacity:0}35%{opacity:1}100%{transform:scale(1);opacity:1}}
+
+  /* ---------- sections ---------- */
+  section{max-width:820px;margin:64px auto 0;text-align:left}
+  .sec-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+  h2{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(24px,6vw,34px);margin:0;letter-spacing:.04em}
+  h2 .dia{color:var(--gold);font-size:.62em;vertical-align:.28em;margin-right:.35em}
+  .sec-rule{flex:1;height:1px;min-width:60px;align-self:center;
+    background:linear-gradient(90deg,var(--line),transparent)}
+  .sec-sub{color:var(--muted);margin:8px 0 20px;font-size:15px;line-height:1.6}
+
+  .cities{list-style:none;margin:0;padding:6px;border:1px solid var(--line);border-radius:24px;
+    background:linear-gradient(170deg,var(--card2),var(--card) 60%);
+    box-shadow:var(--shadow);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .cities li{position:relative;display:flex;align-items:center;gap:14px;
+    padding:14px 18px 14px 40px;border-radius:17px}
+  .cities li + li{border-top:1px solid var(--line-soft)}
+  .cities li::before{content:"";position:absolute;left:19px;top:50%;width:9px;height:9px;border-radius:50%;
+    transform:translateY(-50%);background:var(--muted);opacity:.55;
+    box-shadow:0 0 0 4px rgba(255,255,255,.05)}
+  .cities li.done::before{background:var(--gold);opacity:1;box-shadow:0 0 14px rgba(232,182,76,.8)}
+  .cities li.me{background:linear-gradient(100deg,rgba(232,182,76,.24),rgba(255,107,129,.13) 70%,transparent);
+    border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+  .cities li.me::before{background:var(--gold2);opacity:1;box-shadow:0 0 16px rgba(232,182,76,.95)}
+  .cities .city{font-weight:900;font-size:17px;white-space:nowrap;letter-spacing:.05em}
+  .cities .badge{font-size:11px;font-weight:900;letter-spacing:.18em;text-indent:.05em;
+    color:#2a1c02;background:linear-gradient(120deg,var(--gold),var(--gold2));
+    padding:3px 9px;border-radius:99px;white-space:nowrap}
+  .cities .spot{color:var(--muted);font-size:14px;flex:1;line-height:1.45}
+  .cities .when{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;font-size:15px;color:var(--muted)}
+  .cities .when b{color:var(--ink);font-family:"Cinzel","Noto Sans TC",serif}
+  .cities .when.done{color:var(--gold);font-weight:900}
+
+  .ideas{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .idea{position:relative;overflow:hidden;border-radius:22px;padding:24px 20px 20px;
+    background:linear-gradient(165deg,var(--card2),var(--card) 62%);
+    border:1px solid var(--line-soft);
+    box-shadow:0 14px 34px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.16);
+    transition:transform .2s ease,border-color .2s ease}
+  .idea:hover{transform:translateY(-4px);border-color:var(--line)}
+  .idea .ic{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:27px;line-height:1;
+    background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.35),transparent 55%),
+               linear-gradient(140deg,rgba(232,182,76,.38),rgba(255,107,129,.30) 60%,rgba(157,123,255,.32));
+    border:1px solid var(--line);box-shadow:0 8px 20px rgba(0,0,0,.28)}
+  .idea h3{margin:14px 0 5px;font-size:17px;letter-spacing:.04em}
+  .idea p{margin:0;color:var(--muted);font-size:14px;line-height:1.65}
+
+  .foot{margin-top:64px;color:var(--muted);font-size:13px;letter-spacing:.3em;text-indent:.3em}
+  .foot b{color:var(--gold)}
+
+  /* ---------- large / 4K displays: scale the whole scene up ---------- */
+  @media (min-width:2000px){
+    main{max-width:1500px;padding-top:7vh}
+    .hero{max-width:1380px;padding:72px 56px 64px;border-radius:40px}
+    .hero::before{inset:14px;border-radius:30px}
+    .corner{font-size:22px;width:34px;height:34px;line-height:34px}
+    .ornament span{font-size:19px}
+    .year-line{font-size:38px}
+    h1{font-size:128px}
+    .target{font-size:28px;margin-bottom:52px}
+    .count{max-width:1240px;gap:22px}
+    .unit{border-radius:32px;padding:42px 6px 28px}
+    .num{font-size:150px}
+    .lab{font-size:21px;margin-top:18px}
+    .now{font-size:24px;margin-top:42px}
+    .sync{font-size:20px;padding:10px 26px;margin-top:18px}
+    .progress-wrap{max-width:1240px;margin-top:52px}
+    .progress-head{font-size:21px}
+    .bar{height:18px}
+    .controls{margin-top:52px;gap:18px}
+    button{min-height:72px;padding:18px 40px;font-size:24px}
+    #celebrate{max-width:1240px;font-size:68px;padding:32px}
+    #bigcount{font-size:min(64vw,760px)}
+    .skyline svg{height:280px}
+    section{max-width:1380px;margin-top:104px}
+    h2{font-size:54px}
+    .sec-sub{font-size:23px;margin-bottom:32px}
+    .cities{border-radius:36px;padding:10px}
+    .cities li{padding:22px 28px 22px 60px}
+    .cities li::before{left:29px;width:13px;height:13px}
+    .cities .city{font-size:27px}
+    .cities .badge{font-size:16px;padding:5px 14px}
+    .cities .spot{font-size:22px}
+    .cities .when{font-size:23px}
+    .ideas{gap:22px}
+    .idea{border-radius:32px;padding:38px 32px 32px}
+    .idea .ic{width:84px;height:84px;font-size:42px}
+    .idea h3{font-size:27px;margin-top:22px}
+    .idea p{font-size:22px}
+    .foot{font-size:19px;margin-top:104px}
+  }
+  @media (min-width:3200px){
+    main{max-width:2100px}
+    .hero{max-width:1920px;padding:100px 80px 88px;border-radius:52px}
+    .hero::before{inset:18px;border-radius:40px}
+    .corner{font-size:30px;width:46px;height:46px;line-height:46px}
+    .ornament span{font-size:26px}
+    .year-line{font-size:52px}
+    h1{font-size:176px}
+    .target{font-size:38px;margin-bottom:72px}
+    .count{max-width:1720px;gap:30px}
+    .unit{border-radius:44px;padding:58px 8px 38px}
+    .num{font-size:208px}
+    .lab{font-size:29px;margin-top:24px}
+    .now{font-size:33px;margin-top:58px}
+    .sync{font-size:27px;padding:14px 36px;margin-top:24px}
+    .progress-wrap{max-width:1720px;margin-top:72px}
+    .progress-head{font-size:29px}
+    .bar{height:24px}
+    .controls{margin-top:72px;gap:24px}
+    button{min-height:96px;padding:24px 54px;font-size:32px}
+    #celebrate{max-width:1720px;font-size:92px;padding:44px}
+    #bigcount{font-size:min(64vw,1040px)}
+    .skyline svg{height:380px}
+    section{max-width:1920px;margin-top:144px}
+    h2{font-size:72px}
+    .sec-sub{font-size:31px;margin-bottom:44px}
+    .cities{border-radius:48px;padding:14px}
+    .cities li{padding:30px 38px 30px 82px}
+    .cities li::before{left:40px;width:18px;height:18px}
+    .cities .city{font-size:37px}
+    .cities .badge{font-size:21px;padding:7px 18px}
+    .cities .spot{font-size:30px}
+    .cities .when{font-size:32px}
+    .ideas{gap:30px}
+    .idea{border-radius:44px;padding:52px 44px 44px}
+    .idea .ic{width:114px;height:114px;font-size:57px}
+    .idea h3{font-size:37px;margin-top:30px}
+    .idea p{font-size:30px}
+    .foot{font-size:26px;margin-top:144px}
+  }
+
+  @media (max-width:640px){ .ideas{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){
+    main{padding:4vh 14px 130px}
+    .hero{padding:34px 16px 30px;border-radius:24px}
+    .count{gap:8px}
+    .unit{border-radius:17px;padding:18px 2px 13px}
+    .lab{font-size:12px}
+    .cities li{padding:12px 14px 12px 34px;gap:10px}
+    .cities li::before{left:15px}
+    .cities .spot{display:none}
+    .cities .when{margin-left:auto}
+    .idea{padding:18px 15px 16px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .bar i{transition:none}
+    .bar i::after,.unit::after,h1 .next{animation:none}
+    button:hover,.idea:hover{transform:none}
+    .num.tick,#bigcount.pop,#celebrate.show{animation:none}
+  }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="skyline" aria-hidden="true">
+  <svg viewBox="0 0 1440 220" preserveAspectRatio="none">
+    <path fill="var(--skyline)" d="M0,220 L0,150 L70,150 L70,110 L130,110 L130,165 L200,165 L200,90 L215,90 L215,70 L230,70 L230,90 L245,90 L245,170 L320,170 L320,120 L395,120 L395,180 L470,180 L470,100 L540,100 L540,155 L610,155 L610,60 L625,60 L632,20 L639,60 L654,60 L654,160 L730,160 L730,115 L805,115 L805,175 L880,175 L880,95 L895,95 L895,72 L910,72 L910,95 L925,95 L925,165 L1000,165 L1000,125 L1075,125 L1075,180 L1150,180 L1150,105 L1220,105 L1220,155 L1295,155 L1295,130 L1370,130 L1370,170 L1440,170 L1440,220 Z"/>
+  </svg>
+</div>
+<div id="bigcount" aria-hidden="true"></div>
+<main>
+  <div class="hero">
+    <span class="corner tl">✦</span><span class="corner tr">✦</span>
+    <span class="corner bl">✦</span><span class="corner br">✦</span>
+    <div class="ornament"><span>✦ COUNTDOWN ✦</span></div>
+    <div class="year-line"><span id="thisYear">2026</span> <b>→</b> <span id="nextYear">2027</span></div>
+    <h1>迎接 <span class="next" id="h1Year">2027</span> 年</h1>
+    <p class="target" id="targetText">距離元旦零時還有</p>
+
+    <div id="celebrate" role="status"></div>
+
+    <div class="count" role="timer" aria-label="跨年倒數">
+      <div class="unit"><div class="num" id="d">--</div><div class="lab">天</div></div>
+      <div class="unit"><div class="num" id="h">--</div><div class="lab">時</div></div>
+      <div class="unit"><div class="num" id="m">--</div><div class="lab">分</div></div>
+      <div class="unit sec"><div class="num" id="s">--</div><div class="lab">秒</div></div>
+    </div>
+
+    <p class="now">台灣時間 <b id="clock">--:--:--</b>　·　<span id="today"></span></p>
+    <p class="sync" id="syncStatus" role="status">🕐 聯網校時中…</p>
+
+    <div class="progress-wrap">
+      <div class="progress-head"><span id="progLabel">今年已走完</span><b id="progPct">--%</b></div>
+      <div class="bar"><i id="progBar"></i></div>
+    </div>
+
+    <div class="controls">
+      <button id="fwBtn" type="button" aria-pressed="true">🎆 煙火</button>
+      <button id="burstBtn" type="button">✨ 放一發煙火</button>
+      <button id="syncBtn" type="button">🕐 重新校時</button>
+    </div>
+  </div>
+
+  <section aria-labelledby="worldH">
+    <div class="sec-head"><h2 id="worldH"><span class="dia">✦</span>全球接力跨年</h2><span class="sec-rule"></span></div>
+    <p class="sec-sub">大家不是同一刻跨年——從奧克蘭一路接力到洛杉磯，整整跨了 21 小時。</p>
+    <ul class="cities" id="cities"></ul>
+  </section>
+
+  <section aria-labelledby="ideasH">
+    <div class="sec-head"><h2 id="ideasH"><span class="dia">✦</span>大家這樣跨年</h2><span class="sec-rule"></span></div>
+    <p class="sec-sub">常見的跨年玩法，挑一個適合你的。</p>
+    <div class="ideas">
+      <div class="idea"><div class="ic">🎆</div><h3>看煙火倒數</h3><p>台北 101 煙火是台灣最經典的一場，提早卡位、散場避開捷運尖峰。</p></div>
+      <div class="idea"><div class="ic">♨️</div><h3>泡湯跨年</h3><p>在溫泉裡泡過零時，暖呼呼迎新年，陽明山、北投都很熱門。</p></div>
+      <div class="idea"><div class="ic">⭐</div><h3>山上看星星</h3><p>遠離光害看星空倒數，擎天崗、合歡山是北部人的口袋名單。</p></div>
+      <div class="idea"><div class="ic">🌅</div><h3>等第一道曙光</h3><p>跨完年不睡，直接衝東海岸或山上看元旦日出。</p></div>
+      <div class="idea"><div class="ic">🎤</div><h3>跨年演唱會</h3><p>各縣市晚會接力唱到零時，跟著人群一起大喊倒數。</p></div>
+      <div class="idea"><div class="ic">🍲</div><h3>在家圍爐</h3><p>火鍋配轉播倒數，不用人擠人，零時一起舉杯。</p></div>
+    </div>
+  </section>
+
+  <p class="foot">✦ <b>HAPPY NEW YEAR</b> ✦</p>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var pad = function(n){ return (n<10?"0":"")+n; };
+  var WEEK = ["日","一","二","三","四","五","六"];
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- world relay ---------- */
+  var CITIES = [
+    {name:"奧克蘭", spot:"天空塔煙火", off:13},
+    {name:"雪梨",   spot:"港灣大橋煙火", off:11},
+    {name:"東京",   spot:"寺廟敲鐘 108 下", off:9},
+    {name:"台北",   spot:"101 煙火", off:8, me:true},
+    {name:"曼谷",   spot:"昭披耶河畔煙火", off:7},
+    {name:"杜拜",   spot:"哈里發塔燈光秀", off:4},
+    {name:"倫敦",   spot:"倫敦眼煙火", off:0},
+    {name:"紐約",   spot:"時代廣場水晶球", off:-5},
+    {name:"洛杉磯", spot:"好萊塢跨年派對", off:-8}
+  ];
+  var cityEls = CITIES.map(function(c){
+    var li = document.createElement("li");
+    if (c.me) li.className = "me";
+    li.innerHTML = '<span class="city"></span>' +
+      (c.me ? '<span class="badge">我們在這</span>' : '') +
+      '<span class="spot"></span><span class="when"></span>';
+    li.querySelector(".city").textContent = c.name;
+    li.querySelector(".spot").textContent = c.spot;
+    $("cities").appendChild(li);
+    return {li:li, when:li.querySelector(".when")};
+  });
+  function tickCities(nowMs, tp){
+    var seasonYear = (tp.month===1 && tp.day<=2) ? tp.year : tp.year+1;
+    CITIES.forEach(function(c, i){
+      var target = Date.UTC(seasonYear,0,1) - c.off*3600000;
+      var diff = target - nowMs;
+      var el = cityEls[i].when, li = cityEls[i].li;
+      if (diff <= 0){
+        el.textContent = "已跨年 🎉";
+        el.className = "when done";
+        li.classList.add("done");
+      } else {
+        var s = Math.floor(diff/1000);
+        var d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60);
+        el.innerHTML = "還有 " + (d>0 ? "<b>"+d+"</b> 天 <b>"+h+"</b> 時"
+                                       : "<b>"+h+"</b> 時 <b>"+pad(m)+"</b> 分");
+        el.className = "when";
+        li.classList.remove("done");
+      }
+    });
+  }
+
+  /* ---------- network time sync （聯網校時） ----------
+     Fetches the real time from public time APIs, measures round-trip
+     latency, and keeps an offset so the countdown follows network time
+     instead of a possibly skewed device clock. Falls back to device
+     time when offline. */
+  var timeOffset = 0;        // serverNow - deviceNow, in ms
+  var lastSyncAt = 0;        // device timestamp of last successful sync
+  var syncing = false;
+  function correctedNow(){ return Date.now() + timeOffset; }
+
+  function parseTaipeiDateTime(s){
+    // "2026-12-31T03:15:17.1234567" in Asia/Taipei (UTC+8), no tz suffix
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?/.exec(s || "");
+    if (!m) return null;
+    var ms = m[7] ? Math.round(parseFloat("0." + m[7]) * 1000) : 0;
+    return Date.UTC(+m[1], +m[2]-1, +m[3], +m[4], +m[5], +m[6], ms) - 8*3600000;
+  }
+  function parseUtcDateTime(s){
+    if (!s) return null;
+    var t = Date.parse(/[zZ]|[+-]\d{2}:?\d{2}$/.test(s) ? s : s + "Z");
+    return isNaN(t) ? null : t;
+  }
+  var TIME_SOURCES = [
+    { url: "https://time.now/developer/api/timezone/Asia/Taipei",
+      parse: function(d){
+        var t = d && d.datetime ? Date.parse(d.datetime) : NaN;
+        if (!isNaN(t)) return t;
+        return d && d.unixtime ? d.unixtime * 1000 : null;
+      } },
+    { url: "https://timeapi.io/api/Time/current/zone?timeZone=Asia/Taipei",
+      parse: function(d){ return d ? parseTaipeiDateTime(d.dateTime) : null; } },
+    { url: "https://timeapi.io/api/Time/current/zone?timeZone=UTC",
+      parse: function(d){ return d ? parseUtcDateTime(d.dateTime) : null; } },
+    // Coarse fallback (whole seconds) — only used if every precise
+    // source above is unreachable.
+    { url: "https://www.cloudflare.com/cdn-cgi/trace", text: true, coarse: true,
+      parse: function(t){
+        var m = /ts=([\d.]+)/.exec(t || "");
+        return m ? parseFloat(m[1]) * 1000 + 500 : null;
+      } }
+  ];
+  function fetchSource(src){
+    var t0 = Date.now();
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 6000) : null;
+    return fetch(src.url, { cache: "no-store",
+                            signal: ctrl ? ctrl.signal : undefined })
+      .then(function(res){
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return src.text ? res.text() : res.json();
+      })
+      .then(function(data){
+        var t1 = Date.now();
+        if (timer) clearTimeout(timer);
+        var serverMs = src.parse(data);
+        if (serverMs == null || isNaN(serverMs)) throw new Error("bad time payload");
+        // Server stamped the time somewhere mid-request; add half the RTT.
+        var estimatedServerNow = serverMs + (t1 - t0) / 2;
+        return { offset: estimatedServerNow - t1, rtt: t1 - t0,
+                 coarse: !!src.coarse };
+      })
+      .catch(function(err){
+        if (timer) clearTimeout(timer);
+        throw err;
+      });
+  }
+  function setSyncStatus(text, cls){
+    var el = $("syncStatus");
+    el.textContent = text;
+    el.className = "sync" + (cls ? " " + cls : "");
+  }
+  function syncTime(){
+    if (syncing || !window.fetch) return;
+    syncing = true;
+    var btn = $("syncBtn");
+    btn.disabled = true;
+    btn.textContent = "🕐 校時中…";
+    if (!lastSyncAt) setSyncStatus("🕐 聯網校時中…", "");
+    var jobs = TIME_SOURCES.map(function(src){
+      return fetchSource(src).then(
+        function(v){ return { ok:true, value:v }; },
+        function(){ return { ok:false }; });
+    });
+    Promise.all(jobs).then(function(results){
+      syncing = false;
+      btn.disabled = false;
+      btn.textContent = "🕐 重新校時";
+      var good = results.filter(function(r){ return r.ok; })
+                        .map(function(r){ return r.value; });
+      var precise = good.filter(function(v){ return !v.coarse; });
+      var offsets = (precise.length ? precise : good)
+                      .map(function(v){ return v.offset; })
+                      .sort(function(a,b){ return a-b; });
+      if (!offsets.length){
+        if (lastSyncAt){
+          setSyncStatus("⚠️ 重新校時失敗，沿用上次校時結果", "fail");
+        } else {
+          timeOffset = 0;
+          setSyncStatus("⚠️ 無法聯網校時，使用裝置時間", "fail");
+        }
+        return;
+      }
+      // Median of the sources, so one bad answer cannot skew the clock.
+      var mid = Math.floor(offsets.length / 2);
+      timeOffset = offsets.length % 2
+        ? offsets[mid]
+        : (offsets[mid-1] + offsets[mid]) / 2;
+      lastSyncAt = Date.now();
+      var tp = taipeiParts(correctedNow());
+      var stamp = pad(tp.hour) + ":" + pad(tp.minute) + ":" + pad(tp.second);
+      var diffText;
+      if (Math.abs(timeOffset) < 100){
+        diffText = "與裝置時間一致";
+      } else if (timeOffset > 0){
+        diffText = "裝置慢了 " + (timeOffset/1000).toFixed(1) + " 秒，已修正";
+      } else {
+        diffText = "裝置快了 " + (-timeOffset/1000).toFixed(1) + " 秒，已修正";
+      }
+      setSyncStatus("✅ 已聯網校時 · " + diffText + " · " + stamp + " 校時", "ok");
+      tick();
+    });
+  }
+
+  /* ---------- countdown (anchored to Taiwan time, UTC+8) ---------- */
+  var TP_OFF = 8*3600000;
+  var tpFmt = new Intl.DateTimeFormat("en-GB", {timeZone:"Asia/Taipei",
+    year:"numeric", month:"numeric", day:"numeric",
+    hour:"numeric", minute:"numeric", second:"numeric", hourCycle:"h23"});
+  function taipeiParts(nowMs){
+    var p = {};
+    tpFmt.formatToParts(new Date(nowMs)).forEach(function(part){
+      if (part.type !== "literal") p[part.type] = parseInt(part.value, 10);
+    });
+    return p;
+  }
+  function setNum(id, val){
+    var el = $(id);
+    if (el.textContent !== val){
+      el.textContent = val;
+      if (!reduced){
+        el.classList.remove("tick");
+        void el.offsetWidth;
+        el.classList.add("tick");
+      }
+    }
+  }
+  var celebratedYear = null, lastBig = null;
+  function tick(){
+    var nowMs = correctedNow();
+    var tp = taipeiParts(nowMs);
+    var y = tp.year;
+    var target = Date.UTC(y+1, 0, 1) - TP_OFF;
+    var diff = target - nowMs;
+
+    $("thisYear").textContent = y;
+    $("nextYear").textContent = y+1;
+    $("h1Year").textContent = y+1;
+    $("targetText").textContent = "距離台灣時間 " + (y+1) + " 年 1 月 1 日零時還有";
+
+    var totalSec = Math.floor(diff/1000);
+    setNum("d", pad(Math.floor(totalSec/86400)));
+    setNum("h", pad(Math.floor(totalSec%86400/3600)));
+    setNum("m", pad(Math.floor(totalSec%3600/60)));
+    setNum("s", pad(totalSec%60));
+
+    $("clock").textContent = pad(tp.hour)+":"+pad(tp.minute)+":"+pad(tp.second);
+    var weekday = new Date(Date.UTC(y, tp.month-1, tp.day)).getUTCDay();
+    $("today").textContent = y+" 年 "+tp.month+" 月 "+tp.day+" 日（週"+WEEK[weekday]+"）";
+
+    var yearStart = Date.UTC(y,0,1)-TP_OFF, yearEnd = Date.UTC(y+1,0,1)-TP_OFF;
+    var pct = (nowMs-yearStart)/(yearEnd-yearStart)*100;
+    $("progLabel").textContent = y+" 年已走完";
+    $("progPct").textContent = pct.toFixed(2)+"%";
+    $("progBar").style.width = pct+"%";
+
+    var big = $("bigcount");
+    if (diff <= 10000 && diff > 0){
+      var n = Math.ceil(diff/1000);
+      if (n !== lastBig){
+        lastBig = n;
+        big.textContent = n;
+        if (!reduced){
+          big.classList.remove("pop");
+          void big.offsetWidth;
+          big.classList.add("pop");
+        }
+      }
+      big.classList.add("show");
+    } else {
+      big.classList.remove("show");
+      lastBig = null;
+    }
+
+    var jan1 = Date.UTC(y,0,1) - TP_OFF;
+    var sinceNewYear = nowMs - jan1;
+    var cel = $("celebrate");
+    if (sinceNewYear >= 0 && sinceNewYear < 3600000){
+      cel.textContent = "🎉 " + y + " 年新年快樂！";
+      cel.classList.add("show");
+      if (celebratedYear !== y){
+        celebratedYear = y;
+        volley(18);
+      }
+    } else {
+      cel.classList.remove("show");
+    }
+
+    tickCities(nowMs, tp);
+  }
+
+  /* ---------- sky: stars, gold dust, fireworks ---------- */
+  var canvas = $("sky"), ctx = canvas.getContext("2d");
+  var W=0,H=0,S=1, rockets=[], sparks=[], stars=[], dust=[];
+  var fwOn = !reduced;
+  var COLORS = ["#f2c14e","#ff6b81","#5fe3c0","#8ecbff","#c9a7ff","#ffb26b","#ffffff","#ffe9a8"];
+
+  function seedSky(){
+    stars = []; dust = [];
+    var n = Math.round(Math.min(560, W*H/9000));
+    for (var i=0;i<n;i++){
+      stars.push({x:Math.random()*W, y:Math.random()*H*0.85,
+        r:(0.5+Math.random()*1.5)*S, ph:Math.random()*Math.PI*2,
+        sp:0.4+Math.random()*1.4, gold:Math.random()<0.3});
+    }
+    for (var j=0;j<Math.round(46*S);j++){
+      dust.push({x:Math.random()*W, y:Math.random()*H,
+        r:(0.8+Math.random()*2.1)*S, vy:-(0.12+Math.random()*0.35)*S,
+        vx:(Math.random()-0.5)*0.18*S, ph:Math.random()*Math.PI*2});
+    }
+  }
+  function resize(){
+    W = window.innerWidth; H = window.innerHeight;
+    // Render the sky at true device pixels, up to a full 4K (3840x2160) frame.
+    var dpr = Math.min(window.devicePixelRatio||1, 3);
+    var maxPx = 3840*2160;
+    if (W*H*dpr*dpr > maxPx) dpr = Math.sqrt(maxPx/(W*H));
+    if (dpr < 1) dpr = 1;
+    canvas.width = Math.round(W*dpr); canvas.height = Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    // Particle scale relative to a 1080p screen, so bursts fill a 4K frame.
+    S = Math.max(1, Math.min(2, Math.min(W/1920, H/1080)));
+    seedSky();
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  function launch(x){
+    rockets.push({
+      x: x!=null ? x : W*(0.10+Math.random()*0.80),
+      y: H+6,
+      vy: -(H*0.011 + Math.random()*H*0.0045),
+      vx: (Math.random()-0.5)*0.7*S,
+      targetY: H*(0.12+Math.random()*0.36),
+      color: COLORS[Math.floor(Math.random()*COLORS.length)],
+      trail: []
+    });
+  }
+  function explode(r){
+    var kind = Math.random();
+    var i, a, sp;
+    if (kind < 0.28){
+      // double ring
+      [2.1, 4.3].forEach(function(speed, ring){
+        var count = ring ? 64 : 40;
+        for (i=0;i<count;i++){
+          a = (i/count)*Math.PI*2 + ring*0.05;
+          sparks.push({x:r.x,y:r.y,vx:Math.cos(a)*speed*S,vy:Math.sin(a)*speed*S,
+            life:1,decay:0.009+Math.random()*0.006,
+            color:ring?r.color:"#ffffff",size:(1.5+Math.random()*1.4)*S,grav:0.028*S,tw:0});
+        }
+      });
+    } else if (kind < 0.55){
+      // willow: slow golden rain
+      for (i=0;i<95;i++){
+        a = Math.random()*Math.PI*2; sp = (0.8+Math.random()*3.1)*S;
+        sparks.push({x:r.x,y:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-0.6*S,
+          life:1,decay:0.0045+Math.random()*0.005,
+          color:Math.random()<0.7?"#f2c14e":r.color,size:(1.3+Math.random()*1.5)*S,grav:0.045*S,tw:1});
+      }
+    } else {
+      // classic burst with glitter
+      var n = 85 + Math.floor(Math.random()*60);
+      for (i=0;i<n;i++){
+        a = Math.random()*Math.PI*2; sp = (1+Math.random()*5.0)*S;
+        sparks.push({x:r.x,y:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,
+          life:1,decay:0.007+Math.random()*0.012,
+          color:Math.random()<0.18?"#ffffff":r.color,
+          size:(1.4+Math.random()*1.9)*S,grav:0.035*S,tw:Math.random()<0.4?1:0});
+      }
+    }
+    // flash core
+    sparks.push({x:r.x,y:r.y,vx:0,vy:0,life:1,decay:0.09,
+      color:"#ffffff",size:16*S,grav:0,tw:0,flash:true});
+  }
+  function volley(n){
+    if (!fwOn) return;
+    for (var i=0;i<n;i++){
+      (function(i){ setTimeout(function(){ launch(); }, i*200); })(i);
+    }
+  }
+
+  var lastLaunch = 0;
+  function frame(t){
+    ctx.clearRect(0,0,W,H);
+    var i, r, p, s;
+
+    // twinkling stars
+    for (i=0;i<stars.length;i++){
+      s = stars[i];
+      var a = reduced ? 0.55 : 0.30 + 0.55*Math.abs(Math.sin(t*0.001*s.sp + s.ph));
+      ctx.globalAlpha = a;
+      ctx.fillStyle = s.gold ? "#ffe9a8" : "#e8eeff";
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fill();
+      if (s.r > 1.55*S){
+        ctx.globalAlpha = a*0.5;
+        ctx.fillRect(s.x-s.r*3.2, s.y-0.5*S, s.r*6.4, S);
+        ctx.fillRect(s.x-0.5*S, s.y-s.r*3.2, S, s.r*6.4);
+      }
+    }
+    // rising gold dust
+    if (!reduced){
+      for (i=0;i<dust.length;i++){
+        p = dust[i];
+        p.y += p.vy; p.x += p.vx + Math.sin(t*0.001 + p.ph)*0.15;
+        if (p.y < -6){ p.y = H+6; p.x = Math.random()*W; }
+        if (p.x < -6) p.x = W+6; else if (p.x > W+6) p.x = -6;
+        ctx.globalAlpha = 0.16 + 0.30*Math.abs(Math.sin(t*0.0016 + p.ph));
+        ctx.fillStyle = "#f2c14e";
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+      }
+    }
+
+    if (fwOn && t-lastLaunch > 1150+Math.random()*850){
+      lastLaunch = t;
+      if (Math.random()<0.82) launch();
+      if (Math.random()<0.22) setTimeout(launch, 260);
+    }
+    ctx.globalCompositeOperation = "lighter";
+    for (i=rockets.length-1;i>=0;i--){
+      r = rockets[i];
+      r.trail.push({x:r.x, y:r.y});
+      if (r.trail.length > 14) r.trail.shift();
+      r.x += r.vx; r.y += r.vy; r.vy += 0.045*S;
+      for (var k=0;k<r.trail.length;k++){
+        ctx.globalAlpha = (k/r.trail.length)*0.5;
+        ctx.fillStyle = r.color;
+        ctx.beginPath();
+        ctx.arc(r.trail[k].x, r.trail[k].y, (1.7*(k/r.trail.length)+0.4)*S, 0, Math.PI*2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 0.95; ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(r.x, r.y, 2.3*S, 0, Math.PI*2); ctx.fill();
+      if (r.y <= r.targetY || r.vy >= -1){
+        explode(r); rockets.splice(i,1);
+      }
+    }
+    for (i=sparks.length-1;i>=0;i--){
+      p = sparks[i];
+      p.x += p.vx; p.y += p.vy;
+      p.vx *= 0.985; p.vy = p.vy*0.985 + p.grav;
+      p.life -= p.decay;
+      if (p.life <= 0){ sparks.splice(i,1); continue; }
+      var alpha = Math.max(p.life,0);
+      if (p.tw && !reduced) alpha *= 0.45 + 0.55*Math.abs(Math.sin(t*0.02 + p.x));
+      ctx.globalAlpha = p.flash ? alpha*0.35 : alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.flash ? p.size*(1.6-p.life) : p.size, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ---------- controls ---------- */
+  var fwBtn = $("fwBtn");
+  function syncFwBtn(){ fwBtn.setAttribute("aria-pressed", fwOn ? "true" : "false"); }
+  syncFwBtn();
+  fwBtn.addEventListener("click", function(){
+    fwOn = !fwOn;
+    if (!fwOn){ rockets=[]; sparks=[]; }
+    syncFwBtn();
+  });
+  $("burstBtn").addEventListener("click", function(){
+    if (!fwOn){ fwOn = true; syncFwBtn(); }
+    launch(); setTimeout(launch,150); setTimeout(launch,320);
+  });
+  document.addEventListener("pointerdown", function(e){
+    if (e.target.closest("button")) return;
+    if (fwOn) launch(e.clientX);
+  });
+
+  $("syncBtn").addEventListener("click", syncTime);
+  window.addEventListener("online", syncTime);
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden && Date.now() - lastSyncAt > 60000) syncTime();
+  });
+  setInterval(syncTime, 5*60*1000);
+
+  tick();
+  syncTime();
+  setInterval(tick, 200);
+  setTimeout(function(){ volley(4); }, 450);
+})();
+</script>
+</body>
+</html>
