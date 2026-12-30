@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:,">
 <title>跨年倒數計時</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -369,6 +372,30 @@
   body.ratio43 .controls{margin-top:2.6cqw}
   body.ratio43 button{font-size:1.4cqw;padding:1.1cqw 2.8cqw}
 
+  /* ---------- fullscreen (projection) mode ---------- */
+  body.fs{overflow:hidden}
+  body.fs main{height:100dvh;padding:0;display:flex;align-items:center;justify-content:center}
+  body.fs section,body.fs .foot{display:none}
+  body.fs .hero{width:min(100vw,calc(100dvh * 16 / 9));border-radius:0;border:none;box-shadow:none}
+  body.fs.ratio43 .hero{width:min(100vw,calc(100dvh * 4 / 3))}
+  body.fs:not(.stage) .hero{
+    width:100vw;height:100dvh;max-width:none;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  body.fs .controls{transition:opacity .45s ease}
+  body.fs.controls-hidden{cursor:none}
+  body.fs.controls-hidden .controls{opacity:0;pointer-events:none}
+  #fsHint{
+    position:fixed;left:50%;z-index:6;max-width:min(92vw,560px);
+    bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);opacity:0;pointer-events:none;
+    padding:14px 22px;border-radius:18px;text-align:center;
+    border:1px solid var(--line);background:rgba(5,8,28,.88);color:var(--ink);
+    font-size:15px;font-weight:700;line-height:1.6;
+    box-shadow:var(--shadow);transition:opacity .35s ease,transform .35s ease;
+  }
+  #fsHint.show{opacity:1;transform:translate(-50%,0)}
+
   @media (prefers-reduced-motion: reduce){
     .bar i{transition:none}
     .bar i::after,.unit::after,h1 .next{animation:none}
@@ -385,6 +412,7 @@
   </svg>
 </div>
 <div id="bigcount" aria-hidden="true"></div>
+<div id="fsHint" role="status"></div>
 <main>
   <div class="hero">
     <span class="corner tl">✦</span><span class="corner tr">✦</span>
@@ -417,6 +445,7 @@
       <button id="syncBtn" type="button">🕐 重新校時</button>
       <button id="ratioBtn" type="button" aria-pressed="false">🖥️ 16:9</button>
       <button id="ipadBtn" type="button" aria-pressed="false">📱 iPad 4:3</button>
+      <button id="fsBtn" type="button" aria-pressed="false">⛶ 全螢幕</button>
     </div>
   </div>
 
@@ -907,6 +936,97 @@
   });
   ipadBtn.addEventListener("click", function(){
     setStage(stageMode === "43" ? "off" : "43");
+  });
+
+  /* ---------- fullscreen for projection (Apple TV mirroring etc.) ----------
+     Uses the Fullscreen API where available (iPad / desktop Safari,
+     Chrome). iPhone Safari has no element fullscreen, so there it falls
+     back to a fill-the-viewport mode and explains the home-screen route.
+     Controls fade out after 3s idle; move / tap to bring them back. */
+  var fsBtn = $("fsBtn"), fsHint = $("fsHint");
+  var nativeFs = false, wakeLock = null, hideTimer = null, hintTimer = null;
+  function showHint(msg){
+    fsHint.textContent = msg;
+    fsHint.classList.add("show");
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(function(){ fsHint.classList.remove("show"); }, 8000);
+  }
+  function pokeControls(){
+    document.body.classList.remove("controls-hidden");
+    clearTimeout(hideTimer);
+    if (document.body.classList.contains("fs")){
+      hideTimer = setTimeout(function(){
+        document.body.classList.add("controls-hidden");
+      }, 3000);
+    }
+  }
+  function keepAwake(){
+    if (navigator.wakeLock && !wakeLock){
+      navigator.wakeLock.request("screen").then(function(lock){
+        wakeLock = lock;
+        lock.addEventListener("release", function(){ wakeLock = null; });
+      }).catch(function(){});
+    }
+  }
+  function enterFsUI(){
+    if (stageMode === "off"){
+      var r = window.innerWidth / Math.max(window.innerHeight, 1);
+      if (r >= 1.6) setStage("169");
+      else if (r >= 1.15) setStage("43");
+    }
+    document.body.classList.add("fs");
+    fsBtn.textContent = "⛶ 退出全螢幕";
+    fsBtn.setAttribute("aria-pressed", "true");
+    pokeControls();
+    keepAwake();
+    resize();
+  }
+  function exitFsUI(){
+    document.body.classList.remove("fs", "controls-hidden");
+    clearTimeout(hideTimer);
+    fsBtn.textContent = "⛶ 全螢幕";
+    fsBtn.setAttribute("aria-pressed", "false");
+    if (wakeLock){ wakeLock.release().catch(function(){}); wakeLock = null; }
+    resize();
+  }
+  fsBtn.addEventListener("click", function(){
+    if (document.body.classList.contains("fs")){
+      if (document.fullscreenElement && document.exitFullscreen){
+        document.exitFullscreen().catch(function(){});
+      } else if (document.webkitFullscreenElement && document.webkitExitFullscreen){
+        document.webkitExitFullscreen();
+      }
+      exitFsUI();
+      return;
+    }
+    var el = document.documentElement;
+    var req = el.requestFullscreen || el.webkitRequestFullscreen;
+    enterFsUI();
+    if (!req){
+      showHint("這台裝置的瀏覽器不支援全螢幕（iPhone Safari 限制）。" +
+        "用 Safari 分享 →「加入主畫面」，再從主畫面圖示開啟，就沒有瀏覽器列，投影到 Apple TV 也是滿版。");
+      return;
+    }
+    try {
+      var p = req.call(el);
+      if (p && p.catch) p.catch(function(){
+        showHint("瀏覽器擋下了全螢幕，先用滿版模式顯示。" +
+          "用 Safari 分享 →「加入主畫面」開啟可完全沒有瀏覽器列。");
+      });
+    } catch (e) { /* fill-viewport mode already applied */ }
+  });
+  function onFsChange(){
+    var active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    if (active){ nativeFs = true; resize(); }
+    else if (nativeFs){ nativeFs = false; exitFsUI(); }
+  }
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  document.addEventListener("pointermove", function(){
+    if (document.body.classList.contains("fs")) pokeControls();
+  });
+  document.addEventListener("pointerdown", function(){
+    if (document.body.classList.contains("fs")) pokeControls();
   });
 
   $("syncBtn").addEventListener("click", syncTime);
