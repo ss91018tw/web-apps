@@ -176,11 +176,24 @@ function initApp() {
     for (var i = 0; i < 3; i++) d += i < holy ? '●' : '○';
     return d;
   }
-  function setIsland(main, sub, expandMs) {
+  var islandActions = [];
+  function renderIslandActions() {
+    var box = $('island-actions');
+    box.innerHTML = '';
+    islandActions.forEach(function (a) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = a.label;
+      b.addEventListener('click', function (ev) { ev.stopPropagation(); a.fn(); });
+      box.appendChild(b);
+    });
+  }
+  function setIsland(main, sub, expandMs, actions) {
     var el = $('island');
     if (!el) return;
     $('island-main').textContent = main;
     $('island-sub').textContent = sub || '';
+    islandActions = actions || [];
+    renderIslandActions();
     el.classList.toggle('is-shaking', main.indexOf('搖籤中') !== -1);
     if (expandMs) {
       el.classList.add('is-expanded');
@@ -193,9 +206,12 @@ function initApp() {
   function islandIdle() {
     var s = DATA[sel.system];
     setIsland((s.deity || s.name) + '・' + sel.topic,
-      sel.question ? '「' + sel.question + '」' : '點島回求籤，展開看問題與進度');
+      sel.question ? '「' + sel.question + '」' : '點島展開看問題與進度', 0, [
+        { label: '再求一籤', fn: function () { show('home'); var q = $('question-input'); if (q) q.focus(); } },
+        { label: '看紀錄', fn: function () { renderRecords(); show('records'); } }
+      ]);
   }
-  $('island').addEventListener('click', function () {
+  $('island-head').addEventListener('click', function () {
     var el = $('island');
     islandExpandedByUser = !el.classList.contains('is-expanded');
     el.classList.toggle('is-expanded', islandExpandedByUser);
@@ -216,7 +232,9 @@ function initApp() {
     window.scrollTo(0, 0);
     if (name !== 'flow' && name !== 'home' && flow && flow.saved && flow.current) {
       setIsland('第 ' + flow.current + ' 籤',
-        (sel.question ? '「' + sel.question + '」・' : '') + sel.topic);
+        (sel.question ? '「' + sel.question + '」・' : '') + sel.topic, 0, [
+          { label: '回到籤紙', fn: function () { renderPaperPage(); } }
+        ]);
     }
   }
   document.querySelectorAll('.nav-btn').forEach(function (b) {
@@ -469,7 +487,9 @@ function initApp() {
           $('dots-slot').innerHTML = dotsHTML(flow.holy);
           if (flow.holy >= 3) {
             setIsland('三聖筊定籤・第 ' + flow.current + ' 籤',
-              sel.question ? '「' + sel.question + '」・' + sel.topic : sel.topic, 3200);
+              sel.question ? '「' + sel.question + '」・' + sel.topic : sel.topic, 3200, [
+                { label: '查看籤紙', fn: function () { renderPaperPage(); } }
+              ]);
             $('result-slot').innerHTML = resultHTML(result,
               '連三聖筊！第 ' + flow.current + ' 籤已定籤，感謝神明指點。');
             $('action-slot').innerHTML =
@@ -591,7 +611,20 @@ function initApp() {
       '<button type="button" class="btn btn-ghost" id="act-home">回首頁</button></div>';
     show('flow');
     setIsland('第 ' + flow.current + ' 籤' + (stick.grade ? '・' + stick.grade : ''),
-      (sel.question ? '「' + sel.question + '」・' : '') + sel.topic);
+      (sel.question ? '「' + sel.question + '」・' : '') + sel.topic, 0, [
+        { label: '標記已應驗', fn: function () {
+            var arr = loadRecords();
+            for (var i = 0; i < arr.length; i++) {
+              if (arr[i].system === sel.system && arr[i].number === flow.current) { arr[i].fulfilled = true; break; }
+            }
+            saveRecords(arr);
+            setIsland('第 ' + flow.current + ' 籤・已應驗', '記得答謝還願', 2600);
+          } },
+        { label: '附近廟宇', fn: function () {
+            templeState.cat = sel.system; templeState.shown = 60;
+            show('temples'); renderTemples();
+          } }
+      ]);
     $('act-records').addEventListener('click', function () { renderRecords(); show('records'); });
     $('act-home').addEventListener('click', function () {
       sel.question = ''; clearQuestionInput(); flow = null; islandIdle(); show('home');

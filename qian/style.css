@@ -474,3 +474,12 @@ body{overflow-x:clip}
   .topbar{padding-top:calc(44px + env(safe-area-inset-top))}
   .island{padding:5px 14px}.island-main{font-size:13px}
 }
+
+.island-head{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;
+  color:inherit;font:inherit;cursor:pointer;padding:0;max-width:100%}
+.island-actions{display:none;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.island.is-expanded .island-actions{display:flex}
+.island-actions button{background:rgba(217,164,65,.16);border:1px solid rgba(217,164,65,.6);
+  color:#f6dd9a;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.island-actions button:active{background:rgba(217,164,65,.35)}
