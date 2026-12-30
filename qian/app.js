@@ -183,7 +183,7 @@ function initApp() {
     islandActions.forEach(function (a) {
       var b = document.createElement('button');
       b.type = 'button'; b.textContent = a.label;
-      b.addEventListener('click', function (ev) { ev.stopPropagation(); a.fn(); });
+      b.addEventListener('click', function (ev) { ev.stopPropagation(); collapseIsland(); a.fn(); });
       box.appendChild(b);
     });
   }
@@ -198,9 +198,7 @@ function initApp() {
     if (expandMs) {
       el.classList.add('is-expanded');
       clearTimeout(islandTimer);
-      islandTimer = setTimeout(function () {
-        if (!islandExpandedByUser) el.classList.remove('is-expanded');
-      }, expandMs);
+      islandTimer = setTimeout(function () { el.classList.remove('is-expanded'); }, expandMs);
     }
   }
   function islandIdle() {
@@ -211,11 +209,20 @@ function initApp() {
         { label: '看紀錄', fn: function () { renderRecords(); show('records'); } }
       ]);
   }
-  $('island-head').addEventListener('click', function () {
+  function collapseIsland() {
+    islandExpandedByUser = false;
+    clearTimeout(islandTimer);
+    $('island').classList.remove('is-expanded');
+  }
+  /* 點島的任何地方（按鈕除外）展開/收起；展開後 5 秒自動收回，好收 */
+  $('island').addEventListener('click', function (ev) {
+    if (ev.target.closest('.island-actions button')) return;
     var el = $('island');
-    islandExpandedByUser = !el.classList.contains('is-expanded');
-    el.classList.toggle('is-expanded', islandExpandedByUser);
-    if (!flow || flow.saved) show('home');
+    if (el.classList.contains('is-expanded')) { collapseIsland(); return; }
+    islandExpandedByUser = true;
+    el.classList.add('is-expanded');
+    clearTimeout(islandTimer);
+    islandTimer = setTimeout(collapseIsland, 5000);
   });
 
   /* ---------- 畫面切換 ---------- */

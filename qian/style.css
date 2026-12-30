@@ -483,3 +483,7 @@ body{overflow-x:clip}
   color:#f6dd9a;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer;
   -webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .island-actions button:active{background:rgba(217,164,65,.35)}
+
+.island{cursor:pointer}
+.island-head{padding:2px 6px}
+.island.is-expanded .island-head::after{content:'⌃ 點島收起';font-size:11px;color:#c9a45c;letter-spacing:.15em}
