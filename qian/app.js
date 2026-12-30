@@ -295,27 +295,30 @@ function initApp() {
 
   /* ---------- 筊杯圖 ---------- */
   function cupSVG(face) {
-    var outline = 'M14 22 Q52 -4 90 22 Q84 84 52 106 Q20 84 14 22 Z';
+    var shadow = '<ellipse cx="80" cy="74" rx="60" ry="9" fill="rgba(90,50,20,.25)"/>';
     if (face === 'flat') {
-      return '<svg viewBox="0 0 104 118" aria-hidden="true">' +
-        '<path d="' + outline + '" fill="#e9c98a" stroke="#8a5f14" stroke-width="3"/>' +
-        '<ellipse cx="52" cy="27" rx="33" ry="13" fill="#fff3d6" stroke="#b98a2e" stroke-width="2.5"/>' +
-        '<path d="M24 58 Q52 76 80 58" fill="none" stroke="#b98a2e" stroke-width="2.5"/></svg>';
+      return '<svg viewBox="0 0 160 90" aria-hidden="true">' + shadow +
+        '<path d="M14 24 Q80 82 146 24 Q80 38 14 24 Z" fill="#c0392b" stroke="#d9a441" stroke-width="2.5"/>' +
+        '<ellipse cx="80" cy="24" rx="66" ry="9" fill="#e08a76" stroke="#d9a441" stroke-width="2"/>' +
+        '<path d="M40 52 Q80 66 120 52" fill="none" stroke="rgba(255,220,180,.55)" stroke-width="2.5"/></svg>';
     }
     if (face === 'convex') {
-      return '<svg viewBox="0 0 104 118" aria-hidden="true">' +
-        '<path d="' + outline + '" fill="#a31d14" stroke="#5c0d0a" stroke-width="3"/>' +
-        '<path d="M52 8 Q66 52 52 104" fill="none" stroke="#7a120e" stroke-width="4"/>' +
-        '<ellipse cx="38" cy="42" rx="11" ry="24" fill="rgba(255,190,120,.5)" transform="rotate(-14 38 42)"/></svg>';
+      return '<svg viewBox="0 0 160 90" aria-hidden="true">' + shadow +
+        '<path d="M14 66 Q80 -8 146 66 Q80 80 14 66 Z" fill="#c0392b" stroke="#d9a441" stroke-width="2.5"/>' +
+        '<ellipse cx="58" cy="34" rx="26" ry="10" fill="rgba(255,190,150,.5)" transform="rotate(-16 58 34)"/></svg>';
     }
-    return '<svg viewBox="0 0 104 118" aria-hidden="true">' +
-      '<path d="' + outline + '" fill="#7a120e" stroke="#d9a441" stroke-width="3"/>' +
-      '<text x="52" y="72" text-anchor="middle" font-size="34" font-weight="bold" fill="#f6dd9a" font-family="serif">福</text></svg>';
+    return '<svg viewBox="0 0 160 90" aria-hidden="true">' + shadow +
+      '<path d="M14 24 Q80 82 146 24 Q80 38 14 24 Z" fill="#a31d14" stroke="#d9a441" stroke-width="2.5"/>' +
+      '<ellipse cx="80" cy="24" rx="66" ry="9" fill="#7a120e" stroke="#d9a441" stroke-width="2"/>' +
+      '<text x="80" y="58" text-anchor="middle" font-size="24" font-weight="bold" fill="#f6dd9a" font-family="serif">福</text></svg>';
+  }
+  function cupWrap(face, side) {
+    var label = face === 'flat' ? '平' : face === 'convex' ? '凸' : '';
+    return '<div class="cup cup-' + side + '">' + cupSVG(face) +
+      (label ? '<span class="cup-label">' + label + '</span>' : '') + '</div>';
   }
   function cupsHTML(faces) {
-    return '<div class="cups" id="cups">' +
-      '<div class="cup cup-left">' + cupSVG(faces[0]) + '</div>' +
-      '<div class="cup cup-right">' + cupSVG(faces[1]) + '</div></div>';
+    return '<div class="cups" id="cups">' + cupWrap(faces[0], 'left') + cupWrap(faces[1], 'right') + '</div>';
   }
   var CUP_INFO = {
     sheng: { name: '聖筊', good: true },
@@ -328,8 +331,7 @@ function initApp() {
     if (flow && flow.busy) return;
     if (flow) flow.busy = true;
     var cups = $('cups');
-    cups.innerHTML = '<div class="cup cup-left">' + cupSVG('idle') + '</div>' +
-      '<div class="cup cup-right">' + cupSVG('idle') + '</div>';
+    cups.innerHTML = cupWrap('idle', 'left') + cupWrap('idle', 'right');
     /* 強制重排，讓動畫每次都重新播放 */
     void cups.offsetWidth;
     cups.classList.add('is-throwing');
@@ -337,8 +339,7 @@ function initApp() {
     var faces = cupFaces(result);
     setTimeout(function () {
       cups.classList.remove('is-throwing');
-      cups.innerHTML = '<div class="cup cup-left">' + cupSVG(faces[0]) + '</div>' +
-        '<div class="cup cup-right">' + cupSVG(faces[1]) + '</div>';
+      cups.innerHTML = cupWrap(faces[0], 'left') + cupWrap(faces[1], 'right');
       if (flow) flow.busy = false;
       onSettle(result);
     }, CUP_MS);

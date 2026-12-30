@@ -487,3 +487,34 @@ body{overflow-x:clip}
 .island{cursor:pointer}
 .island-head{padding:2px 6px}
 .island.is-expanded .island-head::after{content:'⌃ 點島收起';font-size:11px;color:#c9a45c;letter-spacing:.15em}
+
+/* 統一照 APK 版樣子（2026-12-31 使用者決定） */
+body{background:radial-gradient(ellipse 90% 340px at 50% -60px, rgba(217,164,65,.10), transparent 70%),#2e140d}
+.topbar{background:rgba(46,20,13,.88)}
+.stage{background:#fff6e3;border:1px solid var(--gold);border-radius:28px;
+  padding:30px 14px 22px;margin-top:14px;color:var(--ink);
+  box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.stage-hint{color:var(--ink-soft)}
+.cups{gap:22px;margin-top:10px;padding:10px 0 0}
+.cup{width:min(38vw,168px);height:auto;text-align:center}
+.cup svg{width:100%;height:auto}
+.cup-label{display:block;font-size:30px;font-weight:800;color:var(--ink);margin-top:2px}
+.result-name{font-size:46px;color:#8c1d12;letter-spacing:.18em;text-indent:.18em}
+.result-name.is-good{color:#8c1d12}
+.result-desc{color:var(--ink);font-size:17px}
+.progress-label{color:var(--ink-soft)}
+.progress-dots i{background:rgba(90,50,20,.08)}
+.flow-head{text-align:left;margin:10px 2px 0}
+.flow-head h1{font-family:var(--sans);font-size:27px;font-weight:800;letter-spacing:.06em;color:#f3e2c2}
+.flow-head p{color:#e8cfa0}
+.btn{border-radius:999px}
+.btn-gold{background:#8a5a52;color:#fff3e0;border-color:transparent}
+.btn-ghost{background:#4a2c14;color:#f0d9ae;border-color:transparent}
+.bottom-nav{left:0;right:0;transform:none;width:100%;max-width:none;margin:0;
+  bottom:0;border-radius:0;border:none;border-top:1px solid rgba(217,164,65,.25);
+  background:rgba(38,18,11,.96);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.nav-btn{border-radius:999px;color:#e8cfa0}
+.nav-btn.is-active{background:#6b4a1f;color:#fff3d6}
+.nav-ico{display:flex;align-items:center;justify-content:center}
+.nav-ico svg{width:24px;height:24px}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
