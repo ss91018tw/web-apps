@@ -157,6 +157,11 @@ function initApp() {
       timer = setTimeout(function () { fn.apply(self, args); }, ms);
     };
   }
+  /* 每次求籤結束後清空問題欄，下一次開始是空白的（流程中返回修改不清除） */
+  function clearQuestionInput() {
+    var el = $('question-input');
+    if (el) el.value = '';
+  }
   function stickOf(systemKey, number) {
     var sticks = DATA[systemKey].sticks;
     for (var i = 0; i < sticks.length; i++) if (sticks[i].number === number) return sticks[i];
@@ -384,6 +389,7 @@ function initApp() {
     }
     $('btn-shake').addEventListener('click', shake);
     $('tube').addEventListener('click', shake);
+    $('tube-wrap').addEventListener('click', shake); /* 整個籤筒區塊都能點，一點就觸發 */
   }
 
   /* ---------- 流程四：連三聖筊定籤 ---------- */
@@ -437,7 +443,9 @@ function initApp() {
             flow.current = null; flow.holy = 0;
             renderShake();
           });
-          $('act-home').addEventListener('click', function () { show('home'); });
+          $('act-home').addEventListener('click', function () {
+            sel.question = ''; clearQuestionInput(); show('home');
+          });
         }
       });
     });
@@ -516,6 +524,7 @@ function initApp() {
         question: sel.question, number: flow.current, fulfilled: false
       });
       flow.saved = true;
+      clearQuestionInput(); /* 紀錄已存問題，輸入欄清空給下一次 */
     }
     $('flow-content').innerHTML =
       '<div class="flow-head"><h1>籤紙</h1><p>' + esc(DATA[sel.system].name) + '・' + esc(sel.topic) +
@@ -527,7 +536,9 @@ function initApp() {
       '<button type="button" class="btn btn-ghost" id="act-home">回首頁</button></div>';
     show('flow');
     $('act-records').addEventListener('click', function () { renderRecords(); show('records'); });
-    $('act-home').addEventListener('click', function () { show('home'); });
+    $('act-home').addEventListener('click', function () {
+      sel.question = ''; clearQuestionInput(); show('home');
+    });
   }
 
   /* ---------- 紀錄（localStorage） ---------- */
