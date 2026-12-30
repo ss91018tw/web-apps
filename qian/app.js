@@ -224,6 +224,11 @@ function initApp() {
     clearTimeout(islandTimer);
     islandTimer = setTimeout(collapseIsland, 5000);
   });
+  /* 按島以外任何地方，自動收起 */
+  document.addEventListener('click', function (ev) {
+    var el = $('island');
+    if (el.classList.contains('is-expanded') && !el.contains(ev.target)) collapseIsland();
+  }, true);
 
   /* ---------- 畫面切換 ---------- */
   var VIEWS = ['home', 'flow', 'library', 'detail', 'temples', 'records', 'settings'];
