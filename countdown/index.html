@@ -470,23 +470,32 @@
 
   <section aria-labelledby="liveH">
     <div class="sec-head"><h2 id="liveH"><span class="dia">✦</span>全台灣跨年直播</h2><span class="sec-rule"></span></div>
-    <p class="sec-sub">點縣市開 YouTube 直播搜尋，第一個通常就是官方直播。</p>
-    <div class="controls" style="margin-top:10px">
-      <a href="https://www.youtube.com/results?search_query=2027台北跨年晚會+直播+臺北市政府" target="_blank" rel="noopener"><button type="button">台北101</button></a>
-      <a href="https://www.youtube.com/results?search_query=2027閃耀新北1314跨河煙火+直播" target="_blank" rel="noopener"><button type="button">新北</button></a>
-      <a href="https://www.youtube.com/results?search_query=2027桃園跨年晚會+直播+中視新聞" target="_blank" rel="noopener"><button type="button">桃園</button></a>
-      <a href="https://www.youtube.com/results?search_query=2027宜蘭市跨年晚會+直播" target="_blank" rel="noopener"><button type="button">宜蘭</button></a>
-      <a href="https://www.youtube.com/results?search_query=2027大新竹跨年晚會+直播" target="_blank" rel="noopener"><button type="button">新竹</button></a>
-      <a href="https://www.youtube.com/results?search_query=2027台中最強跨年夜+直播+三立" target="_blank" rel="noopener"><button type="button">台中</button></a>
-      <a href="https://www.youtube.com/results?search_query=2027麗寶跨年演唱會+直播" target="_blank" rel="noopener"><button type="button">麗寶</button></a>
-      <a href="https://www.youtube.com/results?search_query=2027雲林跨年晚會+直播" target="_blank" rel="noopener"><button type="button">雲林</button></a>
-      <a href="https://www.youtube.com/results?search_query=2027劍湖山跨年晚會+直播" target="_blank" rel="noopener"><button type="button">劍湖山</button></a>
-      <a href="https://www.youtube.com/results?search_query=迎接2027嘉義市跨年晚會+直播" target="_blank" rel="noopener"><button type="button">嘉義</button></a>
-      <a href="https://www.youtube.com/results?search_query=2027台南好Young跨年演唱會+直播+TVBS" target="_blank" rel="noopener"><button type="button">台南</button></a>
-      <a href="https://www.youtube.com/results?search_query=2027高雄跨年晚會雄嗨趴+直播+壹電視" target="_blank" rel="noopener"><button type="button">高雄</button></a>
-      <a href="https://www.youtube.com/results?search_query=2027台東跨年晚會+直播+臺東縣政府" target="_blank" rel="noopener"><button type="button">台東</button></a>
-      <a href="https://www.youtube.com/results?search_query=2027花蓮太平洋觀光節跨年演唱會+直播" target="_blank" rel="noopener"><button type="button">花蓮</button></a>
-      <a href="https://news.tvbs.com.tw/entertainment/4072454" target="_blank" rel="noopener"><button type="button">全台直播懶人包</button></a>
+    <p class="sec-sub">點格子開 YouTube 直播，第一個通常就是官方直播。</p>
+    <style>
+      .live-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:16px}
+      .live-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 10px 16px;border-radius:20px;text-decoration:none;color:inherit;background:linear-gradient(160deg,rgba(255,215,130,.16),rgba(255,120,80,.10));border:1px solid rgba(255,215,130,.35)}
+      .live-card:active{transform:scale(.97)}
+      .live-ico{font-size:44px;line-height:1}
+      .live-card b{font-size:19px}
+      .live-card small{opacity:.75}
+      .live-tag{color:#ff5a5a;font-weight:900;font-size:13px}
+    </style>
+    <div class="live-grid">
+      <a class="live-card" href="https://www.youtube.com/results?search_query=2027台北跨年晚會+直播+臺北市政府" target="_blank" rel="noopener"><span class="live-ico">🏙️</span><b>台北101</b><small>19:00–01:00</small><span class="live-tag">● 直播</span></a>
+      <a class="live-card" href="https://www.youtube.com/results?search_query=2027閃耀新北1314跨河煙火+直播" target="_blank" rel="noopener"><span class="live-ico">🌉</span><b>新北跨河煙火</b><small>16:00–21:15</small><span class="live-tag">● 直播</span></a>
+      <a class="live-card" href="https://www.youtube.com/results?search_query=2027桃園跨年晚會+直播+中視新聞" target="_blank" rel="noopener"><span class="live-ico">✈️</span><b>桃園</b><small>19:00–00:30</small><span class="live-tag">● 直播</span></a>
+      <a class="live-card" href="https://www.youtube.com/results?search_query=2027宜蘭市跨年晚會+直播" target="_blank" rel="noopener"><span class="live-ico">♨️</span><b>宜蘭</b><small>19:00–00:30</small><span class="live-tag">● 直播</span></a>
+      <a class="live-card" href="https://www.youtube.com/results?search_query=2027大新竹跨年晚會+直播" target="_blank" rel="noopener"><span class="live-ico">💻</span><b>新竹</b><small>19:00–00:30</small><span class="live-tag">● 直播</span></a>
+      <a class="live-card" href="https://www.youtube.com/results?search_query=2027台中最強跨年夜+直播+三立" target="_blank" rel="noopener"><span class="live-ico">🎡</span><b>台中</b><small>18:00–01:00</small><span class="live-tag">● 直播</span></a>
+      <a class="live-card" href="https://www.youtube.com/results?search_query=2027麗寶跨年演唱會+直播" target="_blank" rel="noopener"><span class="live-ico">🎠</span><b>麗寶</b><small>21:00–01:00</small><span class="live-tag">● 直播</span></a>
+      <a class="live-card" href="https://www.youtube.com/results?search_query=2027雲林跨年晚會+直播" target="_blank" rel="noopener"><span class="live-ico">🌾</span><b>雲林</b><small>19:00–00:40</small><span class="live-tag">● 直播</span></a>
+      <a class="live-card" href="https://www.youtube.com/results?search_query=2027劍湖山跨年晚會+直播" target="_blank" rel="noopener"><span class="live-ico">🎢</span><b>劍湖山</b><small>19:20–00:40</small><span class="live-tag">● 直播</span></a>
+      <a class="live-card" href="https://www.youtube.com/results?search_query=迎接2027嘉義市跨年晚會+直播" target="_blank" rel="noopener"><span class="live-ico">🦃</span><b>嘉義</b><small>18:00–00:30</small><span class="live-tag">● 直播</span></a>
+      <a class="live-card" href="https://www.youtube.com/results?search_query=2027台南好Young跨年演唱會+直播+TVBS" target="_blank" rel="noopener"><span class="live-ico">🏯</span><b>台南</b><small>18:00–00:30</small><span class="live-tag">● 直播</span></a>
+      <a class="live-card" href="https://www.youtube.com/results?search_query=2027高雄跨年晚會雄嗨趴+直播+壹電視" target="_blank" rel="noopener"><span class="live-ico">⚓</span><b>高雄</b><small>19:00–01:00</small><span class="live-tag">● 直播</span></a>
+      <a class="live-card" href="https://www.youtube.com/results?search_query=2027台東跨年晚會+直播+臺東縣政府" target="_blank" rel="noopener"><span class="live-ico">🌊</span><b>台東</b><small>17:30–01:00</small><span class="live-tag">● 直播</span></a>
+      <a class="live-card" href="https://www.youtube.com/results?search_query=2027花蓮太平洋觀光節跨年演唱會+直播" target="_blank" rel="noopener"><span class="live-ico">⛰️</span><b>花蓮</b><small>19:00–00:30</small><span class="live-tag">● 直播</span></a>
+      <a class="live-card" href="https://news.tvbs.com.tw/entertainment/4072454" target="_blank" rel="noopener"><span class="live-ico">📺</span><b>全台懶人包</b><small>15場一次看</small><span class="live-tag">● 直播</span></a>
     </div>
   </section>
 
