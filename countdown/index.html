@@ -494,7 +494,7 @@
       }
       #schedList{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:8px 2px 6px;scrollbar-width:thin;max-width:1100px;margin:0 auto;box-sizing:border-box}
       .sched-item{flex:0 0 auto;display:inline-flex;align-items:center;height:40px;box-sizing:border-box;padding:0 14px;line-height:1;border-radius:999px;border:1px solid rgba(180,130,40,.45);font-size:16px;font-weight:700;white-space:nowrap}
-      .sched-item.now{background:#b32418;color:#fff;border-color:#b32418}
+      .sched-item.cur{background:#b32418;color:#fff;border-color:#b32418}
       .sched-item.past{opacity:.45}
     </style>
     <div id="liveStage">點底下任一縣市<br>直播會在這裡播放</div>
@@ -535,10 +535,10 @@
         list.forEach(function(x,i){
           var hh=Math.floor(x[0]/100)%24,mm=x[0]%100;
           var tm=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;
-          html+='<span class="sched-item'+(i===curIdx?' now':(i<curIdx?' past':''))+'">'+tm+' '+x[1]+'</span>';
+          html+='<span class="sched-item'+(i===curIdx?' cur':(i<curIdx?' past':''))+'">'+tm+' '+x[1]+'</span>';
         });
         document.getElementById('schedList').innerHTML=html;
-        var nowEl=document.querySelector('.sched-item.now');
+        var nowEl=document.querySelector('.sched-item.cur');
         if(nowEl)nowEl.scrollIntoView({block:'nearest',inline:'center'});
       }
       renderSched(); setInterval(renderSched,30000);
