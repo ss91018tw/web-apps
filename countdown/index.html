@@ -492,9 +492,14 @@
         .now-singer{color:#5f2d00} .live-tag{color:#c00000} .live-card{color:#2a1a05} .live-card small{opacity:1;color:#4a3410}
         .live-card{background:linear-gradient(160deg,rgba(255,190,80,.28),rgba(255,120,80,.16));border-color:rgba(160,100,10,.45)}
       }
+      #schedList{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 4px;scrollbar-width:thin}
+      .sched-item{flex:0 0 auto;padding:8px 14px;border-radius:999px;border:1px solid rgba(180,130,40,.45);font-size:16px;font-weight:700;white-space:nowrap}
+      .sched-item.now{background:#b32418;color:#fff;border-color:#b32418}
+      .sched-item.past{opacity:.45}
     </style>
     <div id="liveStage">點底下任一縣市<br>直播會在這裡播放</div>
     <div id="liveNow"></div>
+    <div id="schedList" aria-label="演出節目表"></div>
     <div class="live-row">
       <button type="button" class="live-card" data-vid="CxXm4gmvFmE" data-name="台北101"><span class="live-ico">🏙️</span><b>台北101</b><small>19:00–01:00</small><span class="live-tag">● 直播</span><span class="now-singer">載入中…</span></button>
       <button type="button" class="live-card" data-vid="TpoWVegk_-Q" data-name="新北跨河煙火"><span class="live-ico">🌉</span><b>新北跨河煙火</b><small>19:00–21:15</small><span class="live-tag">● 直播</span><span class="now-singer">載入中…</span></button>
@@ -522,6 +527,22 @@
         });
       }
       updSingers(); setInterval(updSingers,30000);
+      var curVenue='台北101';
+      function renderSched(){
+        var d=new Date(),mins=d.getHours()*60+d.getMinutes(); if(d.getHours()<12)mins+=1440;
+        var list=SCHED[curVenue]||[],html='',curIdx=-1;
+        list.forEach(function(x,i){var t=Math.floor(x[0]/100)*60+(x[0]%100); if(mins>=t)curIdx=i;});
+        list.forEach(function(x,i){
+          var hh=Math.floor(x[0]/100)%24,mm=x[0]%100;
+          var tm=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;
+          html+='<span class="sched-item'+(i===curIdx?' now':(i<curIdx?' past':''))+'">'+tm+' '+x[1]+'</span>';
+        });
+        document.getElementById('schedList').innerHTML=html;
+        var nowEl=document.querySelector('.sched-item.now');
+        if(nowEl)nowEl.scrollIntoView({block:'nearest',inline:'center'});
+      }
+      renderSched(); setInterval(renderSched,30000);
+
       document.querySelectorAll('.live-card').forEach(function(c){
         c.addEventListener('click',function(){
           document.querySelectorAll('.live-card').forEach(function(x){x.classList.remove('on')});
@@ -530,6 +551,7 @@
           stage.style.padding='0';
           stage.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+c.dataset.vid+'?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="直播"></iframe>';
           document.getElementById('liveNow').textContent='● 正在播放：'+c.dataset.name;
+          curVenue=c.dataset.name; renderSched();
           stage.scrollIntoView({behavior:'smooth',block:'center'});
         });
       });
