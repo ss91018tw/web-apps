@@ -470,33 +470,47 @@
 
   <section aria-labelledby="liveH">
     <div class="sec-head"><h2 id="liveH"><span class="dia">✦</span>全台灣跨年直播</h2><span class="sec-rule"></span></div>
-    <p class="sec-sub">點格子開 YouTube 直播，第一個通常就是官方直播。</p>
+    <p class="sec-sub">點格子直接在這裡播放，不跳轉；沒點不會出聲。</p>
     <style>
       .live-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:16px}
-      .live-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 10px 16px;border-radius:20px;text-decoration:none;color:inherit;background:linear-gradient(160deg,rgba(255,215,130,.16),rgba(255,120,80,.10));border:1px solid rgba(255,215,130,.35)}
-      .live-card:active{transform:scale(.97)}
-      .live-ico{font-size:44px;line-height:1}
-      .live-card b{font-size:19px}
-      .live-card small{opacity:.75}
+      .live-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 10px 16px;border-radius:20px;color:inherit;background:linear-gradient(160deg,rgba(255,215,130,.16),rgba(255,120,80,.10));border:1px solid rgba(255,215,130,.35);cursor:pointer;font:inherit}
+      .live-card:active{transform:scale(.97)} .live-card.on{outline:3px solid #ff5a5a}
+      .live-ico{font-size:44px;line-height:1} .live-card b{font-size:19px} .live-card small{opacity:.75}
       .live-tag{color:#ff5a5a;font-weight:900;font-size:13px}
+      #livePlayer{display:none;margin-top:16px;border-radius:20px;overflow:hidden;background:#000}
+      #livePlayer iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
+      #liveNow{font-weight:900;margin-top:10px}
     </style>
+    <div id="liveNow"></div>
+    <div id="livePlayer"></div>
     <div class="live-grid">
-      <a class="live-card" href="https://www.youtube.com/results?search_query=2027台北跨年晚會+直播+臺北市政府" target="_blank" rel="noopener"><span class="live-ico">🏙️</span><b>台北101</b><small>19:00–01:00</small><span class="live-tag">● 直播</span></a>
-      <a class="live-card" href="https://www.youtube.com/results?search_query=2027閃耀新北1314跨河煙火+直播" target="_blank" rel="noopener"><span class="live-ico">🌉</span><b>新北跨河煙火</b><small>16:00–21:15</small><span class="live-tag">● 直播</span></a>
-      <a class="live-card" href="https://www.youtube.com/results?search_query=2027桃園跨年晚會+直播+中視新聞" target="_blank" rel="noopener"><span class="live-ico">✈️</span><b>桃園</b><small>19:00–00:30</small><span class="live-tag">● 直播</span></a>
-      <a class="live-card" href="https://www.youtube.com/results?search_query=2027宜蘭市跨年晚會+直播" target="_blank" rel="noopener"><span class="live-ico">♨️</span><b>宜蘭</b><small>19:00–00:30</small><span class="live-tag">● 直播</span></a>
-      <a class="live-card" href="https://www.youtube.com/results?search_query=2027大新竹跨年晚會+直播" target="_blank" rel="noopener"><span class="live-ico">💻</span><b>新竹</b><small>19:00–00:30</small><span class="live-tag">● 直播</span></a>
-      <a class="live-card" href="https://www.youtube.com/results?search_query=2027台中最強跨年夜+直播+三立" target="_blank" rel="noopener"><span class="live-ico">🎡</span><b>台中</b><small>18:00–01:00</small><span class="live-tag">● 直播</span></a>
-      <a class="live-card" href="https://www.youtube.com/results?search_query=2027麗寶跨年演唱會+直播" target="_blank" rel="noopener"><span class="live-ico">🎠</span><b>麗寶</b><small>21:00–01:00</small><span class="live-tag">● 直播</span></a>
-      <a class="live-card" href="https://www.youtube.com/results?search_query=2027雲林跨年晚會+直播" target="_blank" rel="noopener"><span class="live-ico">🌾</span><b>雲林</b><small>19:00–00:40</small><span class="live-tag">● 直播</span></a>
-      <a class="live-card" href="https://www.youtube.com/results?search_query=2027劍湖山跨年晚會+直播" target="_blank" rel="noopener"><span class="live-ico">🎢</span><b>劍湖山</b><small>19:20–00:40</small><span class="live-tag">● 直播</span></a>
-      <a class="live-card" href="https://www.youtube.com/results?search_query=迎接2027嘉義市跨年晚會+直播" target="_blank" rel="noopener"><span class="live-ico">🦃</span><b>嘉義</b><small>18:00–00:30</small><span class="live-tag">● 直播</span></a>
-      <a class="live-card" href="https://www.youtube.com/results?search_query=2027台南好Young跨年演唱會+直播+TVBS" target="_blank" rel="noopener"><span class="live-ico">🏯</span><b>台南</b><small>18:00–00:30</small><span class="live-tag">● 直播</span></a>
-      <a class="live-card" href="https://www.youtube.com/results?search_query=2027高雄跨年晚會雄嗨趴+直播+壹電視" target="_blank" rel="noopener"><span class="live-ico">⚓</span><b>高雄</b><small>19:00–01:00</small><span class="live-tag">● 直播</span></a>
-      <a class="live-card" href="https://www.youtube.com/results?search_query=2027台東跨年晚會+直播+臺東縣政府" target="_blank" rel="noopener"><span class="live-ico">🌊</span><b>台東</b><small>17:30–01:00</small><span class="live-tag">● 直播</span></a>
-      <a class="live-card" href="https://www.youtube.com/results?search_query=2027花蓮太平洋觀光節跨年演唱會+直播" target="_blank" rel="noopener"><span class="live-ico">⛰️</span><b>花蓮</b><small>19:00–00:30</small><span class="live-tag">● 直播</span></a>
-      <a class="live-card" href="https://news.tvbs.com.tw/entertainment/4072454" target="_blank" rel="noopener"><span class="live-ico">📺</span><b>全台懶人包</b><small>15場一次看</small><span class="live-tag">● 直播</span></a>
+      <button type="button" class="live-card" data-vid="CxXm4gmvFmE" data-name="台北101"><span class="live-ico">🏙️</span><b>台北101</b><small>19:00–01:00</small><span class="live-tag">● 直播</span></button>
+      <button type="button" class="live-card" data-vid="TpoWVegk_-Q" data-name="新北跨河煙火"><span class="live-ico">🌉</span><b>新北跨河煙火</b><small>19:00–21:15</small><span class="live-tag">● 直播</span></button>
+      <button type="button" class="live-card" data-vid="zPhqwstPvJU" data-name="桃園"><span class="live-ico">✈️</span><b>桃園</b><small>19:00–00:30</small><span class="live-tag">● 直播</span></button>
+      <button type="button" class="live-card" data-vid="ZedaDD-tmMY" data-name="宜蘭"><span class="live-ico">♨️</span><b>宜蘭</b><small>19:00–00:30</small><span class="live-tag">● 直播</span></button>
+      <button type="button" class="live-card" data-vid="0ha4RoP9cfY" data-name="新竹"><span class="live-ico">💻</span><b>新竹</b><small>19:00–00:30</small><span class="live-tag">● 直播</span></button>
+      <button type="button" class="live-card" data-vid="ARreFcj_WFk" data-name="台中"><span class="live-ico">🎡</span><b>台中</b><small>19:00–01:00</small><span class="live-tag">● 直播</span></button>
+      <button type="button" class="live-card" data-vid="reytmFj6WWA" data-name="麗寶"><span class="live-ico">🎠</span><b>麗寶</b><small>21:00–01:00</small><span class="live-tag">● 直播</span></button>
+      <button type="button" class="live-card" data-vid="c27msJ61XJM" data-name="劍湖山"><span class="live-ico">🎢</span><b>劍湖山</b><small>19:20–00:40</small><span class="live-tag">● 直播</span></button>
+      <button type="button" class="live-card" data-vid="K40ILwr9-yk" data-name="嘉義"><span class="live-ico">🦃</span><b>嘉義</b><small>18:00–00:30</small><span class="live-tag">● 直播</span></button>
+      <button type="button" class="live-card" data-vid="sKKEEsO1cRU" data-name="台南"><span class="live-ico">🏯</span><b>台南</b><small>18:00–00:30</small><span class="live-tag">● 直播</span></button>
+      <button type="button" class="live-card" data-vid="QpAJGpK2OU0" data-name="高雄"><span class="live-ico">⚓</span><b>高雄</b><small>18:55–01:00</small><span class="live-tag">● 直播</span></button>
+      <button type="button" class="live-card" data-vid="tE_Ggfhwon0" data-name="台東"><span class="live-ico">🌊</span><b>台東</b><small>17:30–01:00</small><span class="live-tag">● 直播</span></button>
+      <button type="button" class="live-card" data-vid="nKZtpu-kq9U" data-name="花蓮"><span class="live-ico">⛰️</span><b>花蓮</b><small>19:00–00:30</small><span class="live-tag">● 直播</span></button>
     </div>
+    <script>
+      document.querySelectorAll('.live-card').forEach(function(c){
+        c.addEventListener('click',function(){
+          document.querySelectorAll('.live-card').forEach(function(x){x.classList.remove('on')});
+          c.classList.add('on');
+          var box=document.getElementById('livePlayer');
+          box.style.display='block';
+          box.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+c.dataset.vid+'?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="直播"></iframe>';
+          document.getElementById('liveNow').textContent='● 正在播放：'+c.dataset.name;
+          box.scrollIntoView({behavior:'smooth',block:'center'});
+        });
+      });
+    </script>
   </section>
 
   <section aria-labelledby="worldH">
