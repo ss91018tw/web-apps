@@ -470,7 +470,7 @@
 
   <section aria-labelledby="liveH">
     <div class="sec-head"><h2 id="liveH"><span class="dia">✦</span>全台灣跨年直播</h2><span class="sec-rule"></span></div>
-    <p class="sec-sub">上方獨立影片區塊播放；底下左右滑動選縣市，點了才有聲音。</p>
+    <p class="sec-sub">上方獨立影片區塊播放；底下左右滑動選縣市，點了才有聲音。歌手依官方節目表預估，每30秒更新。</p>
     <style>
       #liveStage{margin-top:16px;border-radius:22px;overflow:hidden;background:#000;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#ffd782;font-weight:900;font-size:20px;text-align:center;padding:20px}
       #liveStage iframe{width:100%;height:100%;border:0;display:block}
@@ -480,26 +480,37 @@
       .live-card{flex:0 0 132px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 8px 14px;border-radius:20px;color:inherit;background:linear-gradient(160deg,rgba(255,215,130,.16),rgba(255,120,80,.10));border:1px solid rgba(255,215,130,.35);cursor:pointer;font:inherit}
       .live-card:active{transform:scale(.97)} .live-card.on{outline:3px solid #ff5a5a}
       .live-ico{font-size:40px;line-height:1} .live-card b{font-size:17px;white-space:nowrap} .live-card small{opacity:.75;white-space:nowrap}
-      .live-tag{color:#ff5a5a;font-weight:900;font-size:13px}
+      .live-tag{color:#ff5a5a;font-weight:900;font-size:13px} .now-singer{font-size:13px;font-weight:800;color:#ffd782;white-space:normal;text-align:center;line-height:1.35}
     </style>
     <div id="liveStage">點底下任一縣市<br>直播會在這裡播放</div>
     <div id="liveNow"></div>
     <div class="live-row">
-      <button type="button" class="live-card" data-vid="CxXm4gmvFmE" data-name="台北101"><span class="live-ico">🏙️</span><b>台北101</b><small>19:00–01:00</small><span class="live-tag">● 直播</span></button>
-      <button type="button" class="live-card" data-vid="TpoWVegk_-Q" data-name="新北跨河煙火"><span class="live-ico">🌉</span><b>新北跨河煙火</b><small>19:00–21:15</small><span class="live-tag">● 直播</span></button>
-      <button type="button" class="live-card" data-vid="zPhqwstPvJU" data-name="桃園"><span class="live-ico">✈️</span><b>桃園</b><small>19:00–00:30</small><span class="live-tag">● 直播</span></button>
-      <button type="button" class="live-card" data-vid="ZedaDD-tmMY" data-name="宜蘭"><span class="live-ico">♨️</span><b>宜蘭</b><small>19:00–00:30</small><span class="live-tag">● 直播</span></button>
-      <button type="button" class="live-card" data-vid="0ha4RoP9cfY" data-name="新竹"><span class="live-ico">💻</span><b>新竹</b><small>19:00–00:30</small><span class="live-tag">● 直播</span></button>
-      <button type="button" class="live-card" data-vid="ARreFcj_WFk" data-name="台中"><span class="live-ico">🎡</span><b>台中</b><small>19:00–01:00</small><span class="live-tag">● 直播</span></button>
-      <button type="button" class="live-card" data-vid="reytmFj6WWA" data-name="麗寶"><span class="live-ico">🎠</span><b>麗寶</b><small>21:00–01:00</small><span class="live-tag">● 直播</span></button>
-      <button type="button" class="live-card" data-vid="c27msJ61XJM" data-name="劍湖山"><span class="live-ico">🎢</span><b>劍湖山</b><small>19:20–00:40</small><span class="live-tag">● 直播</span></button>
-      <button type="button" class="live-card" data-vid="K40ILwr9-yk" data-name="嘉義"><span class="live-ico">🦃</span><b>嘉義</b><small>18:00–00:30</small><span class="live-tag">● 直播</span></button>
-      <button type="button" class="live-card" data-vid="sKKEEsO1cRU" data-name="台南"><span class="live-ico">🏯</span><b>台南</b><small>18:00–00:30</small><span class="live-tag">● 直播</span></button>
-      <button type="button" class="live-card" data-vid="QpAJGpK2OU0" data-name="高雄"><span class="live-ico">⚓</span><b>高雄</b><small>18:55–01:00</small><span class="live-tag">● 直播</span></button>
-      <button type="button" class="live-card" data-vid="tE_Ggfhwon0" data-name="台東"><span class="live-ico">🌊</span><b>台東</b><small>17:30–01:00</small><span class="live-tag">● 直播</span></button>
-      <button type="button" class="live-card" data-vid="nKZtpu-kq9U" data-name="花蓮"><span class="live-ico">⛰️</span><b>花蓮</b><small>19:00–00:30</small><span class="live-tag">● 直播</span></button>
+      <button type="button" class="live-card" data-vid="CxXm4gmvFmE" data-name="台北101"><span class="live-ico">🏙️</span><b>台北101</b><small>19:00–01:00</small><span class="live-tag">● 直播</span><span class="now-singer">載入中…</span></button>
+      <button type="button" class="live-card" data-vid="TpoWVegk_-Q" data-name="新北跨河煙火"><span class="live-ico">🌉</span><b>新北跨河煙火</b><small>19:00–21:15</small><span class="live-tag">● 直播</span><span class="now-singer">載入中…</span></button>
+      <button type="button" class="live-card" data-vid="zPhqwstPvJU" data-name="桃園"><span class="live-ico">✈️</span><b>桃園</b><small>19:00–00:30</small><span class="live-tag">● 直播</span><span class="now-singer">載入中…</span></button>
+      <button type="button" class="live-card" data-vid="ZedaDD-tmMY" data-name="宜蘭"><span class="live-ico">♨️</span><b>宜蘭</b><small>19:00–00:30</small><span class="live-tag">● 直播</span><span class="now-singer">載入中…</span></button>
+      <button type="button" class="live-card" data-vid="0ha4RoP9cfY" data-name="新竹"><span class="live-ico">💻</span><b>新竹</b><small>19:00–00:30</small><span class="live-tag">● 直播</span><span class="now-singer">載入中…</span></button>
+      <button type="button" class="live-card" data-vid="ARreFcj_WFk" data-name="台中"><span class="live-ico">🎡</span><b>台中</b><small>19:00–01:00</small><span class="live-tag">● 直播</span><span class="now-singer">載入中…</span></button>
+      <button type="button" class="live-card" data-vid="reytmFj6WWA" data-name="麗寶"><span class="live-ico">🎠</span><b>麗寶</b><small>21:00–01:00</small><span class="live-tag">● 直播</span><span class="now-singer">載入中…</span></button>
+      <button type="button" class="live-card" data-vid="c27msJ61XJM" data-name="劍湖山"><span class="live-ico">🎢</span><b>劍湖山</b><small>19:20–00:40</small><span class="live-tag">● 直播</span><span class="now-singer">載入中…</span></button>
+      <button type="button" class="live-card" data-vid="K40ILwr9-yk" data-name="嘉義"><span class="live-ico">🦃</span><b>嘉義</b><small>18:00–00:30</small><span class="live-tag">● 直播</span><span class="now-singer">載入中…</span></button>
+      <button type="button" class="live-card" data-vid="sKKEEsO1cRU" data-name="台南"><span class="live-ico">🏯</span><b>台南</b><small>18:00–00:30</small><span class="live-tag">● 直播</span><span class="now-singer">載入中…</span></button>
+      <button type="button" class="live-card" data-vid="QpAJGpK2OU0" data-name="高雄"><span class="live-ico">⚓</span><b>高雄</b><small>18:55–01:00</small><span class="live-tag">● 直播</span><span class="now-singer">載入中…</span></button>
+      <button type="button" class="live-card" data-vid="tE_Ggfhwon0" data-name="台東"><span class="live-ico">🌊</span><b>台東</b><small>17:30–01:00</small><span class="live-tag">● 直播</span><span class="now-singer">載入中…</span></button>
+      <button type="button" class="live-card" data-vid="nKZtpu-kq9U" data-name="花蓮"><span class="live-ico">⛰️</span><b>花蓮</b><small>19:00–00:30</small><span class="live-tag">● 直播</span><span class="now-singer">載入中…</span></button>
     </div>
     <script>
+
+      var SCHED={"台北101": [[1900, "八三夭"], [1940, "5566"], [2015, "Gummy B"], [2045, "孫盛希"], [2120, "麋先生"], [2210, "戴愛玲"], [2235, "YENA"], [2315, "A-Lin"], [2345, "倒數＋101煙火"], [2406, "盧廣仲"]], "新北跨河煙火": [[1940, "江美琪"], [2027, "跨河煙火"], [2045, "范逸臣"], [2115, "已結束"]], "桃園": [[1900, "高爾宣OSN"], [1920, "蕭景鴻"], [1940, "玖壹壹"], [2010, "蕭煌奇"], [2040, "U:NUS"], [2110, "鳳小岳"], [2140, "楊乃文"], [2210, "蘇慧倫"], [2240, "安心亞"], [2300, "八三夭"], [2405, "GX"]], "宜蘭": [[1900, "順序未公布（魏如萱、丁噹等）"], [2400, "煙火・派偉俊壓軸首唱"]], "新竹": [[1900, "香蕉哥哥"], [1930, "L!ght Girls"], [2003, "黃宇寒"], [2020, "呂士軒"], [2050, "郭家瑋"], [2120, "王齊麟"], [2150, "鼓鼓呂思緯"], [2220, "南珉貞"], [2250, "陳華"], [2320, "蕭煌奇"], [2405, "Ozone"]], "台中": [[1900, "理想混蛋"], [1940, "蔡亞露"], [1955, "TRASH"], [2025, "公館青少年"], [2050, "冰球樂團"], [2120, "陳忻玥"], [2135, "大嘻哈"], [2150, "粗大Band"], [2210, "ARKis"], [2230, "孫淑媚"], [2250, "幻藍小熊"], [2315, "周湯豪"], [2405, "美秀集團"]], "麗寶": [[2100, "F.F.O→帕拉斯→理想混蛋（順序制）"], [2400, "煙火"], [2405, "公館青少年→怕胖團"]], "劍湖山": [[1920, "Dance Force"], [1940, "安勍"], [2000, "林姍"], [2030, "陳淑萍"], [2050, "築夢者"], [2100, "蕭玉芬"], [2130, "朱宇青"], [2150, "杜忻恬"], [2220, "琳誼"], [2240, "Ray黃霆睿"], [2300, "翁立友"], [2354, "柯南無人機煙火"], [2410, "李子森"]], "嘉義": [[1805, "ANGIE安吉"], [1821, "ACE"], [1847, "BK&Vigoz"], [1916, "Saturnday"], [1943, "心動家族"], [2011, "禾羽"], [2035, "Ray黃霆睿"], [2052, "胡恂舞"], [2114, "白安"], [2136, "張文綺"], [2200, "羅時豐"], [2226, "香蕉哥哥"], [2258, "梁文音"], [2322, "9m88"], [2404, "U:NUS"]], "台南": [[1835, "Dena"], [1854, "陳華"], [1917, "ARKis"], [1938, "小宇"], [2004, "康康"], [2036, "曾瑋中"], [2100, "艾怡良→大支→Saturnday→AcQUA（順序制）"], [2200, "申原昊→邱鋒澤（順序制）"], [2300, "Solar頌樂"], [2405, "玖壹壹"]], "高雄": [[1906, "孫淑媚"], [1936, "Ozone"], [2004, "HUR+"], [2024, "許富凱"], [2051, "Wing Stars"], [2105, "畢書盡"], [2121, "閻奕格"], [2149, "宇宙人"], [2225, "FLOW"], [2300, "TRASH"], [2334, "FLOW＋TRASH"], [2406, "彭佳慧"]], "台東": [[1730, "徐佳瑩"], [1840, "彭佳慧"], [1950, "滅火器"], [2100, "蔡健雅"], [2200, "韋禮安"], [2310, "告五人"], [2400, "煙火"], [2410, "圭賢"], [2440, "SAYA張惠春"]], "花蓮": [[1900, "ELL&s→沒有才能→洪佩瑜（順序制）"], [2030, "BARDI→YAPPY→阿卡西→馬傑森→阿布絲→KST（順序制）"], [2210, "巫啟賢"], [2300, "溫流ONEW"], [2350, "倒數煙火"], [2405, "5566"]]};
+      function updSingers(){
+        var d=new Date(),mins=d.getHours()*60+d.getMinutes(); if(d.getHours()<12)mins+=1440;
+        document.querySelectorAll('.live-card').forEach(function(c){
+          var list=SCHED[c.dataset.name]||[],cur='尚未開始';
+          list.forEach(function(x){var t=Math.floor(x[0]/100)*60+(x[0]%100); if(mins>=t)cur=x[1];});
+          c.querySelector('.now-singer').textContent='🎤 '+cur;
+        });
+      }
+      updSingers(); setInterval(updSingers,30000);
       document.querySelectorAll('.live-card').forEach(function(c){
         c.addEventListener('click',function(){
           document.querySelectorAll('.live-card').forEach(function(x){x.classList.remove('on')});
