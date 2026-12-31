@@ -470,19 +470,16 @@
 
   <section aria-labelledby="liveH">
     <div class="sec-head"><h2 id="liveH"><span class="dia">✦</span>全台灣跨年直播</h2><span class="sec-rule"></span></div>
-    <p class="sec-sub">點格子直接在這裡播放，不跳轉；沒點不會出聲。</p>
+    <p class="sec-sub">點格子就在格子裡直接播放，不跳轉；沒點不會出聲。</p>
     <style>
       .live-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:16px}
       .live-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 10px 16px;border-radius:20px;color:inherit;background:linear-gradient(160deg,rgba(255,215,130,.16),rgba(255,120,80,.10));border:1px solid rgba(255,215,130,.35);cursor:pointer;font:inherit}
       .live-card:active{transform:scale(.97)} .live-card.on{outline:3px solid #ff5a5a}
       .live-ico{font-size:44px;line-height:1} .live-card b{font-size:19px} .live-card small{opacity:.75}
       .live-tag{color:#ff5a5a;font-weight:900;font-size:13px}
-      #livePlayer{display:none;margin-top:16px;border-radius:20px;overflow:hidden;background:#000}
-      #livePlayer iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
-      #liveNow{font-weight:900;margin-top:10px}
+      .live-card.playing{padding:0;overflow:hidden;grid-column:span 2}
+      .live-card iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
     </style>
-    <div id="liveNow"></div>
-    <div id="livePlayer"></div>
     <div class="live-grid">
       <button type="button" class="live-card" data-vid="CxXm4gmvFmE" data-name="台北101"><span class="live-ico">🏙️</span><b>台北101</b><small>19:00–01:00</small><span class="live-tag">● 直播</span></button>
       <button type="button" class="live-card" data-vid="TpoWVegk_-Q" data-name="新北跨河煙火"><span class="live-ico">🌉</span><b>新北跨河煙火</b><small>19:00–21:15</small><span class="live-tag">● 直播</span></button>
@@ -500,14 +497,13 @@
     </div>
     <script>
       document.querySelectorAll('.live-card').forEach(function(c){
+        var orig=c.innerHTML;
         c.addEventListener('click',function(){
-          document.querySelectorAll('.live-card').forEach(function(x){x.classList.remove('on')});
-          c.classList.add('on');
-          var box=document.getElementById('livePlayer');
-          box.style.display='block';
-          box.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+c.dataset.vid+'?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="直播"></iframe>';
-          document.getElementById('liveNow').textContent='● 正在播放：'+c.dataset.name;
-          box.scrollIntoView({behavior:'smooth',block:'center'});
+          if(c.classList.contains('playing'))return;
+          document.querySelectorAll('.live-card.playing').forEach(function(x){x.classList.remove('playing','on');x.innerHTML=x.dataset.orig;});
+          c.dataset.orig=orig;
+          c.classList.add('playing','on');
+          c.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+c.dataset.vid+'?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="直播"></iframe>';
         });
       });
     </script>
