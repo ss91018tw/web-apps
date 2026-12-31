@@ -481,6 +481,13 @@
       .live-card:active{transform:scale(.97)} .live-card.on{outline:3px solid #ff5a5a}
       .live-ico{font-size:24px;line-height:1} .live-card b{font-size:22px;white-space:nowrap} .live-card small{opacity:.75;white-space:nowrap}
       .live-tag{color:#ff5a5a;font-weight:900;font-size:13px} .now-singer{font-size:13px;font-weight:800;color:#ffd782;white-space:normal;text-align:center;line-height:1.35}
+      @media (min-width:900px) and (orientation:landscape){
+        #liveStage{max-width:1100px;margin-left:auto;margin-right:auto}
+        .live-row{gap:16px;padding:18px 4px 22px}
+        .live-card{flex-basis:168px;padding:22px 10px 18px;border-radius:24px}
+        .live-ico{font-size:30px} .live-card b{font-size:27px} .live-card small{font-size:15px}
+        .now-singer{font-size:16px} .live-tag{font-size:15px}
+      }
     </style>
     <div id="liveStage">點底下任一縣市<br>直播會在這裡播放</div>
     <div id="liveNow"></div>
