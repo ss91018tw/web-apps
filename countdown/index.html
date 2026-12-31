@@ -504,6 +504,9 @@
           c.dataset.orig=orig;
           c.classList.add('playing','on');
           c.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+c.dataset.vid+'?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="直播"></iframe>';
+          var fr=c.querySelector('iframe');
+          var fs=fr.requestFullscreen||fr.webkitRequestFullscreen||c.requestFullscreen||c.webkitRequestFullscreen;
+          if(fs){try{var r=fs.call(fr.requestFullscreen||fr.webkitRequestFullscreen?fr:c); if(r&&r.catch)r.catch(function(){});}catch(e){}}
         });
       });
     </script>
