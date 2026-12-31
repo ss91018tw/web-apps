@@ -482,7 +482,7 @@
       .live-ico{font-size:40px;line-height:1} .live-card b{font-size:17px;white-space:nowrap} .live-card small{opacity:.75;white-space:nowrap}
       .live-tag{color:#ff5a5a;font-weight:900;font-size:13px}
     </style>
-    <div id="liveStage">直播載入中…</div>
+    <div id="liveStage">點底下任一縣市<br>直播會在這裡播放</div>
     <div id="liveNow"></div>
     <div class="live-row">
       <button type="button" class="live-card" data-vid="CxXm4gmvFmE" data-name="台北101"><span class="live-ico">🏙️</span><b>台北101</b><small>19:00–01:00</small><span class="live-tag">● 直播</span></button>
@@ -500,7 +500,6 @@
       <button type="button" class="live-card" data-vid="nKZtpu-kq9U" data-name="花蓮"><span class="live-ico">⛰️</span><b>花蓮</b><small>19:00–00:30</small><span class="live-tag">● 直播</span></button>
     </div>
     <script>
-      var first=document.querySelector('.live-card'); if(first){first.classList.add('on');var st=document.getElementById('liveStage');st.style.padding='0';st.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+first.dataset.vid+'?autoplay=1&mute=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="直播"></iframe>';document.getElementById('liveNow').textContent='● 正在播放：'+first.dataset.name+'（自動播放靜音，點影片開聲音）';}
       document.querySelectorAll('.live-card').forEach(function(c){
         c.addEventListener('click',function(){
           document.querySelectorAll('.live-card').forEach(function(x){x.classList.remove('on')});
