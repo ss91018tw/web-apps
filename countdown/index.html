@@ -470,17 +470,21 @@
 
   <section aria-labelledby="liveH">
     <div class="sec-head"><h2 id="liveH"><span class="dia">✦</span>全台灣跨年直播</h2><span class="sec-rule"></span></div>
-    <p class="sec-sub">點格子就在格子裡直接播放，不跳轉；沒點不會出聲。</p>
+    <p class="sec-sub">上方獨立影片區塊播放；底下左右滑動選縣市，點了才有聲音。</p>
     <style>
-      .live-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:16px}
-      .live-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 10px 16px;border-radius:20px;color:inherit;background:linear-gradient(160deg,rgba(255,215,130,.16),rgba(255,120,80,.10));border:1px solid rgba(255,215,130,.35);cursor:pointer;font:inherit}
+      #liveStage{margin-top:16px;border-radius:22px;overflow:hidden;background:#000;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#ffd782;font-weight:900;font-size:20px;text-align:center;padding:20px}
+      #liveStage iframe{width:100%;height:100%;border:0;display:block}
+      #liveNow{font-weight:900;margin-top:12px;min-height:24px}
+      .live-row{display:flex;gap:12px;overflow-x:auto;padding:14px 2px 18px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+      .live-row::-webkit-scrollbar{display:none}
+      .live-card{flex:0 0 132px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 8px 14px;border-radius:20px;color:inherit;background:linear-gradient(160deg,rgba(255,215,130,.16),rgba(255,120,80,.10));border:1px solid rgba(255,215,130,.35);cursor:pointer;font:inherit}
       .live-card:active{transform:scale(.97)} .live-card.on{outline:3px solid #ff5a5a}
-      .live-ico{font-size:44px;line-height:1} .live-card b{font-size:19px} .live-card small{opacity:.75}
+      .live-ico{font-size:40px;line-height:1} .live-card b{font-size:17px;white-space:nowrap} .live-card small{opacity:.75;white-space:nowrap}
       .live-tag{color:#ff5a5a;font-weight:900;font-size:13px}
-      .live-card.playing{padding:0;overflow:hidden;grid-column:span 2}
-      .live-card iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
     </style>
-    <div class="live-grid">
+    <div id="liveStage">點底下任一縣市<br>直播會在這裡播放</div>
+    <div id="liveNow"></div>
+    <div class="live-row">
       <button type="button" class="live-card" data-vid="CxXm4gmvFmE" data-name="台北101"><span class="live-ico">🏙️</span><b>台北101</b><small>19:00–01:00</small><span class="live-tag">● 直播</span></button>
       <button type="button" class="live-card" data-vid="TpoWVegk_-Q" data-name="新北跨河煙火"><span class="live-ico">🌉</span><b>新北跨河煙火</b><small>19:00–21:15</small><span class="live-tag">● 直播</span></button>
       <button type="button" class="live-card" data-vid="zPhqwstPvJU" data-name="桃園"><span class="live-ico">✈️</span><b>桃園</b><small>19:00–00:30</small><span class="live-tag">● 直播</span></button>
@@ -497,16 +501,14 @@
     </div>
     <script>
       document.querySelectorAll('.live-card').forEach(function(c){
-        var orig=c.innerHTML;
         c.addEventListener('click',function(){
-          if(c.classList.contains('playing'))return;
-          document.querySelectorAll('.live-card.playing').forEach(function(x){x.classList.remove('playing','on');x.innerHTML=x.dataset.orig;});
-          c.dataset.orig=orig;
-          c.classList.add('playing','on');
-          c.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+c.dataset.vid+'?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="直播"></iframe>';
-          var fr=c.querySelector('iframe');
-          var fs=fr.requestFullscreen||fr.webkitRequestFullscreen||c.requestFullscreen||c.webkitRequestFullscreen;
-          if(fs){try{var r=fs.call(fr.requestFullscreen||fr.webkitRequestFullscreen?fr:c); if(r&&r.catch)r.catch(function(){});}catch(e){}}
+          document.querySelectorAll('.live-card').forEach(function(x){x.classList.remove('on')});
+          c.classList.add('on');
+          var stage=document.getElementById('liveStage');
+          stage.style.padding='0';
+          stage.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+c.dataset.vid+'?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="直播"></iframe>';
+          document.getElementById('liveNow').textContent='● 正在播放：'+c.dataset.name;
+          stage.scrollIntoView({behavior:'smooth',block:'center'});
         });
       });
     </script>
